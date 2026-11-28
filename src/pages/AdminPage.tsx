@@ -4,6 +4,7 @@ import { PageShell } from '@/components/club/PageShell';
 import { focusRing } from '@/components/club/FormControls';
 import { SociosSection } from '@/components/admin/SociosSection';
 import { PromosSection } from '@/components/admin/PromosSection';
+import { AnuncioAjustes } from '@/components/admin/AnuncioAjustes';
 import { CartaSection } from '@/components/admin/CartaSection';
 import { VentasSection } from '@/components/admin/VentasSection';
 import { MesasSection } from '@/components/admin/MesasSection';
@@ -142,7 +143,12 @@ export function AdminPage() {
             />
           )}
           {seccion === 'carta' && <CartaSection />}
-          {seccion === 'promos' && <PromosSection />}
+          {seccion === 'promos' && (
+            <>
+              <AnuncioAjustes />
+              <PromosSection />
+            </>
+          )}
           {seccion === 'mesas' && <MesasSection />}
           {seccion === 'tickets' && <TicketsSection users={users} />}
           {seccion === 'ventas' && <VentasSection users={users} />}

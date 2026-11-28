@@ -5,6 +5,8 @@ import { useAuth } from '@/auth/AuthContext';
 import { signOut } from '@/lib/auth';
 import { navigate, routeHref } from '@/lib/router';
 import { useScrollLock } from '@/lib/useScrollLock';
+import { useAnuncioVisible } from '@/lib/anuncio';
+import { AnnouncementBar } from '@/components/AnnouncementBar';
 
 const focusDark =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-piedra focus-visible:ring-offset-2 focus-visible:ring-offset-carbon';
@@ -131,6 +133,7 @@ export function Navbar() {
   }, []);
 
   const handleNav = () => setOpen(false);
+  const { anuncio, cerrar: cerrarAnuncio } = useAnuncioVisible();
 
   const { session } = useAuth();
   const accountLinks = useAccountLinks();
@@ -146,6 +149,9 @@ export function Navbar() {
       }`}
       style={{ top: 'env(safe-area-inset-top, 0px)' }}
     >
+      {/* Con el menú móvil abierto se oculta, para que el menú quepa en la pantalla. */}
+      {anuncio && !open && <AnnouncementBar anuncio={anuncio} onClose={cerrarAnuncio} onNavigate={handleNav} />}
+
       <div className="mx-auto flex max-w-container items-center justify-between px-4 py-3 sm:px-6 lg:px-12">
         <a href="#top" className="font-display text-lg font-semibold tracking-wide text-marfil sm:text-xl">
           {siteConfig.name.toUpperCase()}
