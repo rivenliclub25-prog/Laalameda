@@ -6,14 +6,17 @@ import { csvEuros } from '@/lib/csv';
 import { METODOS, TIPOS_PROMO, formatEuros, type Metodo } from '@/lib/pos';
 import { addDays, downloadTablaCsv, fetchInforme, formatJornada, isoDate, type Informe } from '@/lib/informes';
 import { ESTADOS_EVENTO } from '@/lib/eventos';
+import { VentasTiempo } from '@/components/admin/VentasTiempo';
 
-type Preset = 'hoy' | 'ayer' | '7' | 'mes' | 'custom';
+type Preset = 'hoy' | 'ayer' | '7' | 'mes' | '4sem' | '3meses' | 'custom';
 
 const PRESETS: { id: Preset; label: string }[] = [
   { id: 'hoy', label: 'Jornada de hoy' },
   { id: 'ayer', label: 'Ayer' },
   { id: '7', label: 'Últimos 7 días' },
   { id: 'mes', label: 'Este mes' },
+  { id: '4sem', label: 'Últimas 4 semanas' },
+  { id: '3meses', label: 'Últimos 3 meses' },
   { id: 'custom', label: 'Fechas…' },
 ];
 
@@ -111,6 +114,8 @@ export function InformesView() {
     if (preset === 'ayer') return { desde: addDays(hoy, -1), hasta: addDays(hoy, -1) };
     if (preset === '7') return { desde: addDays(hoy, -6), hasta: hoy };
     if (preset === 'mes') return { desde: `${hoy.slice(0, 8)}01`, hasta: hoy };
+    if (preset === '4sem') return { desde: addDays(hoy, -27), hasta: hoy };
+    if (preset === '3meses') return { desde: addDays(hoy, -90), hasta: hoy };
     return desde && hasta && desde <= hasta ? { desde, hasta } : null;
   }, [preset, hoy, desde, hasta]);
 
@@ -207,6 +212,13 @@ export function InformesView() {
               ? `Cuadra: la suma de lo vendido (${formatEuros(vendidoLineas)}) es igual a lo cobrado.`
               : `No cuadra: lo vendido suma ${formatEuros(vendidoLineas)} y lo cobrado ${formatEuros(informe.comprobacion.cobrado_centimos)}. Avisa al desarrollador.`}
           </p>
+
+          {range && (
+            <section aria-label="Ventas en el tiempo">
+              <h2 className="mb-3 font-display text-2xl font-semibold text-vino">Ventas en el tiempo</h2>
+              <VentasTiempo desde={range.desde} hasta={range.hasta} sufijo={sufijo} />
+            </section>
+          )}
 
           <div className="grid gap-6 xl:grid-cols-2">
             <Tabla
