@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Instagram, Loader2 } from 'lucide-react';
+import { ArrowRight, Coffee, Instagram, Loader2 } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
 import { Skyline } from '@/components/Skyline';
 import { focusRing } from '@/components/club/FormControls';
@@ -99,8 +99,18 @@ export function CafeGratisPage() {
         <div className="mt-2 text-[0.7rem] font-semibold uppercase tracking-[0.3em] text-piedra">Club · Salamanca</div>
         <div className="divider-gold my-6" />
 
-        <h1 className="font-display text-[2.5rem] font-semibold leading-[1.05] text-marfil">
-          <span aria-hidden="true">🎁 </span>Recibe tu café gratis
+        <span
+          className="cafe-logo mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-[#e6cd97] via-piedra to-[#a9865a] text-carbon shadow-[0_0_40px_rgba(194,160,108,0.45)] ring-4 ring-piedra/25"
+          aria-hidden="true"
+        >
+          <Coffee size={38} strokeWidth={2.2} />
+        </span>
+
+        <h1 className="font-display text-[2.6rem] font-semibold leading-[1.02] text-marfil">
+          <span aria-hidden="true">🎁 </span>Recibe tu café{' '}
+          <span className="block bg-gradient-to-r from-[#f0dcae] via-piedra to-[#e6cd97] bg-clip-text text-[3.4rem] font-bold uppercase tracking-wide text-transparent">
+            gratis
+          </span>
         </h1>
         <p className="mt-4 text-base leading-relaxed text-marfil/85">
           Regístrate en el club en 30 segundos y te damos tu ticket. Enséñaselo en barra.
@@ -122,14 +132,17 @@ export function CafeGratisPage() {
             type="button"
             onClick={handlePrincipal}
             disabled={ocupado || !configured}
-            className={`flex min-h-[3.75rem] w-full items-center justify-center gap-2 rounded-r-sm bg-piedra px-5 text-lg font-bold text-carbon shadow-[0_6px_24px_rgba(194,160,108,0.35)] transition-all duration-200 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70 ${focusRing}`}
+            className={`cafe-cta relative flex min-h-16 w-full items-center justify-center gap-2.5 overflow-hidden rounded-full bg-gradient-to-r from-[#e6cd97] via-piedra to-[#a9865a] px-6 text-lg font-extrabold uppercase tracking-wider text-carbon transition-transform duration-200 active:scale-[0.97] disabled:cursor-wait disabled:opacity-70 ${focusRing}`}
           >
             {obteniendo || (loading && auto) ? (
               <>
-                <Loader2 size={20} className="animate-spin" aria-hidden="true" /> Preparando tu ticket…
+                <Loader2 size={22} className="animate-spin" aria-hidden="true" /> Preparando tu ticket…
               </>
             ) : (
-              'Obtener mi ticket'
+              <>
+                <Coffee size={22} strokeWidth={2.4} aria-hidden="true" /> Obtener mi ticket
+                <ArrowRight size={22} strokeWidth={2.6} aria-hidden="true" />
+              </>
             )}
           </button>
 
@@ -154,7 +167,9 @@ export function CafeGratisPage() {
           </a>
         </div>
 
-        <p className="mt-6 text-sm font-semibold tracking-wide text-piedra">De 10 a 12 h · 1 por persona</p>
+        <p className="mt-6 inline-flex rounded-full border border-piedra/50 bg-piedra/10 px-4 py-1.5 text-sm font-bold tracking-wide text-piedra">
+          De 10 a 12 h · 1 por persona
+        </p>
         {session && (
           <p className="mt-2 text-xs text-marfil/55">Has entrado como {session.user.email}</p>
         )}
