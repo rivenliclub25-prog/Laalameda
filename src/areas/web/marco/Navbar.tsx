@@ -6,8 +6,7 @@ import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { signOut } from '@/lib/auth';
 import { navigate, routeHref } from '@/plataforma/app/router';
 import { useScrollLock } from '@/plataforma/lib/useScrollLock';
-import { useAnuncioVisible } from '@/lib/anuncio';
-import { AnnouncementBar } from '@/components/AnnouncementBar';
+import { useAnuncioVisible, AnnouncementBar } from '@/areas/web/anuncio';
 
 const focusDark =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-piedra focus-visible:ring-offset-2 focus-visible:ring-offset-carbon';

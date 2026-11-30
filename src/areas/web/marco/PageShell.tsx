@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Navbar } from '@/components/Navbar';
-import { Footer } from '@/components/Footer';
+import { Navbar } from '@/areas/web/marco/Navbar';
+import { Footer } from '@/areas/web/marco/Footer';
 
 /** Estructura común de las páginas del club: header y footer actuales de la web. */
 export function PageShell({ children }: { children: ReactNode }) {

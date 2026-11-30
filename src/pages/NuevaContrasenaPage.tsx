@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
-import { PageShell } from '@/components/club/PageShell';
+import { PageShell } from '@/areas/web/marco';
 import { ClubCard, Notice, SubmitButton, TextField, focusRing } from '@/plataforma/ui/FormControls';
 import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { updatePassword } from '@/lib/auth';

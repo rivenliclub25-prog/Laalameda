@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { CalendarHeart, Cake, Gift, MailCheck } from 'lucide-react';
-import { PageShell } from '@/components/club/PageShell';
+import { PageShell } from '@/areas/web/marco';
 import { Checkbox, ClubCard, Notice, SubmitButton, TextField, focusRing } from '@/plataforma/ui/FormControls';
 import { useAuth, useAuthNotice } from '@/plataforma/sesion/AuthContext';
 import { googleEnabled, signIn, signInWithGoogle, signUp } from '@/lib/auth';

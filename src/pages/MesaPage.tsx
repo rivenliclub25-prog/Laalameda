@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Clock, Gift, Loader2, LogIn, Minus, Plus, Send, Ticket, X, XCircle } from 'lucide-react';
-import { PageShell } from '@/components/club/PageShell';
+import { PageShell } from '@/areas/web/marco';
 import { ClubCard, Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { getHashParams, navigate, routeHref } from '@/plataforma/app/router';

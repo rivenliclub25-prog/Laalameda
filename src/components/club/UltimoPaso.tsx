@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { PageShell } from '@/components/club/PageShell';
+import { PageShell } from '@/areas/web/marco';
 import { Checkbox, ClubCard, Notice, SubmitButton, focusRing } from '@/plataforma/ui/FormControls';
 import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { aceptarPrivacidad, deleteAccount } from '@/lib/auth';

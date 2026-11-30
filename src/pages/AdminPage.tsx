@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { BarChart3, BookOpen, Calculator, CalendarDays, LayoutGrid, Megaphone, Receipt, Ticket as TicketIcon, Users } from 'lucide-react';
-import { PageShell } from '@/components/club/PageShell';
+import { PageShell } from '@/areas/web/marco';
 import { focusRing } from '@/plataforma/ui/FormControls';
 import { SociosSection } from '@/components/admin/SociosSection';
 import { PromosSection } from '@/components/admin/PromosSection';
-import { AnuncioAjustes } from '@/components/admin/AnuncioAjustes';
+import { AnuncioAjustes } from '@/areas/web/anuncio/admin/AnuncioAjustes';
 import { CartaSection } from '@/components/admin/CartaSection';
 import { VentasSection } from '@/components/admin/VentasSection';
 import { MesasSection } from '@/components/admin/MesasSection';

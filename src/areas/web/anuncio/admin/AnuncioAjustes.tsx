@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Coffee, Loader2, Save } from 'lucide-react';
 import { Notice, Switch, TextField, focusRing } from '@/plataforma/ui/FormControls';
-import { TextoAnuncio } from '@/components/AnnouncementBar';
-import { enlaceValido, fetchAnuncio, updateAnuncio, type Anuncio } from '@/lib/anuncio';
+import { TextoAnuncio } from '@/areas/web/anuncio/AnnouncementBar';
+import { enlaceValido, fetchAnuncio, updateAnuncio, type Anuncio } from '@/areas/web/anuncio/anuncio';
 
 /** Panel → Promos: la barra de anuncio de arriba del todo de la web. */
 export function AnuncioAjustes() {

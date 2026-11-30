@@ -1,5 +1,5 @@
 import { ArrowRight, MessageCircle, Instagram } from 'lucide-react';
-import { Skyline } from '@/components/Skyline';
+import { Skyline } from '@/plataforma/ui/Skyline';
 import { siteConfig } from '@/plataforma/lib/sitio';
 
 export function Hero() {
