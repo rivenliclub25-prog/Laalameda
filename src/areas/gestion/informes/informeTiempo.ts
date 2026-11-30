@@ -38,30 +38,3 @@ export const DIAS_CORTOS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'] as const;
 /** La jornada del bar empieza por la mañana: las horas se ordenan de 8:00 a 7:00. */
 export const ordenHora = (hora: number) => (hora - 8 + 24) % 24;
 export const textoHora = (hora: number) => `${String(hora).padStart(2, '0')}:00`;
-
-// ---------------------------------------------------------------------
-// Franjas del día (en orden de jornada) para la tabla de días y horas
-// ---------------------------------------------------------------------
-
-export interface Franja {
-  id: 'manana' | 'tarde' | 'noche';
-  nombre: string;
-  horario: string;
-  /** Horas (0–23) de la franja, en orden de jornada. */
-  horas: number[];
-}
-
-export const FRANJAS: Franja[] = [
-  { id: 'manana', nombre: 'Mañana', horario: '8 a 14 h', horas: [8, 9, 10, 11, 12, 13] },
-  { id: 'tarde', nombre: 'Tarde', horario: '14 a 21 h', horas: [14, 15, 16, 17, 18, 19, 20] },
-  { id: 'noche', nombre: 'Noche', horario: '21 h al cierre', horas: [21, 22, 23, 0, 1, 2, 3, 4, 5, 6, 7] },
-];
-
-/** Lunes (AAAA-MM-DD) de la semana de una jornada. */
-export function lunesDe(jornada: string): string {
-  const [y, m, d] = jornada.split('-').map(Number);
-  const fecha = new Date(y, m - 1, d);
-  fecha.setDate(fecha.getDate() - ((fecha.getDay() + 6) % 7));
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${fecha.getFullYear()}-${pad(fecha.getMonth() + 1)}-${pad(fecha.getDate())}`;
-}
