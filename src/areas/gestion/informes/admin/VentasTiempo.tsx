@@ -1,26 +1,14 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Download, Loader2, Table2 } from 'lucide-react';
+import { Download, Loader2 } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { csvEuros } from '@/plataforma/lib/csv';
 import { formatEuros, addDays } from '@/plataforma/lib/formato';
 import { downloadTablaCsv } from '@/areas/gestion/informes/informes';
-import { DIAS, DIAS_CORTOS, esDemoTiempo, fetchInformeTiempo, ordenHora, textoHora, type InformeTiempo } from '@/areas/gestion/informes/informeTiempo';
-import { DiasFranjas } from '@/areas/gestion/informes/admin/DiasFranjas';
+import { esDemoTiempo, fetchInformeTiempo, type InformeTiempo } from '@/areas/gestion/informes/informeTiempo';
+import { DiasHoras } from '@/areas/gestion/informes/admin/DiasHoras';
 
-/**
- * Rampa secuencial de un solo tono (el vino de la marca), de claro a oscuro: más oscuro = más ventas.
- * #A3283A es el vino validado para las barras (StatsSection); #6E1423 es el vino de la marca.
- * Claridad OKLCH de cada paso, siempre bajando (validada con la guía de dataviz). Los pasos claros tienen
- * poco contraste con el blanco: por eso cada casilla dice su valor al tocarla y hay «Ver tabla».
- * Las casillas sin ventas no llevan color: van huecas, con borde discontinuo, para no confundirse con el primer paso.
- */
-const RAMPA = ['#EDC9CF', '#E3AEB6', '#CC7483', '#A3283A', '#6E1423'];
+/** Barras de «Por semana»: el vino validado de la marca. */
 const BARRA = '#A3283A';
-
-const estiloCelda = (valor: number, max: number) =>
-  valor <= 0 || max <= 0
-    ? { backgroundColor: 'transparent', border: '1px dashed rgba(27, 24, 21, 0.18)' }
-    : { backgroundColor: RAMPA[Math.min(RAMPA.length - 1, Math.floor((valor / max) * RAMPA.length - 1e-9))] };
 
 /** «24 nov – 30 nov» de una semana que empieza el lunes `semana`. */
 function textoSemana(semana: string) {
@@ -58,8 +46,6 @@ export function VentasTiempo({ desde, hasta, sufijo }: { desde: string; hasta: s
   const [datos, setDatos] = useState<InformeTiempo | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [verTabla, setVerTabla] = useState(false);
-  const [celda, setCelda] = useState<{ dia: number; hora: number } | null>(null);
 
   useEffect(() => {
     let activo = true;
@@ -76,19 +62,6 @@ export function VentasTiempo({ desde, hasta, sufijo }: { desde: string; hasta: s
     };
   }, [desde, hasta]);
 
-  const mapa = useMemo(() => {
-    if (!datos) return null;
-    const valores = new Map(datos.por_dia_hora.map((c) => [`${c.dia}-${c.hora}`, c]));
-    const claves = datos.por_dia_hora.map((c) => ordenHora(c.hora));
-    // Solo las horas entre la primera y la última con ventas (en orden de jornada), para que quepa en el móvil.
-    const horas =
-      claves.length === 0
-        ? []
-        : Array.from({ length: Math.max(...claves) - Math.min(...claves) + 1 }, (_, i) => (Math.min(...claves) + i + 8) % 24);
-    const max = Math.max(0, ...datos.por_dia_hora.map((c) => c.cobrado_centimos));
-    return { valores, horas, max };
-  }, [datos]);
-
   const semanas = useMemo(() => {
     if (!datos) return null;
     const max = Math.max(0, ...datos.por_semana.map((s) => s.neto_centimos));
@@ -103,9 +76,8 @@ export function VentasTiempo({ desde, hasta, sufijo }: { desde: string; hasta: s
     );
   }
   if (error) return <Notice kind="error">{error}</Notice>;
-  if (!datos || !mapa || !semanas) return null;
+  if (!datos || !semanas) return null;
 
-  const detalle = celda ? mapa.valores.get(`${celda.dia}-${celda.hora}`) : null;
   const semanaIncompleta = (s: string) => s < desde || addDays(s, 6) > hasta;
 
   return (
@@ -116,140 +88,7 @@ export function VentasTiempo({ desde, hasta, sufijo }: { desde: string; hasta: s
         </p>
       )}
 
-      <DiasFranjas datos={datos} hasta={hasta} sufijo={sufijo} />
-
-      <details className="group rounded-r-lg">
-        <summary className={`cursor-pointer select-none rounded-r-sm py-1 text-sm font-semibold text-carbon/70 hover:text-vino ${focusRing}`}>
-          Detalle hora a hora <span className="font-normal text-carbon/50">(mapa de calor)</span>
-        </summary>
-        <div className="mt-3">
-      <Caja
-        titulo="Día y hora"
-        subtitulo="Cobrado por día de la semana (de la jornada) y hora del cobro. Más oscuro = más ventas."
-        extra={
-          mapa.horas.length > 0 && (
-            <button
-              type="button"
-              aria-pressed={verTabla}
-              onClick={() => setVerTabla((v) => !v)}
-              className={`inline-flex items-center gap-1 rounded-r-sm text-xs font-semibold text-carbon/60 hover:text-vino ${focusRing}`}
-            >
-              <Table2 size={14} aria-hidden="true" /> {verTabla ? 'Ver mapa' : 'Ver tabla'}
-            </button>
-          )
-        }
-        onCsv={
-          mapa.horas.length > 0
-            ? () =>
-                downloadTablaCsv(
-                  `informe-dia-hora-${sufijo}`,
-                  ['Día', ...mapa.horas.map(textoHora)],
-                  DIAS.map((nombre, i) => [nombre, ...mapa.horas.map((h) => csvEuros(mapa.valores.get(`${i + 1}-${h}`)?.cobrado_centimos ?? 0))])
-                )
-            : undefined
-        }
-      >
-        {mapa.horas.length === 0 ? (
-          <p className="px-4 py-6 text-center text-sm text-carbon/55">Sin ventas en el periodo.</p>
-        ) : verTabla ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="text-carbon/55">
-                  <th scope="col" className="px-3 py-2 text-left font-semibold">Día</th>
-                  {mapa.horas.map((h) => (
-                    <th key={h} scope="col" className="px-2 py-2 text-right font-semibold tabular-nums">{textoHora(h)}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-carbon/10">
-                {DIAS.map((nombre, i) => (
-                  <tr key={nombre}>
-                    <th scope="row" className="px-3 py-1.5 text-left font-semibold">{nombre}</th>
-                    {mapa.horas.map((h) => {
-                      const c = mapa.valores.get(`${i + 1}-${h}`);
-                      return (
-                        <td key={h} className="whitespace-nowrap px-2 py-1.5 text-right tabular-nums">
-                          {c ? formatEuros(c.cobrado_centimos) : <span className="text-carbon/30">—</span>}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="px-4 py-4">
-            <div className="overflow-x-auto pb-1">
-              <div
-                className="grid min-w-max gap-[2px]"
-                style={{ gridTemplateColumns: `2rem repeat(${mapa.horas.length}, minmax(1.75rem, 1fr))` }}
-                onMouseLeave={() => setCelda(null)}
-              >
-                <span aria-hidden="true" />
-                {mapa.horas.map((h) => (
-                  <span key={h} className="pb-1 text-center text-[0.65rem] tabular-nums text-carbon/55" aria-hidden="true">
-                    {h}
-                  </span>
-                ))}
-                {DIAS_CORTOS.map((corto, i) => (
-                  <div key={corto} className="contents">
-                    <span className="flex items-center text-xs font-semibold text-carbon/70" aria-hidden="true">{corto}</span>
-                    {mapa.horas.map((h) => {
-                      const c = mapa.valores.get(`${i + 1}-${h}`);
-                      const activa = celda?.dia === i + 1 && celda?.hora === h;
-                      return (
-                        <button
-                          key={h}
-                          type="button"
-                          onMouseEnter={() => setCelda({ dia: i + 1, hora: h })}
-                          onFocus={() => setCelda({ dia: i + 1, hora: h })}
-                          onClick={() => setCelda({ dia: i + 1, hora: h })}
-                          aria-label={`${DIAS[i]} ${textoHora(h)}: ${c ? `${formatEuros(c.cobrado_centimos)} en ${c.ventas} ventas` : 'sin ventas'}`}
-                          className={`h-7 rounded-[4px] outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-carbon ${activa ? 'ring-2 ring-carbon' : ''}`}
-                          style={estiloCelda(c?.cobrado_centimos ?? 0, mapa.max)}
-                        />
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <p className="mt-3 min-h-[1.25rem] text-sm text-carbon/80" aria-live="polite">
-              {celda ? (
-                <>
-                  <strong>{DIAS[celda.dia - 1]}</strong>, de {textoHora(celda.hora)} a {textoHora((celda.hora + 1) % 24)}:{' '}
-                  {detalle ? (
-                    <>
-                      <strong className="tabular-nums">{formatEuros(detalle.cobrado_centimos)}</strong> en {detalle.ventas}{' '}
-                      {detalle.ventas === 1 ? 'venta' : 'ventas'}
-                    </>
-                  ) : (
-                    'sin ventas'
-                  )}
-                </>
-              ) : (
-                <span className="text-carbon/50">Toca o pasa por encima de una casilla para ver lo cobrado.</span>
-              )}
-            </p>
-
-            <div className="mt-2 flex items-center gap-2 text-[0.7rem] text-carbon/55" aria-hidden="true">
-              <span>Menos</span>
-              {RAMPA.map((color) => (
-                <span key={color} className="h-3 w-5 rounded-[3px]" style={{ backgroundColor: color }} />
-              ))}
-              <span>Más</span>
-              <span className="ml-3 h-3 w-5 rounded-[3px]" style={estiloCelda(0, 1)} />
-              <span>Sin ventas</span>
-            </div>
-          </div>
-        )}
-      </Caja>
-
-        </div>
-      </details>
+      <DiasHoras datos={datos} desde={desde} hasta={hasta} sufijo={sufijo} />
 
       <div>
         <Caja
