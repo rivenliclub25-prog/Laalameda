@@ -1,0 +1,293 @@
+# Arquitectura del código
+
+Este documento define **cómo se organiza el código** de La Alameda, que ya no es solo una web: es un sistema de hostelería completo (web, club de clientes, TPV, caja, eventos, rentabilidad y, más adelante, inventario, gastos y comandas de cocina). Complementa a `CONTEXT.MD`, `ENTORNOS.md` y a los documentos de cada fase.
+
+**Cómo se usa este documento** (igual que `POS.md` y `ENTORNOS.md`):
+
+- Las decisiones van en el **«Registro de decisiones»**, cada una con su estado: 🟡 Pendiente, 🟢 Decidida o ⚪ Pospuesta.
+- La reorganización se hace por fases (sección 8). Antes de cada fase se propone el plan de archivos y se espera aprobación.
+- **Toda fase nueva** (inventario, gastos, comandas…) empieza mirando la sección 6, «Dónde va cada cosa».
+
+Última actualización: 2026-11-30 · Estado: **A0 cerrada: documento revisado y aprobado por el usuario, con las correcciones de la revisión del código.** Siguiente: plan de archivos de A1. No se ha movido ningún archivo.
+
+---
+
+## 1. Diagnóstico: cómo está hoy
+
+Revisión de `staging` (2026-11-30): 119 archivos y unas 23.500 líneas en `src/`, organizadas **por tipo de archivo** (`components/`, `lib/`, `pages/`, `auth/`, `data/`).
+
+| Problema | Ejemplo |
+|---|---|
+| **Cada módulo está repartido en 3 o 4 carpetas** | Eventos está en `lib/eventos.ts`, `components/admin/EventosSection.tsx`, `components/admin/eventos/*` y `components/pos/EventosPanel.tsx` |
+| **`src/lib/` mezcla base técnica y negocio** (33 archivos) | `supabase.ts`, `router.ts` y `csv.ts` conviven con `pos.ts`, `tickets.ts` y `rentabilidad.ts` |
+| **Piezas comunes guardadas dentro de un módulo** | `components/club/Modal.tsx` y `club/FormControls.tsx` se usan en unos 50 archivos (panel, TPV y páginas); `formatEuros` vive en `lib/pos.ts` y lo usan 21 archivos |
+| **Datos compartidos atrapados en un módulo** | Los ingredientes y las recetas están en Rentabilidad, pero Inventario los va a necesitar |
+| **Archivos demasiado grandes** | `PromosSection.tsx` (1.129 líneas), `MesasPanel.tsx` (1.116), `CartaSection.tsx` (824) |
+| **Todo se descarga a la vez** | No hay carga diferida (`lazy`): el móvil del cliente descarga también el TPV y el panel |
+
+**Lo que ya está bien y se mantiene:**
+
+- El alias `@/` (`@/foo` = `src/foo`) está configurado y se usa en todo el código, sin `../../`. Mover archivos es sobre todo cambiar rutas de import.
+- La base de datos está ordenada con migraciones (`supabase/migrations/`) y el flujo de `ENTORNOS.md`.
+- La lógica importante está en la base de datos (RPC, RLS, triggers), no en el navegador.
+- Las «Comprobaciones» (`ci.yml`) ya pasan `typecheck`, `lint` y `build`: cualquier import roto al mover archivos hace fallar el PR.
+
+**Rutas fijas fuera de `src/`** (hay que actualizarlas si se mueven): `index.html` carga `/src/main.tsx` y `vite.config.ts` importa `./src/lib/entornoReglas`.
+
+---
+
+## 2. La idea: dos niveles, áreas y módulos
+
+El código se organiza como el negocio, **igual que ya se organizan los documentos**:
+
+- **Área:** una parte grande del sistema, definida por **quién la usa y cuándo** (web, club, operación, gestión).
+- **Módulo:** una funcionalidad concreta dentro de un área (TPV, caja, inventario, anuncio…).
+
+Así una fase grande (Inventario, Comandas) es un módulo nuevo con su carpeta y su documento, y un cambio pequeño (un navbar, un anuncio) cae dentro del módulo que corresponda sin crear estructura nueva.
+
+---
+
+## 3. Las áreas
+
+| Área | Quién la usa | Módulos (✅ existe · 🔜 previsto) |
+|---|---|---|
+| **web** | Cualquier visitante | ✅ portada, navbar, footer, anuncio, carta pública, reservas, QR · lo pequeño de la web |
+| **club** | El cliente con cuenta | ✅ cuenta (login, perfil, privacidad), tickets, café gratis, socios (lista del panel) |
+| **operación** (el POS) | El personal durante el servicio | ✅ TPV, mesas y barra, pedidos desde la mesa, caja (cierre), eventos · 🔜 caja (apertura y arqueo), **comandas de cocina** |
+| **gestión** | El dueño o el admin, fuera del servicio | ✅ ventas e informes, rentabilidad · 🔜 **inventario**, **gastos**, compras y proveedores |
+| **catálogo** (núcleo) | Todas las áreas | ✅ productos, categorías, promos, ingredientes y recetas, ajustes de la jornada |
+| **plataforma** | Base técnica | ✅ arranque, router, Supabase, **sesión** (quién ha iniciado sesión y su rol), entornos, formatos, piezas de interfaz comunes |
+
+**Por qué el catálogo es núcleo y no un área más:** los productos los usan la web (carta), el TPV (vender), las comandas (cocina) y la rentabilidad (márgenes). Los ingredientes y las recetas los usan rentabilidad (coste) e inventario (existencias). Si estuvieran dentro de un área, las demás dependerían de ella y se formaría una maraña.
+
+**Por qué la sesión es plataforma y no club** (A-D8): la usan todas las áreas. El navbar de la web muestra si hay sesión, el TPV y el panel comprueban el rol, y el club la usa para el perfil. Lo que sí es del club son sus pantallas (login, registro, perfil, privacidad).
+
+---
+
+## 4. Reglas de dependencia
+
+```
+   web ─────► club
+     \         /
+      \       /
+       ▼     ▼
+gestión ──► operación ──► catálogo ◄── (web, club y gestión también)
+                │
+                ▼
+           plataforma   (todos la usan; ella no usa a nadie)
+```
+
+1. **Las flechas no se invierten nunca.** Lo que sí está permitido:
+   - **web → club:** la portada usa la puerta del club para lo que se hace con cuenta (las promos con ticket, el «Mi cuenta» del navbar).
+   - **gestión → operación:** gestión lee lo que vende operación y reutiliza sus piezas de solo lectura (el justificante, el origen de una venta, los métodos de pago, los estados de un evento).
+   - **todos → catálogo y plataforma.**
+
+   Lo que nunca: el TPV no importa nada de gestión, la web ni el club importan nada de operación ni de gestión, el club no importa nada de la web (salvo el header y el footer, regla 5), y plataforma no importa nada de nadie.
+2. **Las acciones entre áreas van por la base de datos, no por el código.** Ejemplo: al vender, el descuento de existencias lo hace una función de Supabase (RPC o trigger) que vive en una migración de inventario. El TPV no sabe que Inventario existe. La regla 1 permite **leer y mostrar** con el código de otra área; **hacer algo** en otra área siempre va por la base de datos.
+3. **Gestión no escribe en lo de las demás:** lee lo que generan (ventas, cierres, tickets) y lo analiza o administra con sus propias RPC.
+4. **Entre módulos, solo por la puerta:** un módulo importa de otro únicamente lo que exporta su `index.ts` (`@/areas/club/tickets`, nunca `@/areas/club/tickets/admin/TicketsSection`).
+   - **La puerta es ligera:** `index.ts` exporta llamadas a Supabase, tipos, cálculos y piezas pequeñas. **Nunca** una pestaña del panel ni una página entera, porque arrastraría código pesado a quien solo quiere un tipo y rompería la carga diferida.
+   - **Única excepción:** el router (`plataforma/app`) y el panel (`panel/`) cargan las páginas (`pages/`) y las pestañas (`admin/`) de cada módulo directamente, siempre con `lazy()`.
+5. **`club` usa `web` solo para el header y el footer** (las páginas del club van dentro de la web). Nada más.
+
+---
+
+## 5. Estructura de carpetas
+
+```
+src/
+  plataforma/
+    app/            main.tsx, App.tsx, router, rutas (con carga diferida por área)
+    sesion/         AuthContext, useAuth, RequireAuth, signOut (A-D8)
+    ui/             Modal, FormControls, Switch, PhoneField, PageShell, Reveal…
+    lib/            supabase, entorno, realtime, csv, xlsx, feedback, useScrollLock, formato (formatEuros…)
+  nucleo/
+    catalogo/       productos, categorías, promos, ingredientes, recetas, ajustes
+  areas/
+    web/
+      portada/  navbar/  footer/  anuncio/  carta/  reservas/  qr/
+    club/
+      cuenta/  tickets/  cafe-gratis/  socios/
+    operacion/
+      tpv/  mesas/  pedidos/  caja/  eventos/  comandas/ (🔜)
+    gestion/
+      informes/  rentabilidad/  inventario/ (🔜)  gastos/ (🔜)
+  panel/
+    PanelPage.tsx   solo el menú del panel; carga con lazy() la pestaña admin/ de cada módulo
+```
+
+### Forma de cada módulo
+
+Todos los módulos repiten la misma forma (solo se crean las carpetas que hagan falta):
+
+```
+areas/operacion/eventos/
+  api.ts          llamadas a Supabase y RPC
+  types.ts        tipos del módulo
+  logica.ts       cálculos sin interfaz (si los hay)
+  components/     piezas internas del módulo
+  pages/          rutas propias (#/...), las carga el router
+  admin/          su pestaña del panel, la carga el panel
+  pos/            su parte dentro del TPV (si la tiene)
+  index.ts        la puerta (ligera, regla 4): lo único que pueden importar los demás módulos
+  README.md       una línea: «Especificación en docs/operacion/EVENTOS.md»
+```
+
+### Carga diferida por área
+
+El router carga cada área con `lazy()`. Quien abre la web desde el móvil solo descarga web y club; el TPV, el panel y gestión se descargan solo al entrar en ellos. Para que funcione, las puertas tienen que ser ligeras (regla 4).
+
+---
+
+## 6. Dónde va cada cosa (guía para fases nuevas)
+
+**Paso 1: ¿quién lo usa?**
+
+| Si lo usa… | Va en |
+|---|---|
+| Un visitante cualquiera | `areas/web` |
+| Un cliente con cuenta | `areas/club` |
+| El personal durante el servicio | `areas/operacion` |
+| El admin analizando o administrando | `areas/gestion` |
+| Varias áreas | `nucleo/` (si son datos del negocio) o `plataforma/` (si es técnico) |
+
+**Paso 2: ¿es grande o pequeño?**
+
+- **Pequeño** (un navbar nuevo, un anuncio, un botón, un texto): un componente o una carpeta dentro del módulo que toque. Sin documento propio: una línea en el historial de `docs/web/WEB.md` (o del documento del área) y en `CONTEXT.MD`.
+- **Grande** (inventario, gastos, comandas, caja): módulo nuevo en su área, con **documento propio** de fases y decisiones (como `POS.md`) y migraciones con su prefijo.
+
+**Paso 3: ¿toca dos áreas?** Cada área pone su parte y se unen por la base de datos (regla 2). Mostrar datos de otra área solo se puede en el sentido de las flechas (regla 1).
+
+| Ejemplo | Cómo se reparte |
+|---|---|
+| **Comandas de cocina** | El TPV crea la comanda al aceptar la ronda (`operacion/tpv`); la pantalla de cocina la lee en tiempo real (`operacion/comandas`). Todo en la misma área |
+| **Inventario** | Las existencias y sus pantallas en `gestion/inventario`; el descuento por venta, en una migración de inventario (trigger sobre las ventas). El TPV no cambia |
+| **Gastos** | `gestion/gastos`. El cierre de caja (operación) puede mostrar los gastos pagados en efectivo leyéndolos de la base de datos con su propia consulta, sin importar código de gestión (operación → gestión no está permitido) |
+| **Apertura de caja** | `operacion/caja`, junto al cierre que ya existe |
+
+---
+
+## 7. Documentos y base de datos con la misma forma
+
+### Documentos
+
+```
+README.md, CONTEXT.MD, ARQUITECTURA.md      (en la raíz)
+docs/
+  web/          WEB.md (cambios pequeños de la web en un solo documento)
+  club/         TICKETS.md
+  operacion/    POS.md, EVENTOS.md, CAJA.md (🔜), COMANDAS.md (🔜)
+  gestion/      RENTABILIDAD.md, INVENTARIO.md (🔜), GASTOS.md (🔜)
+  equipo/       ENTORNOS.md, COPIAS.md, GUIA-EDICION.md
+```
+
+Al moverlos (A5) se actualizan en el mismo PR todos los enlaces y rutas que los nombran (`README.md`, `CONTEXT.MD`, los documentos entre sí y los comentarios del código que citan un documento).
+
+### Base de datos
+
+- **Todo sigue en el esquema `public`** de Supabase. Separarlo en varios esquemas complicaría la API sin ganar nada a este tamaño.
+- **No se renombran las tablas que ya existen.**
+- Las migraciones siguen en una sola carpeta (la CLI de Supabase lo exige), con **área y módulo en el nombre**: `20261210120000_gestion_inventario_stock.sql`, `…_operacion_comandas.sql`. Las que ya existen no se renombran.
+- Las reglas de `ENTORNOS.md` no cambian (permisos explícitos, añadir antes de quitar, nunca SQL a mano).
+
+---
+
+## 8. Plan de la reorganización
+
+**Regla general:** con el flujo de `ENTORNOS.md` (rama desde `staging` → PR a `staging` → web de pruebas → PR a `main` → aprobación). **Los PR de mover archivos solo mueven** (`git mv`, que conserva el historial, y rutas de import), sin cambiar lógica: si las «Comprobaciones» pasan y la web de pruebas funciona igual, están bien. Los movimientos se hacen con un script (mover + reescribir imports) para no tocar nada a mano.
+
+**Cuándo** (A-D2): con Eventos ya publicado se puede empezar. Cada PR de movimiento se hace **cuando no hay otra rama de trabajo abierta**, porque una rama abierta en paralelo tendría conflictos con los archivos movidos. Si alguien (o el compañero) está trabajando en algo, primero se mezcla lo suyo.
+
+| Fase | Qué se hace | Depende de |
+|---|---|---|
+| **A0** ✅ | Revisar y aprobar este documento | — |
+| **A1** | Plataforma: `plataforma/app`, `plataforma/sesion`, `plataforma/ui`, `plataforma/lib` (incluido `formatEuros` y demás formatos sacados de `lib/pos.ts` a `formato.ts`). **Solo mover** | A0 |
+| **A1b** | Carga diferida (`lazy()`) por área en el router. Cambia cómo arranca la web, por eso va en su propio PR | A1 |
+| **A2** | Núcleo: `nucleo/catalogo` (carta, promos, y **ingredientes y recetas sacados de Rentabilidad**) | A1 · **antes de empezar Inventario** |
+| **A3** | Un área por PR, de menos a más riesgo: web → club → gestión → operación. El panel pasa a `panel/` y carga cada pestaña con `lazy()` | A2 |
+| **A4** | Partir los archivos gigantes (`PromosSection`, `MesasPanel`, `CartaSection`) dentro de su módulo. **Nunca en el mismo PR que un movimiento** | A3 |
+| **A5** | `docs/` con la estructura de la sección 7, y regla de ESLint (`no-restricted-imports`) en «Comprobaciones» para que nadie se salte la sección 4 | A3 |
+
+Las fases nuevas del negocio (caja, inventario, gastos, comandas) **se empiezan ya en su carpeta**, aunque la reorganización no haya terminado.
+
+### Dónde va cada archivo de hoy
+
+| Destino | Archivos actuales |
+|---|---|
+| `plataforma/app` | `main.tsx`, `App.tsx`, `lib/router.ts` |
+| `plataforma/sesion` | `auth/AuthContext` y el resto de `auth/` que no sea pantalla, `RequireAuth`, `signOut` de `lib/auth.ts` |
+| `plataforma/ui` | `club/Modal.tsx`, `club/FormControls.tsx`, `club/PageShell.tsx`, `Reveal.tsx`, `Placeholder.tsx`, `Watermark.tsx`, `Entorno.tsx` |
+| `plataforma/lib` | `supabase.ts`, `entorno.ts`, `entornoReglas.ts`, `realtime.ts`, `csv.ts`, `xlsx.ts`, `xlsxEscribir.ts`, `feedback.ts`, `useScrollLock.ts`, `validation.ts`, `formato.ts` (nuevo, con `formatEuros` y demás formatos de `lib/pos.ts`) |
+| `nucleo/catalogo` | `lib/catalog.ts`, `lib/adminCatalog.ts`, `admin/CartaSection.tsx`, `admin/PromosSection.tsx`, `lib/costes.ts` (ingredientes), `rentabilidad/IngredientesView`, `IngredienteModal`, `RecetaEditor`, `RecetaModal`, `useReceta`, `data/` (hasta la fase L de `POS.md`) |
+| `areas/web` | `Hero`, `Navbar`, `Footer`, `Gallery`, `Location`, `Reviews`, `Evolution`, `Experience`, `Skyline`, `Terraza`, `ClubSection`, `AnnouncementBar` + `lib/anuncio.ts` + `admin/AnuncioAjustes`, `MenuSection` y `PromotionsSection` (carta), `ReserveModal`, `QRPage` |
+| `areas/club/cuenta` | Las pantallas de `auth/`, el resto de `lib/auth.ts`, `authErrors.ts`, `profile.ts`, páginas `Club`, `Perfil`, `Recuperar`, `NuevaContrasena`, `Privacidad`, `club/UltimoPaso`, `club/DeleteAccountModal` |
+| `areas/club/tickets` | `lib/tickets.ts`, `ticketErrors.ts`, `adminTickets.ts`, páginas `MisTickets` y `Canjear`, `admin/TicketsSection`, `admin/StatsSection` |
+| `areas/club/cafe-gratis` | `lib/cafeGratis.ts`, `CafeGratisPage` |
+| `areas/club/socios` | `lib/admin.ts`, `admin/SociosSection` |
+| `areas/operacion/tpv` | `PosPage`, `lib/pos.ts` (sin los formatos), `pos/ProductPicker`, `VentaHecha`, `Justificante` + `lib/justificante.ts`, `TicketPromoModal`, `TicketScanner` |
+| `areas/operacion/mesas` | `pos/MesasPanel`, `pos/Precuenta` + `lib/precuenta.ts`, `admin/MesasSection` |
+| `areas/operacion/pedidos` | `MesaPage`, `PedirPage`, `lib/mesaPedido.ts` |
+| `areas/operacion/caja` | `pos/CierreJornada`, `admin/CierresView` |
+| `areas/operacion/eventos` | `lib/eventos.ts`, `admin/EventosSection`, `admin/eventos/*`, `pos/EventosPanel` |
+| `areas/gestion/informes` | `admin/VentasSection`, `admin/InformesView`, `lib/informes.ts` |
+| `areas/gestion/rentabilidad` | `admin/RentabilidadSection`, `rentabilidad/ResumenView`, `ProductosView`, `PromosView`, `ImportarView`, `ImportarProductos`, `AjustesView`, `Etiqueta`, `lib/rentabilidad.ts`, `exportarRentabilidad.ts`, `emparejar.ts` |
+| `panel/` | `pages/AdminPage.tsx` |
+
+El reparto exacto de cada archivo (sobre todo `auth/` y `lib/pos.ts`) se confirma en el plan de cada fase, mirando sus imports.
+
+---
+
+## 9. Registro de decisiones
+
+### Decididas
+
+#### A-D1 — Organización por áreas y módulos
+- **Estado:** 🟢 Decidida (2026-11-30)
+- **Decisión:** el código se organiza por áreas del negocio (web, club, operación, gestión) con módulos dentro, más un núcleo (catálogo) y una plataforma técnica. No por tipo de archivo.
+- **Descartado:** monorepo o varios paquetes (demasiado para una sola web y un equipo pequeño).
+
+#### A-D2 — Cuándo empezar a mover archivos
+- **Estado:** 🟢 Decidida (2026-11-30)
+- **Decisión:** ya, porque Eventos está publicado (2026-11-25). Cada PR de movimiento se hace cuando no hay otra rama de trabajo abierta (sección 8).
+
+#### A-D3 — Comandas dentro de operación
+- **Estado:** 🟢 Decidida (2026-11-30)
+- **Decisión:** las comandas de cocina son un módulo de `operacion` (junto al TPV), no un área aparte. Lo pequeño de la web (navbar, anuncio…) va en `areas/web`.
+
+#### A-D4 — Nombres de las carpetas
+- **Estado:** 🟢 Decidida (2026-11-30)
+- **Decisión:** en español y sin tildes (`operacion`, `gestion`, `nucleo`), como el resto del proyecto.
+- **Descartado:** en inglés (`features`, `shared`, `core`).
+
+#### A-D5 — Ingredientes y recetas al núcleo
+- **Estado:** 🟢 Decidida (2026-11-30)
+- **Decisión:** se sacan de Rentabilidad a `nucleo/catalogo` en A2, antes de empezar Inventario.
+
+#### A-D6 — Regla de ESLint para las dependencias
+- **Estado:** 🟢 Decidida (2026-11-30)
+- **Decisión:** `no-restricted-imports` en A5, dentro de `npm run lint`, que ya corre en «Comprobaciones»: el PR falla si alguien se salta la sección 4.
+
+#### A-D7 — Eventos en operación
+- **Estado:** 🟢 Decidida (2026-11-30)
+- **Decisión:** `operacion/eventos`, porque se cobra en el TPV durante el servicio (aunque lo creen los admins desde el panel, que es su pestaña `admin/`).
+
+#### A-D8 — La sesión en plataforma
+- **Estado:** 🟢 Decidida (2026-11-30)
+- **Decisión:** `AuthContext`, `useAuth`, `RequireAuth` y `signOut` van a `plataforma/sesion`, porque los usan todas las áreas (el navbar, el TPV, el panel y el club). Las pantallas de la cuenta siguen en `club/cuenta`.
+- **Motivo:** en el código real la web ya usa la sesión (`Navbar`, `PromotionsSection`); si estuviera en el club, la web dependería del club para todo.
+
+#### A-D9 — Flechas permitidas web → club y gestión → operación
+- **Estado:** 🟢 Decidida (2026-11-30)
+- **Decisión:** se permiten, solo por la puerta y solo en ese sentido (sección 4, regla 1).
+- **Motivo:** el código ya lo hace y tiene sentido. La portada crea tickets de promos (`PromotionsSection`); Ventas e Informes reutilizan el justificante, el origen de la venta, los métodos de pago y los estados de un evento (`VentasSection`, `informes.ts`, `InformesView`). Prohibirlo obligaría a duplicar código.
+
+#### A-D10 — Puertas ligeras y carga diferida en su propio PR
+- **Estado:** 🟢 Decidida (2026-11-30)
+- **Decisión:** `index.ts` no exporta páginas ni pestañas del panel; el router y el panel las cargan con `lazy()` (sección 4, regla 4). La carga diferida va en A1b, separada de los movimientos de A1.
+
+---
+
+## Historial
+
+- **2026-11-30** — Creado el documento: diagnóstico del código actual, áreas, reglas de dependencia, estructura de carpetas, guía de «dónde va cada cosa», documentos y migraciones, plan A0–A5 y tabla de dónde va cada archivo de hoy.
+- **2026-11-30** — **A0 cerrada.** Revisión contra el código real (`staging`): la web ya usa la sesión y crea tickets, y gestión reutiliza piezas de operación, así que se corrigen las reglas de la sección 4 (flechas web → club y gestión → operación, acciones siempre por la base de datos, puertas ligeras). Decisiones nuevas A-D8 (sesión en `plataforma/sesion`), A-D9 y A-D10; A-D2, A-D4, A-D5, A-D6 y A-D7 aprobadas por el usuario. A1 se divide en A1 (mover) y A1b (carga diferida). Siguiente: plan de archivos de A1.
