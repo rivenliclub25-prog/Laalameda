@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
-import { AuthProvider } from '@/auth/AuthProvider';
+import { AuthProvider } from '@/areas/club/cuenta/AuthProvider';
 import { BloqueoEntorno, FranjaEntorno } from '@/plataforma/ui/Entorno';
 import { bloqueoEntorno } from '@/plataforma/lib/supabase';
 import '@/index.css';

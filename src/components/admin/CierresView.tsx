@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ClipboardCheck, Download, Loader2, Printer, RefreshCw } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { CierreJornadaModal, HojaCierre } from '@/components/pos/CierreJornada';
-import type { AdminUser } from '@/lib/admin';
+import type { AdminUser } from '@/areas/club/socios';
 import { formatEuros, formatJornada } from '@/plataforma/lib/formato';
 import { downloadCierresCsv, fetchCierres, printArea, textoDescuadre, type Cierre } from '@/lib/informes';
 

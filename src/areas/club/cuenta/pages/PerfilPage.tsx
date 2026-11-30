@@ -13,9 +13,9 @@ import {
 } from 'lucide-react';
 import { PageShell } from '@/areas/web/marco';
 import { Checkbox, ClubCard, Notice, PhoneField, SubmitButton, TextField, focusRing } from '@/plataforma/ui/FormControls';
-import { DeleteAccountModal } from '@/components/club/DeleteAccountModal';
+import { DeleteAccountModal } from '@/areas/club/cuenta/DeleteAccountModal';
 import { useAuth, useAuthNotice } from '@/plataforma/sesion/AuthContext';
-import { signOut } from '@/lib/auth';
+import { signOut } from '@/areas/club/cuenta/auth';
 import {
   OTRO_PREFIJO,
   PREFIJOS,
@@ -25,7 +25,7 @@ import {
   updateProfile,
   type EditableProfile,
   type Profile,
-} from '@/lib/profile';
+} from '@/areas/club/cuenta/profile';
 import { navigate, routeHref } from '@/plataforma/app/router';
 
 interface FormState {

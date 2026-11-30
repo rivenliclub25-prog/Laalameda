@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarDays, Loader2, Plus, RefreshCw, Search } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
-import type { AdminUser } from '@/lib/admin';
+import type { AdminUser } from '@/areas/club/socios';
 import { formatEuros } from '@/plataforma/lib/formato';
 import { ESTADOS_EVENTO, fechaLarga, fetchEventos, horaCorta, pendientePlazos, type Evento } from '@/lib/eventos';
 import { EventoEditor } from '@/components/admin/eventos/EventoEditor';

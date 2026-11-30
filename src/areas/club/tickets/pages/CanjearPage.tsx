@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { CheckCircle2, Loader2, ScanLine, Volume2, VolumeX, XCircle } from 'lucide-react';
 import { PageShell } from '@/areas/web/marco';
 import { focusRing } from '@/plataforma/ui/FormControls';
-import { ManualCodeForm, QrScannerBox } from '@/components/pos/TicketScanner';
+import { ManualCodeForm, QrScannerBox } from '@/areas/club/tickets/TicketScanner';
 import { getHashParams } from '@/plataforma/app/router';
 import { useScrollLock } from '@/plataforma/lib/useScrollLock';
 import { loadSoundEnabled, playFeedback, saveSoundEnabled } from '@/plataforma/lib/feedback';
@@ -14,7 +14,7 @@ import {
   redeemTicket,
   type Ticket,
   type TicketLookup,
-} from '@/lib/tickets';
+} from '@/areas/club/tickets/tickets';
 import { parseEurosToCents } from '@/plataforma/lib/formato';
 
 type Phase =

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { consumeAuthCallback, isSupabaseConfigured, supabase } from '@/plataforma/lib/supabase';
-import { translateAuthErrorCode } from '@/lib/authErrors';
+import { translateAuthErrorCode } from '@/areas/club/cuenta/authErrors';
 import { navigate } from '@/plataforma/app/router';
-import { consumeGoogleFlag } from '@/lib/auth';
-import { CAFE_GRATIS_VOLVER, consumirVueltaCafeGratis } from '@/lib/cafeGratis';
+import { consumeGoogleFlag } from '@/areas/club/cuenta/auth';
+import { CAFE_GRATIS_VOLVER, consumirVueltaCafeGratis } from '@/areas/club/cafe-gratis';
 import { AuthContext, type AuthNotice } from '@/plataforma/sesion/AuthContext';
 
 export function AuthProvider({ children }: { children: ReactNode }) {

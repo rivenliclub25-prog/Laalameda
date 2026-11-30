@@ -4,7 +4,7 @@ import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
 import { JustificanteModal } from '@/components/pos/Justificante';
 import { justificanteDeVenta } from '@/lib/justificante';
-import type { AdminUser } from '@/lib/admin';
+import type { AdminUser } from '@/areas/club/socios';
 import { METODOS, devueltoVenta, fetchVentasDeCuenta, type Venta } from '@/lib/pos';
 import { formatEuros } from '@/plataforma/lib/formato';
 import {

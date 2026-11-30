@@ -2,21 +2,21 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { Ban, ChevronRight, Loader2, RefreshCw, RotateCcw, Search } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
-import type { AdminUser } from '@/lib/admin';
+import type { AdminUser } from '@/areas/club/socios';
 import {
   fetchTicketEvents,
   reopenTicket,
   searchTickets,
   voidTicket,
   type TicketEvent,
-} from '@/lib/adminTickets';
+} from '@/areas/club/tickets/adminTickets';
 import {
   formatDateTime,
   parseScannedCode,
   ticketDisplayState,
   type Ticket,
   type TicketDisplayState,
-} from '@/lib/tickets';
+} from '@/areas/club/tickets/tickets';
 
 type EstadoFiltro = Ticket['estado'] | 'todos';
 

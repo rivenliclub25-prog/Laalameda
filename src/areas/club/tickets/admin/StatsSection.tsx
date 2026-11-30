@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2, RefreshCw } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { fetchAppSettings, jornadaInicio } from '@/nucleo/catalogo';
-import { fetchTicketStats, type TicketStatsRow } from '@/lib/adminTickets';
+import { fetchTicketStats, type TicketStatsRow } from '@/areas/club/tickets/adminTickets';
 
 type Preset = 'hoy' | '7' | '30' | 'custom';
 

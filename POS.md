@@ -490,7 +490,7 @@ No se borra nada ahora. Cuando la carta y las promos lean de Supabase y estén p
   - Reescritas con `create or replace` y los mismos parámetros: `lookup_ticket`, `redeem_ticket`, `admin_reopen_ticket` (no reabre un ticket usado en el TPV: `TICKET_EN_VENTA`), `_pos_venta_json`, `pos_venta_barra`, `pos_anadir_lineas`, `pos_anular_linea`, `pos_cobrar_cuenta`, `pos_cancelar_cuenta`, `socio_pedir_ronda`, `pos_aceptar_ronda` y `pos_rechazar_ronda`.
   - Al cobrar: bruto = total + descuentos, y los tickets quedan enlazados a la venta.
 - **Web:**
-  - TPV (Barra y Mesas): pestaña **Promos** con tipo, precio, «Club · ticket» y aviso «Fuera de horario». Las de club abren el lector del ticket (`TicketPromoModal`, que reutiliza el lector de `#/canjear`, ahora en `src/components/pos/TicketScanner.tsx`).
+  - TPV (Barra y Mesas): pestaña **Promos** con tipo, precio, «Club · ticket» y aviso «Fuera de horario». Las de club abren el lector del ticket (`TicketPromoModal`, que reutiliza el lector de `#/canjear`, ahora en `src/areas/club/tickets/TicketScanner.tsx`).
   - Las líneas de promo muestran su tipo, el código del ticket y el ahorro.
   - `#/mesa`: sección **Promos del club** (sustituye al enlace). Las de club usan el ticket del socio (o se le crea al enviar). Muestra «Fuera de horario» y «Ya está en tu pedido pendiente».
   - Panel → Ventas: ahorro en promos en el resumen y en cada venta. Panel → Tickets: nº de la venta donde se usó cada ticket.

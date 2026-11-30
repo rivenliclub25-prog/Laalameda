@@ -2,17 +2,17 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 're
 import { BarChart3, BookOpen, Calculator, CalendarDays, LayoutGrid, Megaphone, Receipt, Ticket as TicketIcon, Users } from 'lucide-react';
 import { PageShell } from '@/areas/web/marco';
 import { focusRing } from '@/plataforma/ui/FormControls';
-import { SociosSection } from '@/components/admin/SociosSection';
+import { SociosSection } from '@/areas/club/socios/admin/SociosSection';
 import { PromosSection } from '@/components/admin/PromosSection';
 import { AnuncioAjustes } from '@/areas/web/anuncio/admin/AnuncioAjustes';
 import { CartaSection } from '@/components/admin/CartaSection';
 import { VentasSection } from '@/components/admin/VentasSection';
 import { MesasSection } from '@/components/admin/MesasSection';
-import { TicketsSection } from '@/components/admin/TicketsSection';
-import { StatsSection } from '@/components/admin/StatsSection';
+import { TicketsSection } from '@/areas/club/tickets/admin/TicketsSection';
+import { StatsSection } from '@/areas/club/tickets/admin/StatsSection';
 import { RentabilidadSection } from '@/components/admin/RentabilidadSection';
 import { EventosSection } from '@/components/admin/EventosSection';
-import { fetchAdminUsers, type AdminUser } from '@/lib/admin';
+import { fetchAdminUsers, type AdminUser } from '@/areas/club/socios';
 import { getHashParams } from '@/plataforma/app/router';
 
 type Seccion = 'socios' | 'carta' | 'promos' | 'mesas' | 'tickets' | 'ventas' | 'eventos' | 'estadisticas' | 'rentabilidad';

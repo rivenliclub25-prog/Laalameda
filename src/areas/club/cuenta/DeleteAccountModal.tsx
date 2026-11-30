@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Loader2, TriangleAlert, X } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
-import { deleteAccount } from '@/lib/auth';
+import { deleteAccount } from '@/areas/club/cuenta/auth';
 import { useScrollLock } from '@/plataforma/lib/useScrollLock';
 
 interface DeleteAccountModalProps {

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { CheckCircle2, Loader2, Plus, RotateCcw } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
-import { ManualCodeForm, QrScannerBox } from '@/components/pos/TicketScanner';
+import { ManualCodeForm, QrScannerBox } from '@/areas/club/tickets';
 import { playFeedback } from '@/plataforma/lib/feedback';
 import { formatEuros } from '@/plataforma/lib/formato';
 import { type PromoVenta } from '@/lib/pos';
@@ -13,7 +13,7 @@ import {
   lookupTicket,
   parseScannedCode,
   type TicketLookup,
-} from '@/lib/tickets';
+} from '@/areas/club/tickets';
 
 type Fase =
   | { kind: 'idle' }

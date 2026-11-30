@@ -9,7 +9,7 @@ import { JustificanteModal } from '@/components/pos/Justificante';
 import { justificanteDeVenta, lugarDeVenta } from '@/lib/justificante';
 import { fetchAppSettings, jornadaInicio, centsToInput } from '@/nucleo/catalogo';
 import { parseEurosToCents, formatEuros } from '@/plataforma/lib/formato';
-import type { AdminUser } from '@/lib/admin';
+import type { AdminUser } from '@/areas/club/socios';
 import {
   METODOS,
   TIPOS_PROMO,
