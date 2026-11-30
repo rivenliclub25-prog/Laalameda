@@ -43,6 +43,7 @@ Quien entra con Google por primera vez ve «Un último paso» (aceptar la privac
 | Documento | De qué trata |
 |---|---|
 | `CONTEXT.MD` | Estado del proyecto y forma de trabajar (léelo primero) |
+| `CLAUDE.md` | Reglas que lee la IA (Claude Code) al empezar cada sesión |
 | `ARQUITECTURA.md` | Cómo se organiza el código y dónde va cada cosa |
 | `docs/operacion/POS.md` | TPV, mesas, pedidos desde la mesa, caja |
 | `docs/operacion/EVENTOS.md` | Eventos con precio cerrado |
