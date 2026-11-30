@@ -5,7 +5,7 @@ import { Checkbox, ClubCard, Notice, SubmitButton, TextField, focusRing } from '
 import { useAuth, useAuthNotice } from '@/plataforma/sesion/AuthContext';
 import { googleEnabled, signIn, signInWithGoogle, signUp } from '@/lib/auth';
 import { getHashParams, navigate, routeHref } from '@/plataforma/app/router';
-import { findPromotion, useCatalog } from '@/lib/catalog';
+import { findPromotion, useCatalog } from '@/nucleo/catalogo';
 import { parseScannedCode } from '@/lib/tickets';
 import { CAFE_GRATIS_VOLVER } from '@/lib/cafeGratis';
 import { MIN_PASSWORD_LENGTH, validateEmail, validateNewPassword, validatePasswordConfirm } from '@/lib/validation';

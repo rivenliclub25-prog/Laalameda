@@ -3,7 +3,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { ArrowDown, ArrowUp, Loader2, Pencil, Plus, Printer, QrCode, RefreshCw, X } from 'lucide-react';
 import { Notice, SubmitButton, Switch, TextField, focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
-import { reorder } from '@/lib/adminCatalog';
+import { reorder } from '@/nucleo/catalogo';
 import { useScrollLock } from '@/plataforma/lib/useScrollLock';
 import { createMesa, fetchMesas, mesaQrUrl, regenerarQrMesa, updateMesa, type Mesa, type TipoMesa } from '@/lib/pos';
 

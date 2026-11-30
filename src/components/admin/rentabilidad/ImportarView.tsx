@@ -9,7 +9,7 @@ import {
   leerMateriasPrimas,
   type FilaImportacion,
   type InformeImportacion,
-} from '@/lib/costes';
+} from '@/nucleo/catalogo';
 import { ErrorExcel, leerExcel } from '@/plataforma/lib/xlsx';
 import { ImportarProductos } from '@/components/admin/rentabilidad/ImportarProductos';
 import { descargarRentabilidad } from '@/lib/exportarRentabilidad';

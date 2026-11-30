@@ -14,10 +14,10 @@ import {
   subscribeMyTickets,
   ticketDisplayState,
   ticketQrUrl,
-  usePromoStates,
   type Ticket,
   type TicketDisplayState,
 } from '@/lib/tickets';
+import { usePromoStates } from '@/nucleo/catalogo';
 
 export function MisTicketsPage() {
   const { user } = useAuth();

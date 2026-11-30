@@ -26,11 +26,15 @@ import { JustificanteModal } from '@/components/pos/Justificante';
 import { justificanteDeVenta, lugarDeVenta } from '@/lib/justificante';
 import { CierreJornadaModal } from '@/components/pos/CierreJornada';
 import { TicketPromoModal, type TicketElegido } from '@/components/pos/TicketPromoModal';
-import { useCatalog, type MenuItem, type MenuTab } from '@/lib/catalog';
+import {
+  useCatalog,
+  type MenuItem,
+  type MenuTab,
+  usePromoStates,
+} from '@/nucleo/catalogo';
 import { loadSoundEnabled, playFeedback, saveSoundEnabled } from '@/plataforma/lib/feedback';
 import { useScrollLock } from '@/plataforma/lib/useScrollLock';
 import { getHashParams } from '@/plataforma/app/router';
-import { usePromoStates } from '@/lib/tickets';
 import {
   METODOS,
   TIPOS_PROMO,

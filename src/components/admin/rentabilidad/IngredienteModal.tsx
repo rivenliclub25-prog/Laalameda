@@ -15,7 +15,7 @@ import {
   type Insumo,
   type InsumoCambios,
   type InsumoPrecio,
-} from '@/lib/costes';
+} from '@/nucleo/catalogo';
 
 const fechaHora = (iso: string) =>
   new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });

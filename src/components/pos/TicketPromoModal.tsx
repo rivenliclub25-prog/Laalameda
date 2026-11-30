@@ -7,8 +7,13 @@ import { ManualCodeForm, QrScannerBox } from '@/components/pos/TicketScanner';
 import { playFeedback } from '@/plataforma/lib/feedback';
 import { formatEuros } from '@/plataforma/lib/formato';
 import { type PromoVenta } from '@/lib/pos';
-import { translateTicketCode } from '@/lib/ticketErrors';
-import { formatTime, lookupTicket, parseScannedCode, type TicketLookup } from '@/lib/tickets';
+import { translateTicketCode } from '@/plataforma/lib/ticketErrors';
+import {
+  formatTime,
+  lookupTicket,
+  parseScannedCode,
+  type TicketLookup,
+} from '@/lib/tickets';
 
 type Fase =
   | { kind: 'idle' }

@@ -2,8 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ArrowRight, CheckCircle2, FileUp, Loader2, Plus, RefreshCw, Wine, X } from 'lucide-react';
 import { Checkbox, Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { EtiquetaBadge } from '@/components/admin/rentabilidad/Etiqueta';
-import { fetchCarta, type CategoryRow } from '@/lib/adminCatalog';
-import { parseNumero } from '@/lib/costes';
+import { fetchCarta, type CategoryRow, parseNumero } from '@/nucleo/catalogo';
 import { proponerEmparejamientos, type Confianza } from '@/lib/emparejar';
 import {
   categoriaSugerida,

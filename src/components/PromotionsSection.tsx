@@ -3,9 +3,10 @@ import { ArrowRight, Clock3, Loader2, MessageCircle, Ticket as TicketIcon, Users
 import { Reveal } from '@/plataforma/ui/Reveal';
 import { Notice } from '@/plataforma/ui/FormControls';
 import { useAuth } from '@/plataforma/sesion/AuthContext';
-import { createTicket, usePromoStates, type PromoState } from '@/lib/tickets';
-import { navigate } from '@/plataforma/app/router';
+import { createTicket } from '@/lib/tickets';
 import {
+  usePromoStates,
+  type PromoState,
   clubLoginHref,
   findPromotion,
   formatPromotionDiscount,
@@ -16,7 +17,8 @@ import {
   reservationHref,
   useCatalog,
   type Promotion,
-} from '@/lib/catalog';
+} from '@/nucleo/catalogo';
+import { navigate } from '@/plataforma/app/router';
 
 /**
  * "Obtener ticket": sin sesión lleva a iniciar sesión (y vuelve aquí); con sesión crea el ticket y

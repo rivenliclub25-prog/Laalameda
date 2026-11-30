@@ -1,6 +1,6 @@
 import { supabase } from '@/plataforma/lib/supabase';
-import { translateTicketError } from '@/lib/ticketErrors';
-import { fetchInsumos, type Insumo, type UnidadBase } from '@/lib/costes';
+import { translateTicketError } from '@/plataforma/lib/ticketErrors';
+import { fetchInsumos, type Insumo, type UnidadBase } from '@/nucleo/catalogo';
 import { fetchRentabilidad, type ProductoRentabilidad } from '@/lib/rentabilidad';
 import { descargarExcel, type HojaExcel } from '@/plataforma/lib/xlsxEscribir';
 

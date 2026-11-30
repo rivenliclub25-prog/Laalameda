@@ -1,5 +1,5 @@
 import { supabase } from '@/plataforma/lib/supabase';
-import { translateTicketError } from '@/lib/ticketErrors';
+import { translateTicketError } from '@/plataforma/lib/ticketErrors';
 import { csvEuros, saveCsv, toCsv } from '@/plataforma/lib/csv';
 import { METODOS, TIPOS_PROMO, devueltoVenta, type Metodo, type Venta } from '@/lib/pos';
 import { formatEuros, isoDate } from '@/plataforma/lib/formato';

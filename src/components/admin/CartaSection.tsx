@@ -3,8 +3,8 @@ import { ArrowDown, ArrowUp, Loader2, Pencil, Plus, RefreshCw, Star } from 'luci
 import { Checkbox, Notice, SubmitButton, Switch, TextField, focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
 import { parseEurosToCents } from '@/plataforma/lib/formato';
-import { formatMenuPrice } from '@/lib/catalog';
 import {
+  formatMenuPrice,
   centsToInput,
   createCategory,
   createProduct,
@@ -19,7 +19,8 @@ import {
   type CategoryRow,
   type ProductRow,
   type SectionRow,
-} from '@/lib/adminCatalog';
+  guardarReceta,
+} from '@/nucleo/catalogo';
 import { EtiquetaBadge } from '@/components/admin/rentabilidad/Etiqueta';
 import { RecetaEditor } from '@/components/admin/rentabilidad/RecetaEditor';
 import { useReceta } from '@/components/admin/rentabilidad/useReceta';
@@ -29,7 +30,6 @@ import {
   calcularMargen,
   fetchAjustes,
   fetchRentabilidad,
-  guardarReceta,
   formatEur,
   formatPct,
   type Ajustes,

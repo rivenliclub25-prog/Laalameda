@@ -1,6 +1,6 @@
 import { saveCsv, toCsv } from '@/plataforma/lib/csv';
 import { supabase } from '@/plataforma/lib/supabase';
-import { translateTicketError } from '@/lib/ticketErrors';
+import { translateTicketError } from '@/plataforma/lib/ticketErrors';
 
 /** Una fila de admin_list_users() (ver supabase/admin.sql). */
 export interface AdminUser {

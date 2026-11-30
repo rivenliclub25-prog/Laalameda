@@ -2,7 +2,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Loader2, Lock, Plus, Trash2 } from 'lucide-react';
 import { Notice, TextField, focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
-import { fetchCarta, type CategoryRow, type ProductRow } from '@/lib/adminCatalog';
+import { fetchCarta, type CategoryRow, type ProductRow } from '@/nucleo/catalogo';
 import type { AdminUser } from '@/lib/admin';
 import { formatEuros, parseEurosToCents } from '@/plataforma/lib/formato';
 import { confirmarEvento, guardarEvento, type DatosEvento, type Evento } from '@/lib/eventos';

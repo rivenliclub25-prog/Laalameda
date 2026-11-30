@@ -4,7 +4,8 @@ import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
 import { RecetaEditor } from '@/components/admin/rentabilidad/RecetaEditor';
 import { useReceta } from '@/components/admin/rentabilidad/useReceta';
-import { guardarReceta, type Ajustes, type ProductoRentabilidad } from '@/lib/rentabilidad';
+import { guardarReceta } from '@/nucleo/catalogo';
+import { type Ajustes, type ProductoRentabilidad } from '@/lib/rentabilidad';
 
 /** Receta de un producto desde Rentabilidad → Productos. El precio se cambia en la Carta. */
 export function RecetaModal({

@@ -8,7 +8,7 @@ import {
   formatPromotionPrice,
   isPromotionVisible,
   useCatalog,
-} from '@/lib/catalog';
+} from '@/nucleo/catalogo';
 
 // La pestaña "Promos" de la carta es una vista (lista las promos visibles), no una categoría de productos.
 const PROMOS_TAB = { id: 'promos', label: 'Promos' };

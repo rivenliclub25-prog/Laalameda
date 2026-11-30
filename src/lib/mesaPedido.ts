@@ -1,5 +1,5 @@
 import { supabase } from '@/plataforma/lib/supabase';
-import { ticketErrorCode, translateTicketError } from '@/lib/ticketErrors';
+import { ticketErrorCode, translateTicketError } from '@/plataforma/lib/ticketErrors';
 import type { TipoLinea } from '@/lib/pos';
 import { storageKey } from '@/plataforma/lib/entorno';
 

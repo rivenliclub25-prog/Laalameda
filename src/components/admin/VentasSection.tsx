@@ -7,8 +7,7 @@ import { InformesView } from '@/components/admin/InformesView';
 import { downloadVentasCsv } from '@/lib/informes';
 import { JustificanteModal } from '@/components/pos/Justificante';
 import { justificanteDeVenta, lugarDeVenta } from '@/lib/justificante';
-import { fetchAppSettings, jornadaInicio } from '@/lib/adminTickets';
-import { centsToInput } from '@/lib/adminCatalog';
+import { fetchAppSettings, jornadaInicio, centsToInput } from '@/nucleo/catalogo';
 import { parseEurosToCents, formatEuros } from '@/plataforma/lib/formato';
 import type { AdminUser } from '@/lib/admin';
 import {

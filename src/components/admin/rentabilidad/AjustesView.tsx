@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { Notice, SubmitButton, TextField } from '@/plataforma/ui/FormControls';
 import { EtiquetaBadge } from '@/components/admin/rentabilidad/Etiqueta';
 import { fetchAjustes, updateAjustes, type Ajustes } from '@/lib/rentabilidad';
-import { parseNumero } from '@/lib/costes';
+import { parseNumero } from '@/nucleo/catalogo';
 
 const aTexto = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 2, useGrouping: false });
 

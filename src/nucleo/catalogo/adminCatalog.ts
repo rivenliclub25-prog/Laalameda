@@ -1,7 +1,7 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 import { supabase } from '@/plataforma/lib/supabase';
-import { translateTicketError } from '@/lib/ticketErrors';
-import type { PromotionRow } from '@/lib/adminTickets';
+import { translateTicketError } from '@/plataforma/lib/ticketErrors';
+import type { PromotionRow } from '@/nucleo/catalogo/promos';
 
 /**
  * Panel: lecturas y escrituras de la carta (categorías, separadores, productos), las franjas de
