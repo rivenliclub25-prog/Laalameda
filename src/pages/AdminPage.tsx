@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { BarChart3, BookOpen, Calculator, CalendarDays, LayoutGrid, Megaphone, Receipt, Ticket as TicketIcon, Users } from 'lucide-react';
 import { PageShell } from '@/components/club/PageShell';
-import { focusRing } from '@/components/club/FormControls';
+import { focusRing } from '@/plataforma/ui/FormControls';
 import { SociosSection } from '@/components/admin/SociosSection';
 import { PromosSection } from '@/components/admin/PromosSection';
 import { AnuncioAjustes } from '@/components/admin/AnuncioAjustes';
@@ -13,7 +13,7 @@ import { StatsSection } from '@/components/admin/StatsSection';
 import { RentabilidadSection } from '@/components/admin/RentabilidadSection';
 import { EventosSection } from '@/components/admin/EventosSection';
 import { fetchAdminUsers, type AdminUser } from '@/lib/admin';
-import { getHashParams } from '@/lib/router';
+import { getHashParams } from '@/plataforma/app/router';
 
 type Seccion = 'socios' | 'carta' | 'promos' | 'mesas' | 'tickets' | 'ventas' | 'eventos' | 'estadisticas' | 'rentabilidad';
 

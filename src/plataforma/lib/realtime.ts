@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/plataforma/lib/supabase';
 
 /**
  * Escucha cambios en tablas (Realtime de Supabase; respeta la RLS) y se reconecta sola si la

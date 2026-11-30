@@ -1,5 +1,5 @@
-import { Reveal } from '@/components/Reveal';
-import { Placeholder } from '@/components/Placeholder';
+import { Reveal } from '@/plataforma/ui/Reveal';
+import { Placeholder } from '@/plataforma/ui/Placeholder';
 import { experiencePillars } from '@/data/site';
 
 export function Experience() {

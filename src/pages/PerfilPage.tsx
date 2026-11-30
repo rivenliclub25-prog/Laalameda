@@ -12,9 +12,9 @@ import {
   Trash2,
 } from 'lucide-react';
 import { PageShell } from '@/components/club/PageShell';
-import { Checkbox, ClubCard, Notice, PhoneField, SubmitButton, TextField, focusRing } from '@/components/club/FormControls';
+import { Checkbox, ClubCard, Notice, PhoneField, SubmitButton, TextField, focusRing } from '@/plataforma/ui/FormControls';
 import { DeleteAccountModal } from '@/components/club/DeleteAccountModal';
-import { useAuth, useAuthNotice } from '@/auth/AuthContext';
+import { useAuth, useAuthNotice } from '@/plataforma/sesion/AuthContext';
 import { signOut } from '@/lib/auth';
 import {
   OTRO_PREFIJO,
@@ -26,7 +26,7 @@ import {
   type EditableProfile,
   type Profile,
 } from '@/lib/profile';
-import { navigate, routeHref } from '@/lib/router';
+import { navigate, routeHref } from '@/plataforma/app/router';
 
 interface FormState {
   nombre: string;

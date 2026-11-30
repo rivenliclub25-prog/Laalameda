@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ChevronDown, Download, Loader2, Receipt, RefreshCw, Ticket, Undo2 } from 'lucide-react';
-import { Notice, SubmitButton, TextField, focusRing } from '@/components/club/FormControls';
-import { Modal } from '@/components/club/Modal';
+import { Notice, SubmitButton, TextField, focusRing } from '@/plataforma/ui/FormControls';
+import { Modal } from '@/plataforma/ui/Modal';
 import { CierresView } from '@/components/admin/CierresView';
 import { InformesView } from '@/components/admin/InformesView';
 import { downloadVentasCsv } from '@/lib/informes';
@@ -9,7 +9,7 @@ import { JustificanteModal } from '@/components/pos/Justificante';
 import { justificanteDeVenta, lugarDeVenta } from '@/lib/justificante';
 import { fetchAppSettings, jornadaInicio } from '@/lib/adminTickets';
 import { centsToInput } from '@/lib/adminCatalog';
-import { parseEurosToCents } from '@/lib/tickets';
+import { parseEurosToCents, formatEuros } from '@/plataforma/lib/formato';
 import type { AdminUser } from '@/lib/admin';
 import {
   METODOS,
@@ -18,7 +18,6 @@ import {
   devueltoVenta,
   fetchEventosCuenta,
   fetchVentas,
-  formatEuros,
   resumenVentas,
   type Metodo,
   type PosEvento,

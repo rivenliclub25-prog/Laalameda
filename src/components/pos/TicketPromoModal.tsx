@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle2, Loader2, Plus, RotateCcw } from 'lucide-react';
-import { Notice, focusRing } from '@/components/club/FormControls';
-import { Modal } from '@/components/club/Modal';
+import { Notice, focusRing } from '@/plataforma/ui/FormControls';
+import { Modal } from '@/plataforma/ui/Modal';
 import { ManualCodeForm, QrScannerBox } from '@/components/pos/TicketScanner';
-import { playFeedback } from '@/lib/feedback';
-import { formatEuros, type PromoVenta } from '@/lib/pos';
+import { playFeedback } from '@/plataforma/lib/feedback';
+import { formatEuros } from '@/plataforma/lib/formato';
+import { type PromoVenta } from '@/lib/pos';
 import { translateTicketCode } from '@/lib/ticketErrors';
 import { formatTime, lookupTicket, parseScannedCode, type TicketLookup } from '@/lib/tickets';
 

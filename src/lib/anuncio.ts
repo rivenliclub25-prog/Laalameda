@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { isSupabaseConfigured, supabase } from '@/plataforma/lib/supabase';
 
 /** Barra de anuncio de la home (tabla `anuncio`, una sola fila). */
 export interface Anuncio {

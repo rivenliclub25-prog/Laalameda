@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Clock, Loader2, Search, Ticket } from 'lucide-react';
-import { focusRing } from '@/components/club/FormControls';
+import { focusRing } from '@/plataforma/ui/FormControls';
 import type { MenuItem, MenuTab } from '@/lib/catalog';
-import { TIPOS_PROMO, formatEuros, type PromoVenta } from '@/lib/pos';
+import { TIPOS_PROMO, type PromoVenta } from '@/lib/pos';
+import { formatEuros } from '@/plataforma/lib/formato';
 
 const PROMOS_TAB = '__promos';
 

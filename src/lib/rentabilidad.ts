@@ -1,8 +1,8 @@
 import type { PostgrestError } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError } from '@/lib/ticketErrors';
 import { parseNumero, type UnidadBase } from '@/lib/costes';
-import type { LibroExcel } from '@/lib/xlsx';
+import type { LibroExcel } from '@/plataforma/lib/xlsx';
 
 /**
  * Rentabilidad R2: recetas, margen y etiqueta (RENTABILIDAD.md; migración

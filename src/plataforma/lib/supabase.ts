@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
-import { publicBaseUrl } from '@/data/site';
-import { problemaDeEntorno } from '@/lib/entornoReglas';
+import { publicBaseUrl } from '@/plataforma/lib/sitio';
+import { problemaDeEntorno } from '@/plataforma/lib/entornoReglas';
 
 /** Se queda solo con el dominio, por si se copió la URL con "/rest/v1/" u otra ruta detrás. */
 function normalizeSupabaseUrl(value: string | undefined): string | undefined {

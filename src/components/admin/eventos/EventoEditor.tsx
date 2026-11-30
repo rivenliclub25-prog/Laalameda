@@ -1,11 +1,10 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Loader2, Lock, Plus, Trash2 } from 'lucide-react';
-import { Notice, TextField, focusRing } from '@/components/club/FormControls';
-import { Modal } from '@/components/club/Modal';
+import { Notice, TextField, focusRing } from '@/plataforma/ui/FormControls';
+import { Modal } from '@/plataforma/ui/Modal';
 import { fetchCarta, type CategoryRow, type ProductRow } from '@/lib/adminCatalog';
 import type { AdminUser } from '@/lib/admin';
-import { formatEuros } from '@/lib/pos';
-import { parseEurosToCents } from '@/lib/tickets';
+import { formatEuros, parseEurosToCents } from '@/plataforma/lib/formato';
 import { confirmarEvento, guardarEvento, type DatosEvento, type Evento } from '@/lib/eventos';
 
 interface FilaContenido {

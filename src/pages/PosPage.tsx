@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { PageShell } from '@/components/club/PageShell';
-import { Notice, focusRing } from '@/components/club/FormControls';
+import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { ProductPicker } from '@/components/pos/ProductPicker';
 import { MesasPanel } from '@/components/pos/MesasPanel';
 import { EventosPanel } from '@/components/pos/EventosPanel';
@@ -27,15 +27,14 @@ import { justificanteDeVenta, lugarDeVenta } from '@/lib/justificante';
 import { CierreJornadaModal } from '@/components/pos/CierreJornada';
 import { TicketPromoModal, type TicketElegido } from '@/components/pos/TicketPromoModal';
 import { useCatalog, type MenuItem, type MenuTab } from '@/lib/catalog';
-import { loadSoundEnabled, playFeedback, saveSoundEnabled } from '@/lib/feedback';
-import { useScrollLock } from '@/lib/useScrollLock';
-import { getHashParams } from '@/lib/router';
+import { loadSoundEnabled, playFeedback, saveSoundEnabled } from '@/plataforma/lib/feedback';
+import { useScrollLock } from '@/plataforma/lib/useScrollLock';
+import { getHashParams } from '@/plataforma/app/router';
 import { usePromoStates } from '@/lib/tickets';
 import {
   METODOS,
   TIPOS_PROMO,
   fetchUltimasVentas,
-  formatEuros,
   newRequestId,
   promosParaVender,
   ventaBarra,
@@ -45,6 +44,7 @@ import {
   type Venta,
   type VentaResultado,
 } from '@/lib/pos';
+import { formatEuros } from '@/plataforma/lib/formato';
 
 /** Mesas y Barra: cuentas abiertas que se cobran al final. Venta rápida: se anota y se cobra al momento. */
 type Modo = 'mesas' | 'barra' | 'rapida' | 'eventos';

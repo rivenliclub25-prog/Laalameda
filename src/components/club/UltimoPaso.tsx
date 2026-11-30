@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { PageShell } from '@/components/club/PageShell';
-import { Checkbox, ClubCard, Notice, SubmitButton, focusRing } from '@/components/club/FormControls';
-import { useAuth } from '@/auth/AuthContext';
+import { Checkbox, ClubCard, Notice, SubmitButton, focusRing } from '@/plataforma/ui/FormControls';
+import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { aceptarPrivacidad, deleteAccount } from '@/lib/auth';
-import { navigate, routeHref } from '@/lib/router';
+import { navigate, routeHref } from '@/plataforma/app/router';
 
 /**
  * «Un último paso» para quien se registra con Google: no ha pasado por el formulario, así que acepta

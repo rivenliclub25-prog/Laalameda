@@ -1,6 +1,6 @@
 import { MapPin, Phone, Clock, Navigation, MessageCircle, CalendarPlus, ExternalLink } from 'lucide-react';
-import { Reveal } from '@/components/Reveal';
-import { siteConfig } from '@/data/site';
+import { Reveal } from '@/plataforma/ui/Reveal';
+import { siteConfig } from '@/plataforma/lib/sitio';
 
 interface LocationProps {
   onReserve: () => void;

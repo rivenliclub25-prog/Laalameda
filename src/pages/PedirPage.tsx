@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Loader2, LogIn, QrCode } from 'lucide-react';
 import { PageShell } from '@/components/club/PageShell';
-import { ClubCard, Notice, focusRing } from '@/components/club/FormControls';
-import { useAuth } from '@/auth/AuthContext';
-import { navigate, routeHref } from '@/lib/router';
+import { ClubCard, Notice, focusRing } from '@/plataforma/ui/FormControls';
+import { useAuth } from '@/plataforma/sesion/AuthContext';
+import { navigate, routeHref } from '@/plataforma/app/router';
 import { loadMesaElegida, mesasParaPedir, saveMesaElegida } from '@/lib/mesaPedido';
 
 /**

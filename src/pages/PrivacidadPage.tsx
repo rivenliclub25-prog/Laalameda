@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { PageShell } from '@/components/club/PageShell';
-import { siteConfig } from '@/data/site';
+import { siteConfig } from '@/plataforma/lib/sitio';
 
 // Texto base. Los datos marcados como PENDIENTE (titular, NIF, email) hay que completarlos,
 // y conviene que lo revise un profesional antes de publicarlo como definitivo.

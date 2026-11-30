@@ -1,7 +1,8 @@
 import type { PostgrestError } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError } from '@/lib/ticketErrors';
-import { METODOS, formatEuros, type Metodo } from '@/lib/pos';
+import { METODOS, type Metodo } from '@/lib/pos';
+import { formatEuros } from '@/plataforma/lib/formato';
 
 /**
  * Eventos con precio cerrado (EVENTOS.md). EV2: lo que necesita Panel → Eventos. Las escrituras van

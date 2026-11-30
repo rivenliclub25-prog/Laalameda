@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, Loader2, Printer } from 'lucide-react';
-import { Notice, SubmitButton, focusRing } from '@/components/club/FormControls';
-import { Modal } from '@/components/club/Modal';
-import { METODOS, formatEuros, type Metodo } from '@/lib/pos';
-import { parseEurosToCents } from '@/lib/tickets';
+import { Notice, SubmitButton, focusRing } from '@/plataforma/ui/FormControls';
+import { Modal } from '@/plataforma/ui/Modal';
+import { METODOS, type Metodo } from '@/lib/pos';
+import { formatEuros, parseEurosToCents, formatJornada } from '@/plataforma/lib/formato';
 import {
   cerrarJornada,
   fetchEstadoJornada,
   fetchJornadasSinCerrar,
-  formatJornada,
   printArea,
   textoDescuadre,
   type Cierre,

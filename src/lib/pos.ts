@@ -1,6 +1,6 @@
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError } from '@/lib/ticketErrors';
-import { publicBaseUrl } from '@/data/site';
+import { publicBaseUrl } from '@/plataforma/lib/sitio';
 import type { Promotion } from '@/lib/catalog';
 import type { PromoState } from '@/lib/tickets';
 
@@ -54,11 +54,6 @@ export interface VentaResultado {
     descuento_centimos?: number | null;
     ticket_codigo?: string | null;
   }[];
-}
-
-/** "12,50 €" */
-export function formatEuros(cents: number): string {
-  return (cents / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
 }
 
 /** Identificador único de cada intento de cobro (protege del doble toque). */

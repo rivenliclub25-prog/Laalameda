@@ -1,6 +1,6 @@
 import { CalendarDays } from 'lucide-react';
-import { Reveal } from '@/components/Reveal';
-import { publicAssetUrl } from '@/data/site';
+import { Reveal } from '@/plataforma/ui/Reveal';
+import { publicAssetUrl } from '@/plataforma/lib/sitio';
 
 const liveMusicImage = publicAssetUrl('images/WhatsApp_Image_2026-10-04_at_3.02.08_AM.jpeg');
 

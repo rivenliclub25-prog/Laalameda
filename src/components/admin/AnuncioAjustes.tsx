@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Coffee, Loader2, Save } from 'lucide-react';
-import { Notice, Switch, TextField, focusRing } from '@/components/club/FormControls';
+import { Notice, Switch, TextField, focusRing } from '@/plataforma/ui/FormControls';
 import { TextoAnuncio } from '@/components/AnnouncementBar';
 import { enlaceValido, fetchAnuncio, updateAnuncio, type Anuncio } from '@/lib/anuncio';
 

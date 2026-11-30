@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js';
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import { publicBaseUrl } from '@/data/site';
+import { isSupabaseConfigured, supabase } from '@/plataforma/lib/supabase';
+import { publicBaseUrl } from '@/plataforma/lib/sitio';
 import { ticketErrorCode, translateTicketCode, translateTicketError } from '@/lib/ticketErrors';
 
 /** Una fila de public.tickets (ver supabase/tickets.sql). */
@@ -202,14 +202,6 @@ export function parseScannedCode(text: string): string | null {
   const raw = (fromUrl ? decodeURIComponent(fromUrl[1]) : trimmed).toUpperCase().replace(/\s+/g, '');
   const match = raw.match(/^(?:ALA-?)?([2-9A-HJKMNP-Z]{4})$/);
   return match ? `ALA-${match[1]}` : null;
-}
-
-/** "2,50" → 250 céntimos. Vacío → null. Devuelve undefined si no es un importe válido. */
-export function parseEurosToCents(value: string): number | null | undefined {
-  const clean = value.trim().replace(/\s|€/g, '').replace(',', '.');
-  if (!clean) return null;
-  if (!/^\d+(\.\d{1,2})?$/.test(clean)) return undefined;
-  return Math.round(Number(clean) * 100);
 }
 
 // ---------------------------------------------------------------------

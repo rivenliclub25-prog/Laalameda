@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarCheck, FileText, Loader2, Pencil, Receipt, XCircle } from 'lucide-react';
-import { Notice, focusRing } from '@/components/club/FormControls';
-import { Modal } from '@/components/club/Modal';
+import { Notice, focusRing } from '@/plataforma/ui/FormControls';
+import { Modal } from '@/plataforma/ui/Modal';
 import { JustificanteModal } from '@/components/pos/Justificante';
 import { justificanteDeVenta } from '@/lib/justificante';
 import type { AdminUser } from '@/lib/admin';
-import { METODOS, devueltoVenta, fetchVentasDeCuenta, formatEuros, type Venta } from '@/lib/pos';
+import { METODOS, devueltoVenta, fetchVentasDeCuenta, type Venta } from '@/lib/pos';
+import { formatEuros } from '@/plataforma/lib/formato';
 import {
   ESTADOS_EVENTO,
   REGISTRO_TEXTO,

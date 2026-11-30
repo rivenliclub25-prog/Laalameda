@@ -1,4 +1,4 @@
-import { siteConfig } from '@/data/site';
+import { siteConfig } from '@/plataforma/lib/sitio';
 
 function InstagramIcon() {
   return (

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { Notice, focusRing } from '@/components/club/FormControls';
-import { Modal } from '@/components/club/Modal';
+import { Notice, focusRing } from '@/plataforma/ui/FormControls';
+import { Modal } from '@/plataforma/ui/Modal';
 import { RecetaEditor } from '@/components/admin/rentabilidad/RecetaEditor';
 import { useReceta } from '@/components/admin/rentabilidad/useReceta';
 import { guardarReceta, type Ajustes, type ProductoRentabilidad } from '@/lib/rentabilidad';

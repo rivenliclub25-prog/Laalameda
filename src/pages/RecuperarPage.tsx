@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowLeft, MailCheck } from 'lucide-react';
 import { PageShell } from '@/components/club/PageShell';
-import { ClubCard, Notice, SubmitButton, TextField, focusRing } from '@/components/club/FormControls';
-import { useAuth } from '@/auth/AuthContext';
+import { ClubCard, Notice, SubmitButton, TextField, focusRing } from '@/plataforma/ui/FormControls';
+import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { sendPasswordReset } from '@/lib/auth';
-import { routeHref } from '@/lib/router';
+import { routeHref } from '@/plataforma/app/router';
 import { validateEmail } from '@/lib/validation';
 
 export function RecuperarPage() {

@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { CalendarHeart, Cake, Gift, MailCheck } from 'lucide-react';
 import { PageShell } from '@/components/club/PageShell';
-import { Checkbox, ClubCard, Notice, SubmitButton, TextField, focusRing } from '@/components/club/FormControls';
-import { useAuth, useAuthNotice } from '@/auth/AuthContext';
+import { Checkbox, ClubCard, Notice, SubmitButton, TextField, focusRing } from '@/plataforma/ui/FormControls';
+import { useAuth, useAuthNotice } from '@/plataforma/sesion/AuthContext';
 import { googleEnabled, signIn, signInWithGoogle, signUp } from '@/lib/auth';
-import { getHashParams, navigate, routeHref } from '@/lib/router';
+import { getHashParams, navigate, routeHref } from '@/plataforma/app/router';
 import { findPromotion, useCatalog } from '@/lib/catalog';
 import { parseScannedCode } from '@/lib/tickets';
 import { CAFE_GRATIS_VOLVER } from '@/lib/cafeGratis';

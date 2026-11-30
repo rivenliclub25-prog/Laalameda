@@ -1,7 +1,7 @@
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/plataforma/lib/supabase';
 import { ticketErrorCode, translateTicketError } from '@/lib/ticketErrors';
 import type { TipoLinea } from '@/lib/pos';
-import { storageKey } from '@/lib/entorno';
+import { storageKey } from '@/plataforma/lib/entorno';
 
 /** Mesa del QR (función pública mesa_info, ver supabase/pos-pedidos.sql). */
 export interface MesaInfo {

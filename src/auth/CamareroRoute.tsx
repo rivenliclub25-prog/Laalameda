@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { useAuth } from '@/auth/AuthContext';
+import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { RouteLoading } from '@/auth/ProtectedRoute';
-import { getHashParams, navigate } from '@/lib/router';
+import { getHashParams, navigate } from '@/plataforma/app/router';
 
 /**
  * Solo para camareros (profiles.es_camarero). Sin sesión lleva a iniciar sesión y vuelve aquí con el

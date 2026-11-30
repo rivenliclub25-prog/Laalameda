@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ClipboardCheck, Download, Loader2, Printer, RefreshCw } from 'lucide-react';
-import { Notice, focusRing } from '@/components/club/FormControls';
+import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { CierreJornadaModal, HojaCierre } from '@/components/pos/CierreJornada';
 import type { AdminUser } from '@/lib/admin';
-import { formatEuros } from '@/lib/pos';
-import { downloadCierresCsv, fetchCierres, formatJornada, printArea, textoDescuadre, type Cierre } from '@/lib/informes';
+import { formatEuros, formatJornada } from '@/plataforma/lib/formato';
+import { downloadCierresCsv, fetchCierres, printArea, textoDescuadre, type Cierre } from '@/lib/informes';
 
 /** Panel → Ventas → Cierres: los cierres de jornada guardados (con sus versiones), para revisar e imprimir. */
 export function CierresView({ users }: { users: AdminUser[] }) {

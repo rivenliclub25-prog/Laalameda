@@ -1,4 +1,4 @@
-import { storageKey } from '@/lib/entorno';
+import { storageKey } from '@/plataforma/lib/entorno';
 
 /**
  * Cartel «Café gratis» (QR impreso en la calle → "#/cafe-gratis").

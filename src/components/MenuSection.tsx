@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Smartphone } from 'lucide-react';
-import { Reveal } from '@/components/Reveal';
-import { Notice, focusRing } from '@/components/club/FormControls';
-import { routeHref } from '@/lib/router';
+import { Reveal } from '@/plataforma/ui/Reveal';
+import { Notice, focusRing } from '@/plataforma/ui/FormControls';
+import { routeHref } from '@/plataforma/app/router';
 import {
   formatPromotionDiscount,
   formatPromotionPrice,

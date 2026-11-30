@@ -1,9 +1,9 @@
 import { Printer } from 'lucide-react';
-import { focusRing } from '@/components/club/FormControls';
-import { Modal } from '@/components/club/Modal';
-import { siteConfig } from '@/data/site';
+import { focusRing } from '@/plataforma/ui/FormControls';
+import { Modal } from '@/plataforma/ui/Modal';
+import { siteConfig } from '@/plataforma/lib/sitio';
 import { printArea } from '@/lib/informes';
-import { formatEuros } from '@/lib/pos';
+import { formatEuros } from '@/plataforma/lib/formato';
 import type { DatosPrecuenta } from '@/lib/precuenta';
 
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });

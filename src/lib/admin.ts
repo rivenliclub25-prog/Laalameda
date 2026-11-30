@@ -1,5 +1,5 @@
-import { saveCsv, toCsv } from '@/lib/csv';
-import { supabase } from '@/lib/supabase';
+import { saveCsv, toCsv } from '@/plataforma/lib/csv';
+import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError } from '@/lib/ticketErrors';
 
 /** Una fila de admin_list_users() (ver supabase/admin.sql). */

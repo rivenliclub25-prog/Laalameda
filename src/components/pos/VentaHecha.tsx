@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Receipt } from 'lucide-react';
 import { JustificanteModal } from '@/components/pos/Justificante';
-import { useScrollLock } from '@/lib/useScrollLock';
+import { useScrollLock } from '@/plataforma/lib/useScrollLock';
 import { justificanteDeResultado } from '@/lib/justificante';
-import { METODOS, formatEuros, type VentaResultado } from '@/lib/pos';
+import { METODOS, type VentaResultado } from '@/lib/pos';
+import { formatEuros } from '@/plataforma/lib/formato';
 
 /**
  * Confirmación de cobro a pantalla completa (todas las pestañas del TPV). Vuelve sola a los 3 s,

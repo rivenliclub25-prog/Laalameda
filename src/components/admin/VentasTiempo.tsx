@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Download, Loader2, Star, Table2 } from 'lucide-react';
-import { Notice, focusRing } from '@/components/club/FormControls';
-import { csvEuros } from '@/lib/csv';
-import { formatEuros } from '@/lib/pos';
-import { addDays, downloadTablaCsv } from '@/lib/informes';
+import { Notice, focusRing } from '@/plataforma/ui/FormControls';
+import { csvEuros } from '@/plataforma/lib/csv';
+import { formatEuros, addDays } from '@/plataforma/lib/formato';
+import { downloadTablaCsv } from '@/lib/informes';
 import { DIAS, DIAS_CORTOS, fetchInformeTiempo, ordenHora, textoHora, type InformeTiempo } from '@/lib/informeTiempo';
 
 /**

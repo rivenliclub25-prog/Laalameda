@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useState, type ReactNode } from 'react';
 import { Loader2, RefreshCw, TrendingDown, TrendingUp } from 'lucide-react';
-import { Notice, focusRing } from '@/components/club/FormControls';
+import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { EtiquetaBadge } from '@/components/admin/rentabilidad/Etiqueta';
 import { formatCosteUnitario } from '@/lib/costes';
 import { fetchResumen, formatEur, formatPct, type ResumenRentabilidad } from '@/lib/rentabilidad';

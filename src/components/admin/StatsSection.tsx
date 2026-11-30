@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2, RefreshCw } from 'lucide-react';
-import { Notice, focusRing } from '@/components/club/FormControls';
+import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { fetchAppSettings, fetchTicketStats, jornadaInicio, type TicketStatsRow } from '@/lib/adminTickets';
 
 type Preset = 'hoy' | '7' | '30' | 'custom';

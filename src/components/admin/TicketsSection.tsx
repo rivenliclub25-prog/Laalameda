@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Ban, ChevronRight, Loader2, RefreshCw, RotateCcw, Search } from 'lucide-react';
-import { Notice, focusRing } from '@/components/club/FormControls';
-import { Modal } from '@/components/club/Modal';
+import { Notice, focusRing } from '@/plataforma/ui/FormControls';
+import { Modal } from '@/plataforma/ui/Modal';
 import type { AdminUser } from '@/lib/admin';
 import {
   fetchTicketEvents,
