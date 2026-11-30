@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
   ArrowRightLeft,
@@ -17,7 +17,8 @@ import { VentaHecha } from '@/areas/operacion/tpv';
 import { PrecuentaModal } from '@/areas/operacion/mesas/Precuenta';
 import { precuentaDeCuenta, type DatosPrecuenta } from '@/areas/operacion/mesas/precuentaDatos';
 import { playFeedback } from '@/plataforma/lib/feedback';
-import { type EventoTPV } from '@/areas/operacion/eventos';
+// Solo el tipo: Mesas no carga código de Eventos (ARQUITECTURA.md, A4c).
+import type { EventoTPV } from '@/areas/operacion/eventos';
 import { type MenuTab } from '@/nucleo/catalogo';
 import {
   METODOS,
@@ -45,7 +46,6 @@ import {
 import { formatEuros } from '@/plataforma/lib/formato';
 import { horaCorta, minutosDesde, ESTADO_LINEA } from '@/areas/operacion/mesas/components/comun';
 import { DetallePromo } from '@/areas/operacion/mesas/components/DetallePromo';
-import { DatosEventoTPV } from '@/areas/operacion/mesas/components/DatosEventoTPV';
 import { PagoSeparadoModal } from '@/areas/operacion/mesas/components/PagoSeparadoModal';
 import { AddLinesModal } from '@/areas/operacion/mesas/components/AddLinesModal';
 import { MotivoModal } from '@/areas/operacion/mesas/components/MotivoModal';
@@ -70,6 +70,7 @@ export function CuentaView({
   onChanged,
   onMoved,
   evento,
+  cabecera,
 }: {
   mesa: Mesa;
   cuenta: CuentaMesa | null;
@@ -83,6 +84,8 @@ export function CuentaView({
   onChanged: () => Promise<void> | void;
   onMoved: (mesaId: string) => void;
   evento?: EventoTPV;
+  /** Lo que se muestra encima de la cuenta (la pestaña Eventos pasa los datos del evento). */
+  cabecera?: ReactNode;
 }) {
   const [cobrandoPlazo, setCobrandoPlazo] = useState<LineaCuenta | null>(null);
   const [busy, setBusy] = useState(false);
@@ -187,7 +190,7 @@ export function CuentaView({
         )}
       </div>
 
-      {evento && <DatosEventoTPV evento={evento} />}
+      {cabecera}
 
       <div className="mt-3 rounded-r-lg border border-piedra/50 bg-white shadow-md">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-carbon/10 px-4 py-3">

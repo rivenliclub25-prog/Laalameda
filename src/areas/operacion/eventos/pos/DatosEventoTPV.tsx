@@ -1,7 +1,7 @@
-import { fechaLarga, horaCorta as horaEvento, type EventoTPV } from '@/areas/operacion/eventos';
+import { fechaLarga, horaCorta as horaEvento, type EventoTPV } from '@/areas/operacion/eventos/eventos';
 import { formatEuros } from '@/plataforma/lib/formato';
 
-// TPV, Mesas (ARQUITECTURA.md, A4c; antes dentro de MesasPanel.tsx).
+// TPV, Eventos (ARQUITECTURA.md, A4c; antes dentro de mesas/MesasPanel.tsx). La pestaña Eventos se lo pasa a CuentaView.
 
 /** Cabecera de la cuenta de un evento (EV3): datos, contacto y lo que incluye el precio cerrado. */
 export function DatosEventoTPV({ evento }: { evento: EventoTPV }) {
