@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Notice, SubmitButton, TextField } from '@/plataforma/ui/FormControls';
-import { EtiquetaBadge } from '@/components/admin/rentabilidad/Etiqueta';
-import { fetchAjustes, updateAjustes, type Ajustes } from '@/lib/rentabilidad';
+import { EtiquetaBadge } from '@/areas/gestion/rentabilidad/components/Etiqueta';
+import { fetchAjustes, updateAjustes, type Ajustes } from '@/areas/gestion/rentabilidad/rentabilidad';
 import { parseNumero } from '@/nucleo/catalogo';
 
 const aTexto = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 2, useGrouping: false });

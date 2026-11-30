@@ -328,10 +328,10 @@ No se borra nada ahora. Cuando la carta y las promos lean de Supabase y estén p
 ### P1b — Archivos
 
 - **Nuevos:**
-  - `src/components/admin/CartaSection.tsx`: pestaña **«Carta»** del panel (`#/admin?seccion=carta`). Categorías y separadores (crear, renombrar, ordenar, ocultar) y productos por categoría con precio en €, disponible hoy, sale en la carta, recomendado, orden (subir y bajar), editar y crear productos.
+  - `src/areas/gestion/carta/admin/CartaSection.tsx`: pestaña **«Carta»** del panel (`#/admin?seccion=carta`). Categorías y separadores (crear, renombrar, ordenar, ocultar) y productos por categoría con precio en €, disponible hoy, sale en la carta, recomendado, orden (subir y bajar), editar y crear productos.
   - `src/nucleo/catalogo/adminCatalog.ts`: lecturas y escrituras del panel.
 - **Modificados:**
-  - `src/components/admin/PromosSection.tsx`: gestión de franjas (crear, renombrar, ordenar, ocultar) y el editor actual se amplía con publicada, tipo, precio, descuento %, textos, contenidos, personas, franjas, «visible hasta», exclusiva y los productos que lleva. Se añade **«Nueva promo»**.
+  - `src/areas/gestion/carta/admin/PromosSection.tsx`: gestión de franjas (crear, renombrar, ordenar, ocultar) y el editor actual se amplía con publicada, tipo, precio, descuento %, textos, contenidos, personas, franjas, «visible hasta», exclusiva y los productos que lleva. Se añade **«Nueva promo»**.
   - `AdminPage.tsx`: la pestaña nueva.
 - **Categorías, separadores y franjas también se editan desde el panel** (decidido): crear, renombrar, ordenar y ocultar. Van en la pestaña «Carta» (categorías y separadores) y en «Promos» (franjas).
 

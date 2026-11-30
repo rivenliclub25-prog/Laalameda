@@ -38,7 +38,7 @@ import {
   type PromotionRow,
 } from '@/nucleo/catalogo';
 import { parseEurosToCents } from '@/plataforma/lib/formato';
-import { EtiquetaBadge } from '@/components/admin/rentabilidad/Etiqueta';
+import { EtiquetaBadge } from '@/areas/gestion/rentabilidad';
 import {
   AJUSTES_POR_DEFECTO,
   calcularPromo,
@@ -48,7 +48,7 @@ import {
   formatPct,
   type Ajustes,
   type ProductoRentabilidad,
-} from '@/lib/rentabilidad';
+} from '@/areas/gestion/rentabilidad';
 
 const iconButton = `flex h-9 w-9 items-center justify-center rounded-r-sm border border-carbon/15 bg-white text-carbon/70 transition-colors hover:border-vino hover:text-vino disabled:cursor-not-allowed disabled:opacity-30 ${focusRing}`;
 

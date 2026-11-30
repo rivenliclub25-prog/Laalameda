@@ -8,13 +8,13 @@ import {
   cerrarJornada,
   fetchEstadoJornada,
   fetchJornadasSinCerrar,
-  printArea,
   textoDescuadre,
   type Cierre,
   type EstadoJornada,
   type JornadaSinCerrar,
   type ResumenCaja,
-} from '@/lib/informes';
+} from '@/areas/operacion/caja';
+import { printArea } from '@/plataforma/lib/imprimir';
 
 function hora(iso: string) {
   return new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { BarChart3, ChefHat, FileUp, Gift, Settings2, Wheat } from 'lucide-react';
 import { focusRing } from '@/plataforma/ui/FormControls';
-import { ResumenView } from '@/components/admin/rentabilidad/ResumenView';
-import { ProductosView } from '@/components/admin/rentabilidad/ProductosView';
-import { PromosView } from '@/components/admin/rentabilidad/PromosView';
-import { IngredientesView } from '@/components/admin/rentabilidad/IngredientesView';
-import { ImportarView } from '@/components/admin/rentabilidad/ImportarView';
-import { AjustesView } from '@/components/admin/rentabilidad/AjustesView';
+import { ResumenView } from '@/areas/gestion/rentabilidad/components/ResumenView';
+import { ProductosView } from '@/areas/gestion/rentabilidad/components/ProductosView';
+import { PromosView } from '@/areas/gestion/rentabilidad/components/PromosView';
+import { IngredientesView } from '@/areas/gestion/rentabilidad/components/IngredientesView';
+import { ImportarView } from '@/areas/gestion/rentabilidad/components/ImportarView';
+import { AjustesView } from '@/areas/gestion/rentabilidad/components/AjustesView';
 
 type Vista = 'resumen' | 'productos' | 'promos' | 'ingredientes' | 'importar' | 'ajustes';
 

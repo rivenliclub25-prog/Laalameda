@@ -4,7 +4,9 @@ import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { CierreJornadaModal, HojaCierre } from '@/components/pos/CierreJornada';
 import type { AdminUser } from '@/areas/club/socios';
 import { formatEuros, formatJornada } from '@/plataforma/lib/formato';
-import { downloadCierresCsv, fetchCierres, printArea, textoDescuadre, type Cierre } from '@/lib/informes';
+import { downloadCierresCsv } from '@/areas/gestion/informes/informes';
+import { fetchCierres, textoDescuadre, type Cierre } from '@/areas/operacion/caja';
+import { printArea } from '@/plataforma/lib/imprimir';
 
 /** Panel → Ventas → Cierres: los cierres de jornada guardados (con sus versiones), para revisar e imprimir. */
 export function CierresView({ users }: { users: AdminUser[] }) {

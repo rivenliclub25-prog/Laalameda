@@ -11,8 +11,8 @@ import {
   type InformeImportacion,
 } from '@/nucleo/catalogo';
 import { ErrorExcel, leerExcel } from '@/plataforma/lib/xlsx';
-import { ImportarProductos } from '@/components/admin/rentabilidad/ImportarProductos';
-import { descargarRentabilidad } from '@/lib/exportarRentabilidad';
+import { ImportarProductos } from '@/areas/gestion/rentabilidad/components/ImportarProductos';
+import { descargarRentabilidad } from '@/areas/gestion/rentabilidad/exportarRentabilidad';
 
 type Que = 'ingredientes' | 'productos';
 

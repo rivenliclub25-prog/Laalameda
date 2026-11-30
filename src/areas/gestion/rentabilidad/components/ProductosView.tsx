@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { ChefHat, Download, Loader2, RefreshCw, Search } from 'lucide-react';
 import { Notice, Switch, focusRing } from '@/plataforma/ui/FormControls';
-import { EtiquetaBadge } from '@/components/admin/rentabilidad/Etiqueta';
-import { RecetaModal } from '@/components/admin/rentabilidad/RecetaModal';
-import { descargarRentabilidad } from '@/lib/exportarRentabilidad';
+import { EtiquetaBadge } from '@/areas/gestion/rentabilidad/components/Etiqueta';
+import { RecetaModal } from '@/areas/gestion/rentabilidad/components/RecetaModal';
+import { descargarRentabilidad } from '@/areas/gestion/rentabilidad/exportarRentabilidad';
 import {
   AJUSTES_POR_DEFECTO,
   ETIQUETAS,
@@ -14,7 +14,7 @@ import {
   type Ajustes,
   type Etiqueta,
   type ProductoRentabilidad,
-} from '@/lib/rentabilidad';
+} from '@/areas/gestion/rentabilidad/rentabilidad';
 
 const sinAcentos = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 type Orden = 'carta' | 'margen' | 'ganancia';

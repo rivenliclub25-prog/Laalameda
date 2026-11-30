@@ -21,9 +21,7 @@ import {
   type SectionRow,
   guardarReceta,
 } from '@/nucleo/catalogo';
-import { EtiquetaBadge } from '@/components/admin/rentabilidad/Etiqueta';
-import { RecetaEditor } from '@/components/admin/rentabilidad/RecetaEditor';
-import { useReceta } from '@/components/admin/rentabilidad/useReceta';
+import { EtiquetaBadge, RecetaEditor, useReceta } from '@/areas/gestion/rentabilidad';
 import {
   AJUSTES_POR_DEFECTO,
   ETIQUETAS,
@@ -33,7 +31,7 @@ import {
   formatEur,
   formatPct,
   type Ajustes,
-} from '@/lib/rentabilidad';
+} from '@/areas/gestion/rentabilidad';
 
 /** Coste de cada producto (Rentabilidad) y ajustes, para el punto de color y el margen en directo. */
 interface InfoCostes {

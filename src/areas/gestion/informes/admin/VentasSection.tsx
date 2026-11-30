@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { ChevronDown, Download, Loader2, Receipt, RefreshCw, Ticket, Undo2 } from 'lucide-react';
 import { Notice, SubmitButton, TextField, focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
-import { CierresView } from '@/components/admin/CierresView';
-import { InformesView } from '@/components/admin/InformesView';
-import { downloadVentasCsv } from '@/lib/informes';
+import { CierresView } from '@/areas/gestion/informes/admin/CierresView';
+import { InformesView } from '@/areas/gestion/informes/admin/InformesView';
+import { downloadVentasCsv } from '@/areas/gestion/informes/informes';
 import { JustificanteModal } from '@/components/pos/Justificante';
 import { justificanteDeVenta, lugarDeVenta } from '@/lib/justificante';
 import { fetchAppSettings, jornadaInicio, centsToInput } from '@/nucleo/catalogo';
