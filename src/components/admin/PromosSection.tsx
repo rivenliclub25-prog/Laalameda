@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowUp, CalendarDays, Clock3, Info, Loader2, Pencil, Plus, RefreshCw, Repeat, Save } from 'lucide-react';
 import { Checkbox, Notice, SubmitButton, Switch, TextField, focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
-import { fetchPromoStates, type PromoState } from '@/lib/tickets';
-import { parseEurosToCents } from '@/plataforma/lib/formato';
 import {
+  fetchPromoStates,
+  type PromoState,
   centsToInput,
   createPromo,
   createSegment,
@@ -20,19 +20,6 @@ import {
   type ProductRow,
   type PromoItem,
   type SegmentRow,
-} from '@/lib/adminCatalog';
-import { EtiquetaBadge } from '@/components/admin/rentabilidad/Etiqueta';
-import {
-  AJUSTES_POR_DEFECTO,
-  calcularPromo,
-  fetchAjustes,
-  fetchRentabilidad,
-  formatEur,
-  formatPct,
-  type Ajustes,
-  type ProductoRentabilidad,
-} from '@/lib/rentabilidad';
-import {
   DIAS,
   crossesMidnight,
   describeDias,
@@ -49,7 +36,19 @@ import {
   updatePromotion,
   type AppSettings,
   type PromotionRow,
-} from '@/lib/adminTickets';
+} from '@/nucleo/catalogo';
+import { parseEurosToCents } from '@/plataforma/lib/formato';
+import { EtiquetaBadge } from '@/components/admin/rentabilidad/Etiqueta';
+import {
+  AJUSTES_POR_DEFECTO,
+  calcularPromo,
+  fetchAjustes,
+  fetchRentabilidad,
+  formatEur,
+  formatPct,
+  type Ajustes,
+  type ProductoRentabilidad,
+} from '@/lib/rentabilidad';
 
 const iconButton = `flex h-9 w-9 items-center justify-center rounded-r-sm border border-carbon/15 bg-white text-carbon/70 transition-colors hover:border-vino hover:text-vino disabled:cursor-not-allowed disabled:opacity-30 ${focusRing}`;
 

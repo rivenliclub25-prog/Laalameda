@@ -6,7 +6,7 @@ import { ManualCodeForm, QrScannerBox } from '@/components/pos/TicketScanner';
 import { getHashParams } from '@/plataforma/app/router';
 import { useScrollLock } from '@/plataforma/lib/useScrollLock';
 import { loadSoundEnabled, playFeedback, saveSoundEnabled } from '@/plataforma/lib/feedback';
-import { translateTicketCode } from '@/lib/ticketErrors';
+import { translateTicketCode } from '@/plataforma/lib/ticketErrors';
 import {
   formatTime,
   lookupTicket,

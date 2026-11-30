@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
 import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js';
-import { isSupabaseConfigured, supabase } from '@/plataforma/lib/supabase';
+import { supabase } from '@/plataforma/lib/supabase';
 import { publicBaseUrl } from '@/plataforma/lib/sitio';
-import { ticketErrorCode, translateTicketCode, translateTicketError } from '@/lib/ticketErrors';
+import { ticketErrorCode, translateTicketCode, translateTicketError } from '@/plataforma/lib/ticketErrors';
 
 /** Una fila de public.tickets (ver supabase/tickets.sql). */
 export interface Ticket {
@@ -28,59 +27,7 @@ export interface Ticket {
   sales?: { numero: number } | null;
 }
 
-/** Estado de una promo según promos_estado(). */
-export interface PromoState {
-  id: string;
-  solo_club: boolean;
-  activa: boolean;
-  disponible_ahora: boolean;
-}
 
-// ---------------------------------------------------------------------
-// Promos
-// ---------------------------------------------------------------------
-
-export async function fetchPromoStates(): Promise<Map<string, PromoState> | null> {
-  if (!isSupabaseConfigured) return null;
-  const { data, error } = await supabase.rpc('promos_estado');
-  if (error) {
-    console.error('[club] No se pudo leer el estado de las promos:', error);
-    return null;
-  }
-  return new Map((data as PromoState[]).map((state) => [state.id, state]));
-}
-
-/**
- * Estado de todas las promos en una sola petición. Se refresca cada 5 minutos y al volver a la
- * pestaña, para que los botones cambien solos cuando empieza o termina una franja.
- */
-export function usePromoStates() {
-  const [states, setStates] = useState<Map<string, PromoState> | null>(null);
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      const result = await fetchPromoStates();
-      if (!active) return;
-      setStates(result);
-      setLoaded(true);
-    };
-    load();
-    const interval = window.setInterval(load, 5 * 60_000);
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') load();
-    };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      active = false;
-      window.clearInterval(interval);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
-  }, []);
-
-  return { states, loaded };
-}
 
 // ---------------------------------------------------------------------
 // Tickets del socio

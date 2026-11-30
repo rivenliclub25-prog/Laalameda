@@ -143,3 +143,13 @@ export function translateTicketError(error: PostgrestError): string {
   }
   return text;
 }
+
+/** Errores de tablas (no de RPC): las restricciones de la base de datos, en español. */
+export function dbError(error: PostgrestError): string {
+  if (error.code === '23514') {
+    console.error('[club] Restricción de la base de datos:', error);
+    return 'Revisa los datos: el fin debe ser posterior al inicio, la franja necesita hora de inicio y de fin, y el límite debe ser mayor que 0.';
+  }
+  if (error.code === '42501') return 'Tu cuenta no tiene permisos para hacer este cambio.';
+  return translateTicketError(error);
+}

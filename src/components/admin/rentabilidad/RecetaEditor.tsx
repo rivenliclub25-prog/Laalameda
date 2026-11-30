@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { focusRing } from '@/plataforma/ui/FormControls';
 import { EtiquetaBadge } from '@/components/admin/rentabilidad/Etiqueta';
-import { UNIDADES, UNIDADES_FORMULARIO, formatCosteUnitario, type Insumo } from '@/lib/costes';
+import { UNIDADES, UNIDADES_FORMULARIO, formatCosteUnitario, type Insumo } from '@/nucleo/catalogo';
 import { calcularMargen, formatEur, type Ajustes } from '@/lib/rentabilidad';
 import { nuevaClave, type LineaEditable, type Receta } from '@/components/admin/rentabilidad/useReceta';
 

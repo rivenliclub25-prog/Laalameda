@@ -10,7 +10,7 @@ import { TicketPromoModal, type TicketElegido } from '@/components/pos/TicketPro
 import { playFeedback } from '@/plataforma/lib/feedback';
 import { subscribeChanges } from '@/plataforma/lib/realtime';
 import { fechaLarga, horaCorta as horaEvento, type EventoTPV } from '@/lib/eventos';
-import type { MenuItem, MenuTab } from '@/lib/catalog';
+import type { MenuItem, MenuTab } from '@/nucleo/catalogo';
 import {
   METODOS,
   TIPOS_PROMO,

@@ -1,7 +1,7 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 import { supabase } from '@/plataforma/lib/supabase';
-import { translateTicketError } from '@/lib/ticketErrors';
-import { parseNumero, type UnidadBase } from '@/lib/costes';
+import { translateTicketError } from '@/plataforma/lib/ticketErrors';
+import { parseNumero, type UnidadBase } from '@/nucleo/catalogo';
 import type { LibroExcel } from '@/plataforma/lib/xlsx';
 
 /**
@@ -50,16 +50,7 @@ export interface ProductoRentabilidad {
   ganancia_30d: number | null;
 }
 
-export interface LineaReceta {
-  insumo_id: number;
-  cantidad: number;
-  merma_pct: number;
-  nota: string | null;
-}
 
-export interface LineaRecetaConInsumo extends LineaReceta {
-  insumos: { nombre: string; unidad_base: UnidadBase; coste_unitario: number; activo: boolean } | null;
-}
 
 function mensaje(error: PostgrestError): string {
   return translateTicketError(error);
@@ -83,11 +74,6 @@ export function calcularMargen(precioCentimos: number | null, coste: number | nu
   return { precio, margen, ganancia: precio - coste, etiqueta };
 }
 
-/** Coste de una receta: Σ cantidad × coste por unidad / (1 − merma). null si no tiene líneas. */
-export function costeReceta(lineas: { cantidad: number; merma_pct: number; coste_unitario: number }[]): number | null {
-  if (lineas.length === 0) return null;
-  return lineas.reduce((s, l) => s + (l.cantidad * l.coste_unitario) / (1 - l.merma_pct / 100), 0);
-}
 
 const pct = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const eur = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -134,26 +120,7 @@ export async function updateAjustes(a: Ajustes): Promise<{ error: string | null 
   return { error: error ? mensaje(error) : null };
 }
 
-export async function fetchReceta(productId: number): Promise<{ lineas: LineaRecetaConInsumo[]; error: string | null }> {
-  const { data, error } = await supabase
-    .from('recetas')
-    .select('insumo_id, cantidad, merma_pct, nota, insumos(nombre, unidad_base, coste_unitario, activo)')
-    .eq('product_id', productId);
-  if (error) return { lineas: [], error: mensaje(error) };
-  const lineas = (data as unknown as LineaRecetaConInsumo[]).map((l) => ({
-    ...l,
-    cantidad: Number(l.cantidad),
-    merma_pct: Number(l.merma_pct),
-    insumos: l.insumos ? { ...l.insumos, coste_unitario: Number(l.insumos.coste_unitario) } : null,
-  }));
-  lineas.sort((a, b) => (a.insumos?.nombre ?? '').localeCompare(b.insumos?.nombre ?? '', 'es'));
-  return { lineas, error: null };
-}
 
-export async function guardarReceta(productId: number, lineas: LineaReceta[]): Promise<{ error: string | null }> {
-  const { error } = await supabase.rpc('admin_guardar_receta', { p_product_id: productId, p_lineas: lineas });
-  return { error: error ? mensaje(error) : null };
-}
 
 export async function fetchEmparejamientos(): Promise<{ guardados: Map<string, number[]>; error: string | null }> {
   const { data, error } = await supabase.from('costes_emparejamientos').select('nombre_excel, product_ids');

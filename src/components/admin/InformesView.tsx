@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, Download, Loader2, RefreshCw } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
-import { fetchAppSettings, jornadaInicio } from '@/lib/adminTickets';
+import { fetchAppSettings, jornadaInicio } from '@/nucleo/catalogo';
 import { csvEuros } from '@/plataforma/lib/csv';
 import { METODOS, TIPOS_PROMO, type Metodo } from '@/lib/pos';
 import { formatEuros, addDays, formatJornada, isoDate } from '@/plataforma/lib/formato';

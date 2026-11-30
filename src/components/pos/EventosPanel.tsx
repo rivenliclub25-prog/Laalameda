@@ -3,7 +3,7 @@ import { ArrowLeft, CalendarDays, Loader2, RefreshCw } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { CuentaView, DatosEventoTPV } from '@/components/pos/MesasPanel';
 import { subscribeChanges } from '@/plataforma/lib/realtime';
-import type { MenuTab } from '@/lib/catalog';
+import type { MenuTab } from '@/nucleo/catalogo';
 import { fetchCuentaAbierta, type CuentaMesa, type Mesa, type PromoVenta } from '@/lib/pos';
 import { formatEuros } from '@/plataforma/lib/formato';
 import { fechaISO, fechaLarga, fetchEventosTPV, horaCorta, type EventoTPV } from '@/lib/eventos';

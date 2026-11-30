@@ -311,7 +311,7 @@ No se borra nada ahora. Cuando la carta y las promos lean de Supabase y estén p
 - **`scripts/catalog-snapshot.mjs`**: genera la copia de respaldo `public/catalogo.json` llamando a `catalogo()` con la clave pública.
   - Si Supabase no responde, descarga la copia de la web publicada; si tampoco, deja la que haya. **Nunca hace fallar la publicación.**
 - **`public/catalogo.json`**: la primera copia, generada después de ejecutar `catalogo.sql`.
-- **`src/lib/catalog.ts`**:
+- **`src/nucleo/catalogo/catalog.ts`**:
   - Tipos de la carta y las promos (sustituyen a los de `site.ts` y `promos.ts` para estos datos).
   - Hook **`useCatalog()`**: pide `catalogo()` a Supabase; si falla, usa la copia más reciente entre la del navegador y `catalogo.json`, avisa y reintenta en segundo plano. Cuando carga bien, guarda la copia en el navegador.
   - Las funciones de `promos.ts` trasladadas: visibilidad, exclusivas, «Promos de hoy», formato de precios, `findPromotion`. **Los horarios se calculan en hora de Madrid**, no en la del móvil como ahora.
@@ -329,7 +329,7 @@ No se borra nada ahora. Cuando la carta y las promos lean de Supabase y estén p
 
 - **Nuevos:**
   - `src/components/admin/CartaSection.tsx`: pestaña **«Carta»** del panel (`#/admin?seccion=carta`). Categorías y separadores (crear, renombrar, ordenar, ocultar) y productos por categoría con precio en €, disponible hoy, sale en la carta, recomendado, orden (subir y bajar), editar y crear productos.
-  - `src/lib/adminCatalog.ts`: lecturas y escrituras del panel.
+  - `src/nucleo/catalogo/adminCatalog.ts`: lecturas y escrituras del panel.
 - **Modificados:**
   - `src/components/admin/PromosSection.tsx`: gestión de franjas (crear, renombrar, ordenar, ocultar) y el editor actual se amplía con publicada, tipo, precio, descuento %, textos, contenidos, personas, franjas, «visible hasta», exclusiva y los productos que lleva. Se añade **«Nueva promo»**.
   - `AdminPage.tsx`: la pestaña nueva.
@@ -353,7 +353,7 @@ No se borra nada ahora. Cuando la carta y las promos lean de Supabase y estén p
 ### Estado de P1a (2026-10-28): ✅ cerrada
 
 - Rama `pos` creada desde `main` (`35d85f0`). Código en la rama; **nada publicado** (no antes del 2026-11-02).
-- Hecho según el plan: `supabase/catalogo.sql`, `scripts/catalog-snapshot.mjs`, `public/catalogo.json`, `src/lib/catalog.ts`; `MenuSection`, `PromotionsSection` y `ClubPage` leen del catálogo; paso «Generar copia de la carta» en `deploy.yml`; script `catalog-snapshot` en `package.json`.
+- Hecho según el plan: `supabase/catalogo.sql`, `scripts/catalog-snapshot.mjs`, `public/catalogo.json`, `src/nucleo/catalogo/catalog.ts`; `MenuSection`, `PromotionsSection` y `ClubPage` leen del catálogo; paso «Generar copia de la carta» en `deploy.yml`; script `catalog-snapshot` en `package.json`.
 - **Decisiones al implementar** (aprobadas el 2026-10-28):
   - **Tipos:** todas las promos `pack`, salvo «Ronda gratis + sorteo» (`sorteo`) y «Chupito disfrazado» (`obsequio`, con su precio de 1 €).
   - **Sin sesión solo se lee lo publicado:** promos con `publicada`. Se aplica igual a productos (`activo`), categorías, separadores y franjas (`visible`), que se añaden para poder ocultarlos en P1b.
@@ -389,7 +389,7 @@ No se borra nada ahora. Cuando la carta y las promos lean de Supabase y estén p
 - **Panel:**
   - Pestaña **«Carta»** (`CartaSection.tsx`): categorías y separadores (crear, renombrar, ordenar, ocultar) y productos (precio en la propia fila, «En carta», «Disponible», recomendado, orden, editar, crear con código automático).
   - **«Promos»** ampliada: gestión de franjas, orden y estado «Publicada» en la lista, «Nueva promo», y editor con todo lo que se ve en la web (publicada, tipo, precio, descuento %, textos, contenidos, personas, horario mostrado, WhatsApp, franjas, visible hasta, exclusiva y productos que lleva), además del horario y los límites de los tickets.
-  - Lecturas y escrituras en `src/lib/adminCatalog.ts`.
+  - Lecturas y escrituras en `src/nucleo/catalogo/adminCatalog.ts`.
 - **Web:** etiqueta «AGOTADO» y precio tachado en la carta cuando un producto no está disponible. `catalog.ts` admite códigos numéricos.
 - **Verificación:**
   - PGlite: 6 pruebas de la conversión a códigos y 25 de las escrituras del panel (admin sí, socio no; lo publicado u oculto se refleja en `catalogo()`).

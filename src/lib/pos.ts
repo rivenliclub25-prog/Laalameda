@@ -1,8 +1,7 @@
 import { supabase } from '@/plataforma/lib/supabase';
-import { translateTicketError } from '@/lib/ticketErrors';
+import { translateTicketError } from '@/plataforma/lib/ticketErrors';
 import { publicBaseUrl } from '@/plataforma/lib/sitio';
-import type { Promotion } from '@/lib/catalog';
-import type { PromoState } from '@/lib/tickets';
+import type { Promotion, PromoState } from '@/nucleo/catalogo';
 
 /** Métodos de pago (POS.md, D12). */
 export const METODOS = {

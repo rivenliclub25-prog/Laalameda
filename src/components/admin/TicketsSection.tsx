@@ -10,7 +10,13 @@ import {
   voidTicket,
   type TicketEvent,
 } from '@/lib/adminTickets';
-import { formatDateTime, parseScannedCode, ticketDisplayState, type Ticket, type TicketDisplayState } from '@/lib/tickets';
+import {
+  formatDateTime,
+  parseScannedCode,
+  ticketDisplayState,
+  type Ticket,
+  type TicketDisplayState,
+} from '@/lib/tickets';
 
 type EstadoFiltro = Ticket['estado'] | 'todos';
 

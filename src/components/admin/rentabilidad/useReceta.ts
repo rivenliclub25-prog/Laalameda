@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { UNIDADES, fetchInsumos, parseNumero, type Insumo } from '@/lib/costes';
-import { costeReceta, fetchReceta, type LineaReceta } from '@/lib/rentabilidad';
+import {
+  UNIDADES,
+  fetchInsumos,
+  parseNumero,
+  type Insumo,
+  costeReceta,
+  fetchReceta,
+  type LineaReceta,
+} from '@/nucleo/catalogo';
 
 /** Estado de la receta que se está editando (ver RecetaEditor). */
 

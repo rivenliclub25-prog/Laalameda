@@ -10,7 +10,7 @@ import {
   formatPrecioCompra,
   type Insumo,
   type InsumoPrecio,
-} from '@/lib/costes';
+} from '@/nucleo/catalogo';
 
 const sinAcentos = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });

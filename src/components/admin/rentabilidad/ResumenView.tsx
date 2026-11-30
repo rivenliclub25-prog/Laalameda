@@ -2,8 +2,13 @@ import { useCallback, useEffect, useId, useState, type ReactNode } from 'react';
 import { Loader2, RefreshCw, TrendingDown, TrendingUp } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { EtiquetaBadge } from '@/components/admin/rentabilidad/Etiqueta';
-import { formatCosteUnitario } from '@/lib/costes';
-import { fetchResumen, formatEur, formatPct, type ResumenRentabilidad } from '@/lib/rentabilidad';
+import { formatCosteUnitario } from '@/nucleo/catalogo';
+import {
+  fetchResumen,
+  formatEur,
+  formatPct,
+  type ResumenRentabilidad,
+} from '@/lib/rentabilidad';
 
 type Periodo = '7' | '30' | 'mes' | 'fechas';
 const PERIODOS: { id: Periodo; texto: string }[] = [
