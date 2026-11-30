@@ -6,18 +6,32 @@ import { addDays, formatEuros } from '@/plataforma/lib/formato';
 import { downloadTablaCsv } from '@/areas/gestion/informes/informes';
 import { DIAS, DIAS_CORTOS, fetchInformeTiempo, ordenHora, textoHora, type InformeTiempo } from '@/areas/gestion/informes/informeTiempo';
 
+/** Tramos de 2 horas en orden de jornada: 8–10, 10–12 … 6–8. */
+const TRAMOS = Array.from({ length: 12 }, (_, i) => (8 + i * 2) % 24);
+const tramoDe = (hora: number) => TRAMOS[Math.floor(ordenHora(hora) / 2)];
+const textoTramo = (inicio: number) => `${textoHora(inicio)}–${textoHora((inicio + 2) % 24)}`;
+
 /**
- * Colores de las horas: un solo tono (el vino de la marca) que va de claro (las 8:00) a oscuro (el cierre).
- * La claridad marca la hora; la altura de cada trozo, lo vendido. Validado con la guía de dataviz.
+ * Color de cada tramo: un solo tono (el vino de la marca) de muy claro (poco vendido) a oscuro (mucho).
+ * El texto de dentro se elige blanco o carbón según cuál contrasta más con el fondo (WCAG).
  */
-const CLARO = [227, 174, 182]; // #E3AEB6
+const CLARO = [246, 231, 233]; // #F6E7E9
 const OSCURO = [110, 20, 35]; // #6E1423
-const colorHora = (posicion: number) => {
-  const t = Math.min(1, Math.max(0, posicion));
-  const [r, g, b] = CLARO.map((c, i) => Math.round(c + (OSCURO[i] - c) * t));
-  return `rgb(${r}, ${g}, ${b})`;
+const mezcla = (t: number) => CLARO.map((c, i) => Math.round(c + (OSCURO[i] - c) * Math.min(1, Math.max(0, t))));
+const luminancia = ([r, g, b]: number[]) => {
+  const lin = (v: number) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 };
-const ALTO = 280; // px de la columna más alta
+function estiloTramo(valor: number, max: number) {
+  const rgb = mezcla(max > 0 ? 0.12 + (valor / max) * 0.88 : 0);
+  const L = luminancia(rgb);
+  const conBlanco = 1.05 / (L + 0.05);
+  const conCarbon = (L + 0.05) / (luminancia([27, 24, 21]) + 0.05);
+  return { backgroundColor: `rgb(${rgb.join(', ')})`, color: conBlanco >= conCarbon ? '#FFFFFF' : '#1B1815' };
+}
 
 type Celda = { ventas: number; cobrado_centimos: number };
 const VACIA: Celda = { ventas: 0, cobrado_centimos: 0 };
@@ -28,19 +42,18 @@ const fechaCorta = (iso: string) => {
   return new Date(y, m - 1, d).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }).replace('.', '');
 };
 const textoSemana = (lunes: string) => `${fechaCorta(lunes)} – ${fechaCorta(addDays(lunes, 6))}`;
-const textoTramo = (hora: number) => `${textoHora(hora)}–${textoHora((hora + 1) % 24)}`;
 
 /**
- * Panel → Informes → «Días y horas»: una columna por día de la semana con su total encima. Cada columna está
- * partida en horas, de las 8:00 (abajo, claro) al cierre (arriba, oscuro); el alto de cada trozo es lo vendido
- * en esa hora. Debajo, el día que más y el que menos vende. Todo el periodo o una semana concreta.
+ * Panel → Informes → «Días y horas»: una columna por día de la semana, partida en tramos de 2 horas (de arriba
+ * abajo, de las 8:00 al cierre). Todos los tramos miden lo mismo: lo vendido se ve por lo oscuro del color y con
+ * el importe escrito dentro. Encima de cada columna, el total del día, con el que más y el que menos vende.
  */
 export function DiasHoras({ datos, desde, hasta, sufijo }: { datos: InformeTiempo; desde: string; hasta: string; sufijo: string }) {
   const [semana, setSemana] = useState<string>('todo');
   const [datosSemana, setDatosSemana] = useState<InformeTiempo | null>(null);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [foco, setFoco] = useState<{ dia: number; hora: number } | null>(null);
+  const [foco, setFoco] = useState<{ dia: number; tramo: number } | null>(null);
 
   // Si cambia el periodo de arriba, se vuelve a «todo el periodo».
   useEffect(() => setSemana('todo'), [desde, hasta]);
@@ -65,24 +78,31 @@ export function DiasHoras({ datos, desde, hasta, sufijo }: { datos: InformeTiemp
 
   const grafica = useMemo(() => {
     if (!fuente) return null;
-    const celdas = new Map(fuente.por_dia_hora.map((c) => [`${c.dia}-${c.hora}`, { ventas: c.ventas, cobrado_centimos: c.cobrado_centimos }]));
-    const celda = (dia: number, hora: number) => celdas.get(`${dia}-${hora}`) ?? VACIA;
+    // Suma por día y tramo de 2 horas.
+    const celdas = new Map<string, Celda>();
+    for (const c of fuente.por_dia_hora) {
+      const k = `${c.dia}-${tramoDe(c.hora)}`;
+      const a = celdas.get(k) ?? VACIA;
+      celdas.set(k, { ventas: a.ventas + c.ventas, cobrado_centimos: a.cobrado_centimos + c.cobrado_centimos });
+    }
+    const celda = (dia: number, tramo: number) => celdas.get(`${dia}-${tramo}`) ?? VACIA;
     const dias = [1, 2, 3, 4, 5, 6, 7];
-    // Horas con ventas, en orden de jornada (de las 8:00 al cierre).
-    const horas = [...new Set(fuente.por_dia_hora.map((c) => c.hora))].sort((a, b) => ordenHora(a) - ordenHora(b));
+    // Tramos del primero al último con ventas (sin saltos en medio).
+    const conVentas = TRAMOS.map((t, i) => (dias.some((d) => celda(d, t).cobrado_centimos > 0) ? i : -1)).filter((i) => i >= 0);
+    const tramos = conVentas.length ? TRAMOS.slice(Math.min(...conVentas), Math.max(...conVentas) + 1) : [];
     const totalDia = dias.map((d) =>
-      horas.reduce((s, h) => ({ ventas: s.ventas + celda(d, h).ventas, cobrado_centimos: s.cobrado_centimos + celda(d, h).cobrado_centimos }), VACIA)
+      tramos.reduce((s, t) => ({ ventas: s.ventas + celda(d, t).ventas, cobrado_centimos: s.cobrado_centimos + celda(d, t).cobrado_centimos }), VACIA)
     );
     const importes = totalDia.map((c) => c.cobrado_centimos);
     const maxDia = Math.max(0, ...importes);
     const minDia = Math.min(...importes);
     return {
       dias,
-      horas,
+      tramos,
       celda,
       totalDia,
       total: importes.reduce((s, c) => s + c, 0),
-      maxDia,
+      max: Math.max(0, ...dias.flatMap((d) => tramos.map((t) => celda(d, t).cobrado_centimos))),
       mejorDia: maxDia > 0 ? importes.indexOf(maxDia) + 1 : null,
       peorDia: maxDia > 0 && minDia < maxDia ? importes.indexOf(minDia) + 1 : null,
     };
@@ -92,28 +112,24 @@ export function DiasHoras({ datos, desde, hasta, sufijo }: { datos: InformeTiemp
     if (!grafica) return;
     downloadTablaCsv(
       `informe-dias-horas-${semana === 'todo' ? sufijo : semana}`,
-      ['Hora', ...DIAS.map((d) => `${d} (€)`)],
+      ['Tramo', ...DIAS.map((d) => `${d} (€)`)],
       [
-        ...grafica.horas.map((h) => [textoTramo(h), ...grafica.dias.map((d) => csvEuros(grafica.celda(d, h).cobrado_centimos))]),
+        ...grafica.tramos.map((t) => [textoTramo(t), ...grafica.dias.map((d) => csvEuros(grafica.celda(d, t).cobrado_centimos))]),
         ['Total del día', ...grafica.totalDia.map((c) => csvEuros(c.cobrado_centimos))],
       ]
     );
   };
 
   const semanas = datos.por_semana.map((s) => s.semana);
-  const detalle = foco && grafica ? grafica.celda(foco.dia, foco.hora) : null;
-  // Posición de cada hora en la rampa de color (0 = primera hora, 1 = última).
-  const posicion = (hora: number) => {
-    if (!grafica || grafica.horas.length < 2) return 0.5;
-    return grafica.horas.indexOf(hora) / (grafica.horas.length - 1);
-  };
+  const detalle = foco && grafica ? grafica.celda(foco.dia, foco.tramo) : null;
+  const columnas = 'grid grid-cols-[6.5rem_repeat(7,minmax(0,1fr))] gap-x-2 sm:gap-x-3';
 
   return (
     <section className="rounded-r-lg border border-piedra/50 bg-white shadow-sm" aria-label="Días y horas">
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-carbon/10 px-4 py-3">
         <div>
           <h3 className="font-display text-xl font-semibold text-vino">Días y horas</h3>
-          <p className="text-xs text-carbon/55">Una columna por día con lo vendido, partida por horas: abajo las primeras (claro), arriba las últimas (oscuro).</p>
+          <p className="text-xs text-carbon/55">Una columna por día, en tramos de 2 horas. Cuanto más oscuro, más se vendió.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-1.5 text-xs">
@@ -143,99 +159,85 @@ export function DiasHoras({ datos, desde, hasta, sufijo }: { datos: InformeTiemp
         ) : (
           <>
             <div className={`overflow-x-auto ${cargando ? 'opacity-60' : ''}`}>
-              <div className="relative min-w-[560px] pl-12" onMouseLeave={() => setFoco(null)}>
-                {/* Eje Y en euros: rejilla discreta en 0, la mitad y el máximo */}
-                <div className="pointer-events-none absolute inset-x-0 top-6" style={{ height: ALTO }} aria-hidden="true">
-                  {[1, 0.5, 0].map((p) => (
-                    <div key={p} className="absolute inset-x-0 flex items-center border-t border-dashed border-carbon/10" style={{ top: ALTO * (1 - p) }}>
-                      <span className="-mt-px w-11 -translate-y-1/2 pr-1 text-right text-[0.62rem] tabular-nums text-carbon/45">{p > 0 ? euros(grafica.maxDia * p) : '0 €'}</span>
+              <div className="min-w-[640px]" onMouseLeave={() => setFoco(null)}>
+                {/* Encima de cada columna: el total del día */}
+                <div className={`${columnas} items-end pb-2`}>
+                  <span />
+                  {grafica.dias.map((d, i) => (
+                    <div key={d} className="text-center">
+                      <div className="text-sm font-bold tabular-nums text-carbon">{euros(grafica.totalDia[i].cobrado_centimos)}</div>
+                      {grafica.mejorDia === d && (
+                        <div className="flex items-center justify-center gap-0.5 text-[0.65rem] font-semibold text-[#1f4a2b]">
+                          <Star size={11} className="fill-piedra text-piedra" aria-hidden="true" /> más vende
+                        </div>
+                      )}
+                      {grafica.peorDia === d && (
+                        <div className="flex items-center justify-center gap-0.5 text-[0.65rem] font-semibold text-vino">
+                          <TrendingDown size={11} aria-hidden="true" /> menos vende
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
 
-                <div className="relative grid grid-cols-7 gap-2 sm:gap-4">
-                  {grafica.dias.map((d, i) => {
-                    const total = grafica.totalDia[i].cobrado_centimos;
-                    const altoTotal = grafica.maxDia > 0 ? (total / grafica.maxDia) * ALTO : 0;
-                    const tramos = grafica.horas.filter((h) => grafica.celda(d, h).cobrado_centimos > 0);
-                    return (
-                      <div key={d} className="flex flex-col items-center">
-                        {/* Total encima de la columna */}
-                        <div className="flex flex-col justify-end" style={{ height: ALTO + 24 }}>
-                          <span className="mb-1 text-center text-xs font-bold tabular-nums text-carbon">{total > 0 ? euros(total) : ''}</span>
-                          {/* La columna: las horas de abajo (primeras) arriba (últimas) */}
-                          <div className="mx-auto flex w-full max-w-[4rem] flex-col-reverse overflow-hidden rounded-t-[4px]" style={{ height: altoTotal }}>
-                            {tramos.map((h, j) => {
-                              const c = grafica.celda(d, h);
-                              const alto = total > 0 ? (c.cobrado_centimos / total) * altoTotal : 0;
-                              const activo = foco?.dia === d && foco.hora === h;
-                              return (
-                                <button
-                                  key={h}
-                                  type="button"
-                                  onMouseEnter={() => setFoco({ dia: d, hora: h })}
-                                  onFocus={() => setFoco({ dia: d, hora: h })}
-                                  onClick={() => setFoco({ dia: d, hora: h })}
-                                  aria-label={`${DIAS[d - 1]}, ${textoTramo(h)}: ${formatEuros(c.cobrado_centimos)} en ${c.ventas} ventas`}
-                                  className={`block w-full shrink-0 outline-none transition-[filter] hover:brightness-110 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-carbon ${
-                                    activo ? 'ring-2 ring-inset ring-carbon' : ''
-                                  }`}
-                                  style={{
-                                    height: alto,
-                                    backgroundColor: colorHora(posicion(h)),
-                                    // 1 px de separación entre horas (la de abajo no lleva).
-                                    borderTop: j < tramos.length - 1 ? '1px solid #fff' : undefined,
-                                  }}
-                                />
-                              );
-                            })}
-                          </div>
-                        </div>
-                        {/* Eje X: el día y si es el que más o menos vende */}
-                        <div className="mt-2 w-full border-t-2 border-carbon/20 pt-1.5 text-center">
-                          <div className="text-xs font-bold text-carbon">
-                            <span className="lg:hidden">{DIAS_CORTOS[i]}</span>
-                            <span className="hidden lg:inline">{DIAS[i]}</span>
-                          </div>
-                          {grafica.mejorDia === d && (
-                            <div className="mt-0.5 flex items-center justify-center gap-0.5 text-[0.65rem] font-semibold text-[#1f4a2b]">
-                              <Star size={11} className="fill-piedra text-piedra" aria-hidden="true" /> más vende
-                            </div>
-                          )}
-                          {grafica.peorDia === d && (
-                            <div className="mt-0.5 flex items-center justify-center gap-0.5 text-[0.65rem] font-semibold text-vino">
-                              <TrendingDown size={11} aria-hidden="true" /> menos vende
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
+                {/* Eje Y: tramos de 2 horas · columnas: los días */}
+                <div className={`${columnas} gap-y-1`}>
+                  {grafica.tramos.map((t) => (
+                    <div key={t} className="contents">
+                      <div className="flex items-center justify-end whitespace-nowrap pr-1 text-xs tabular-nums text-carbon/60">{textoTramo(t)}</div>
+                      {grafica.dias.map((d) => {
+                        const c = grafica.celda(d, t);
+                        const activo = foco?.dia === d && foco.tramo === t;
+                        return (
+                          <button
+                            key={d}
+                            type="button"
+                            onMouseEnter={() => setFoco({ dia: d, tramo: t })}
+                            onFocus={() => setFoco({ dia: d, tramo: t })}
+                            onClick={() => setFoco({ dia: d, tramo: t })}
+                            aria-label={`${DIAS[d - 1]}, de ${textoTramo(t)}: ${c.cobrado_centimos ? `${formatEuros(c.cobrado_centimos)} en ${c.ventas} ventas` : 'sin ventas'}`}
+                            className={`flex h-9 items-center justify-center rounded-[5px] text-xs font-bold tabular-nums outline-none transition-[filter] hover:brightness-105 focus-visible:ring-2 focus-visible:ring-carbon focus-visible:ring-offset-1 ${
+                              activo ? 'ring-2 ring-carbon ring-offset-1' : ''
+                            } ${c.cobrado_centimos ? '' : 'border border-dashed border-carbon/15 bg-transparent text-carbon/30'}`}
+                            style={c.cobrado_centimos ? estiloTramo(c.cobrado_centimos, grafica.max) : undefined}
+                          >
+                            {c.cobrado_centimos ? euros(c.cobrado_centimos) : '—'}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Eje X: los días */}
+                <div className={`${columnas} mt-2 border-t-2 border-carbon/20 pt-1.5`}>
+                  <span />
+                  {DIAS.map((d, i) => (
+                    <div key={d} className="text-center text-xs font-bold text-carbon">
+                      <span className="lg:hidden">{DIAS_CORTOS[i]}</span>
+                      <span className="hidden lg:inline">{d}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
-            </div>
-
-            {/* Leyenda de la rampa: de la primera a la última hora */}
-            <div className="flex items-center gap-2 text-[0.7rem] text-carbon/60" aria-hidden="true">
-              <span>{textoHora(grafica.horas[0])}</span>
-              <span
-                className="h-2.5 w-40 rounded-full"
-                style={{ background: `linear-gradient(90deg, ${colorHora(0)}, ${colorHora(0.5)}, ${colorHora(1)})` }}
-              />
-              <span>{textoHora((grafica.horas[grafica.horas.length - 1] + 1) % 24)}</span>
-              <span className="ml-1">· abajo las primeras horas, arriba las últimas</span>
             </div>
 
             <p className="min-h-[1.25rem] text-sm text-carbon/80" aria-live="polite">
               {foco && detalle ? (
                 <>
-                  <strong>{DIAS[foco.dia - 1]}</strong>, de {textoTramo(foco.hora).replace('–', ' a ')}:{' '}
-                  <strong className="tabular-nums">{formatEuros(detalle.cobrado_centimos)}</strong> en {detalle.ventas} {detalle.ventas === 1 ? 'venta' : 'ventas'}
-                  {grafica.totalDia[foco.dia - 1].cobrado_centimos > 0 &&
-                    ` (${Math.round((detalle.cobrado_centimos / grafica.totalDia[foco.dia - 1].cobrado_centimos) * 100)} % del día)`}
+                  <strong>{DIAS[foco.dia - 1]}</strong>, de {textoTramo(foco.tramo).replace('–', ' a ')}:{' '}
+                  {detalle.cobrado_centimos ? (
+                    <>
+                      <strong className="tabular-nums">{formatEuros(detalle.cobrado_centimos)}</strong> en {detalle.ventas} {detalle.ventas === 1 ? 'venta' : 'ventas'}
+                      {grafica.totalDia[foco.dia - 1].cobrado_centimos > 0 &&
+                        ` (${Math.round((detalle.cobrado_centimos / grafica.totalDia[foco.dia - 1].cobrado_centimos) * 100)} % del día)`}
+                    </>
+                  ) : (
+                    'sin ventas'
+                  )}
                 </>
               ) : (
-                <span className="text-carbon/50">Pasa por encima de un trozo de la columna (o tócalo) para ver la hora y lo vendido.</span>
+                <span className="text-carbon/50">Pasa por encima de un tramo (o tócalo) para ver también cuántas ventas fueron.</span>
               )}
             </p>
             <p className="text-xs text-carbon/50">
