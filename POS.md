@@ -311,7 +311,7 @@ No se borra nada ahora. Cuando la carta y las promos lean de Supabase y estén p
 - **`scripts/catalog-snapshot.mjs`**: genera la copia de respaldo `public/catalogo.json` llamando a `catalogo()` con la clave pública.
   - Si Supabase no responde, descarga la copia de la web publicada; si tampoco, deja la que haya. **Nunca hace fallar la publicación.**
 - **`public/catalogo.json`**: la primera copia, generada después de ejecutar `catalogo.sql`.
-- **`src/lib/catalog.ts`**:
+- **`src/nucleo/catalogo/catalog.ts`**:
   - Tipos de la carta y las promos (sustituyen a los de `site.ts` y `promos.ts` para estos datos).
   - Hook **`useCatalog()`**: pide `catalogo()` a Supabase; si falla, usa la copia más reciente entre la del navegador y `catalogo.json`, avisa y reintenta en segundo plano. Cuando carga bien, guarda la copia en el navegador.
   - Las funciones de `promos.ts` trasladadas: visibilidad, exclusivas, «Promos de hoy», formato de precios, `findPromotion`. **Los horarios se calculan en hora de Madrid**, no en la del móvil como ahora.
@@ -328,10 +328,10 @@ No se borra nada ahora. Cuando la carta y las promos lean de Supabase y estén p
 ### P1b — Archivos
 
 - **Nuevos:**
-  - `src/components/admin/CartaSection.tsx`: pestaña **«Carta»** del panel (`#/admin?seccion=carta`). Categorías y separadores (crear, renombrar, ordenar, ocultar) y productos por categoría con precio en €, disponible hoy, sale en la carta, recomendado, orden (subir y bajar), editar y crear productos.
-  - `src/lib/adminCatalog.ts`: lecturas y escrituras del panel.
+  - `src/areas/gestion/carta/admin/CartaSection.tsx`: pestaña **«Carta»** del panel (`#/admin?seccion=carta`). Categorías y separadores (crear, renombrar, ordenar, ocultar) y productos por categoría con precio en €, disponible hoy, sale en la carta, recomendado, orden (subir y bajar), editar y crear productos.
+  - `src/nucleo/catalogo/adminCatalog.ts`: lecturas y escrituras del panel.
 - **Modificados:**
-  - `src/components/admin/PromosSection.tsx`: gestión de franjas (crear, renombrar, ordenar, ocultar) y el editor actual se amplía con publicada, tipo, precio, descuento %, textos, contenidos, personas, franjas, «visible hasta», exclusiva y los productos que lleva. Se añade **«Nueva promo»**.
+  - `src/areas/gestion/carta/admin/PromosSection.tsx`: gestión de franjas (crear, renombrar, ordenar, ocultar) y el editor actual se amplía con publicada, tipo, precio, descuento %, textos, contenidos, personas, franjas, «visible hasta», exclusiva y los productos que lleva. Se añade **«Nueva promo»**.
   - `AdminPage.tsx`: la pestaña nueva.
 - **Categorías, separadores y franjas también se editan desde el panel** (decidido): crear, renombrar, ordenar y ocultar. Van en la pestaña «Carta» (categorías y separadores) y en «Promos» (franjas).
 
@@ -353,7 +353,7 @@ No se borra nada ahora. Cuando la carta y las promos lean de Supabase y estén p
 ### Estado de P1a (2026-10-28): ✅ cerrada
 
 - Rama `pos` creada desde `main` (`35d85f0`). Código en la rama; **nada publicado** (no antes del 2026-11-02).
-- Hecho según el plan: `supabase/catalogo.sql`, `scripts/catalog-snapshot.mjs`, `public/catalogo.json`, `src/lib/catalog.ts`; `MenuSection`, `PromotionsSection` y `ClubPage` leen del catálogo; paso «Generar copia de la carta» en `deploy.yml`; script `catalog-snapshot` en `package.json`.
+- Hecho según el plan: `supabase/catalogo.sql`, `scripts/catalog-snapshot.mjs`, `public/catalogo.json`, `src/nucleo/catalogo/catalog.ts`; `MenuSection`, `PromotionsSection` y `ClubPage` leen del catálogo; paso «Generar copia de la carta» en `deploy.yml`; script `catalog-snapshot` en `package.json`.
 - **Decisiones al implementar** (aprobadas el 2026-10-28):
   - **Tipos:** todas las promos `pack`, salvo «Ronda gratis + sorteo» (`sorteo`) y «Chupito disfrazado» (`obsequio`, con su precio de 1 €).
   - **Sin sesión solo se lee lo publicado:** promos con `publicada`. Se aplica igual a productos (`activo`), categorías, separadores y franjas (`visible`), que se añaden para poder ocultarlos en P1b.
@@ -389,7 +389,7 @@ No se borra nada ahora. Cuando la carta y las promos lean de Supabase y estén p
 - **Panel:**
   - Pestaña **«Carta»** (`CartaSection.tsx`): categorías y separadores (crear, renombrar, ordenar, ocultar) y productos (precio en la propia fila, «En carta», «Disponible», recomendado, orden, editar, crear con código automático).
   - **«Promos»** ampliada: gestión de franjas, orden y estado «Publicada» en la lista, «Nueva promo», y editor con todo lo que se ve en la web (publicada, tipo, precio, descuento %, textos, contenidos, personas, horario mostrado, WhatsApp, franjas, visible hasta, exclusiva y productos que lleva), además del horario y los límites de los tickets.
-  - Lecturas y escrituras en `src/lib/adminCatalog.ts`.
+  - Lecturas y escrituras en `src/nucleo/catalogo/adminCatalog.ts`.
 - **Web:** etiqueta «AGOTADO» y precio tachado en la carta cuando un producto no está disponible. `catalog.ts` admite códigos numéricos.
 - **Verificación:**
   - PGlite: 6 pruebas de la conversión a códigos y 25 de las escrituras del panel (admin sí, socio no; lo publicado u oculto se refleja en `catalogo()`).
@@ -399,7 +399,7 @@ No se borra nada ahora. Cuando la carta y las promos lean de Supabase y estén p
   - `catalogo-codigos.sql` ejecutado en Supabase; productos del 1 al 67.
   - `public/catalogo.json` regenerado con los códigos.
   - El usuario probó el panel: todo correcto.
-  - **Mejora pedida al cerrar:** con un menú o ventana abierta, el fondo ya no se desliza (`src/lib/useScrollLock.ts`). Se aplica al menú móvil, `Modal`, reservar, borrar cuenta, la pantalla de resultado de canjear y «¡Canjeado!».
+  - **Mejora pedida al cerrar:** con un menú o ventana abierta, el fondo ya no se desliza (`src/plataforma/lib/useScrollLock.ts`). Se aplica al menú móvil, `Modal`, reservar, borrar cuenta, la pantalla de resultado de canjear y «¡Canjeado!».
 
 ### Estado de P2 — venta en barra (2026-10-28): ✅ cerrada
 
@@ -425,7 +425,7 @@ No se borra nada ahora. Cuando la carta y las promos lean de Supabase y estén p
     - El mismo `requestId` se reutiliza hasta que el cobro sale bien.
   - Pestaña **«Ventas»** del panel (`VentasSection.tsx`): total cobrado, por método y ticket medio, y lista de ventas con sus líneas.
   - Enlace «TPV barra» en *Mi cuenta*, el menú móvil y la franja de camarero de Mi perfil.
-  - `src/lib/pos.ts`; códigos de error nuevos en `ticketErrors.ts` (incluyen el nombre del producto cuando viene en el error).
+  - `src/areas/operacion/tpv/pos.ts`; códigos de error nuevos en `ticketErrors.ts` (incluyen el nombre del producto cuando viene en el error).
 - **Verificación:** 24 pruebas de SQL en PGlite (doble toque = 1 venta, no camarero = error, precio manipulado ignorado, agotado, cantidades, venta vacía, método, sin cuentas a medias, permisos de lectura y escritura, ventas inmutables, borrar la cuenta de un camarero), además de typecheck, lint y build.
 - **Cierre (2026-10-28):** `pos.sql` ejecutado en Supabase y TPV probado por el usuario.
 - **Ventas de prueba:** se están haciendo ventas de prueba en la base de datos real. Antes de la puesta en marcha (P7) se dará un SQL de limpieza de un solo uso: borra ventas, cuentas, líneas y eventos de prueba y reinicia la numeración (la primera venta real será la nº 1), sin tocar carta, promos, socios ni tickets.
@@ -470,7 +470,7 @@ No se borra nada ahora. Cuando la carta y las promos lean de Supabase y estén p
 - **Web:**
   - **`#/mesa?m=<token>`** (lo abre el QR de la mesa): carta por categorías con + y −, carrito guardado en la pestaña (sobrevive a iniciar sesión), confirmación «se paga al camarero al final» y **«Mis pedidos en esta mesa»** con el estado en directo (esperando, aceptada, servida, rechazada).
   - Sin sesión: aviso y botón a `#/club?modo=login&volver=mesa&m=…`, que vuelve a la mesa al entrar.
-  - **TPV → Mesas:** las mesas con rondas nuevas se marcan con «Nueva ronda» y suena/vibra; en la cuenta, Aceptar o Rechazar cada ronda, con el nombre del socio. Se actualiza en tiempo real (`src/lib/realtime.ts`), con repaso cada 10 s.
+  - **TPV → Mesas:** las mesas con rondas nuevas se marcan con «Nueva ronda» y suena/vibra; en la cuenta, Aceptar o Rechazar cada ronda, con el nombre del socio. Se actualiza en tiempo real (`src/plataforma/lib/realtime.ts`), con repaso cada 10 s.
 - **Verificación:** 26 pruebas de SQL en PGlite (un no socio no puede pedir, un socio no ve líneas ajenas aunque estén en su mesa, límites, doble envío, aceptar/rechazar, cobro bloqueado con rondas pendientes) y typecheck, lint y build. 
 - **Cierre (2026-10-28):** `pos-pedidos.sql` ejecutado en Supabase y probado por el usuario: todo correcto.
 
@@ -490,7 +490,7 @@ No se borra nada ahora. Cuando la carta y las promos lean de Supabase y estén p
   - Reescritas con `create or replace` y los mismos parámetros: `lookup_ticket`, `redeem_ticket`, `admin_reopen_ticket` (no reabre un ticket usado en el TPV: `TICKET_EN_VENTA`), `_pos_venta_json`, `pos_venta_barra`, `pos_anadir_lineas`, `pos_anular_linea`, `pos_cobrar_cuenta`, `pos_cancelar_cuenta`, `socio_pedir_ronda`, `pos_aceptar_ronda` y `pos_rechazar_ronda`.
   - Al cobrar: bruto = total + descuentos, y los tickets quedan enlazados a la venta.
 - **Web:**
-  - TPV (Barra y Mesas): pestaña **Promos** con tipo, precio, «Club · ticket» y aviso «Fuera de horario». Las de club abren el lector del ticket (`TicketPromoModal`, que reutiliza el lector de `#/canjear`, ahora en `src/components/pos/TicketScanner.tsx`).
+  - TPV (Barra y Mesas): pestaña **Promos** con tipo, precio, «Club · ticket» y aviso «Fuera de horario». Las de club abren el lector del ticket (`TicketPromoModal`, que reutiliza el lector de `#/canjear`, ahora en `src/areas/club/tickets/TicketScanner.tsx`).
   - Las líneas de promo muestran su tipo, el código del ticket y el ahorro.
   - `#/mesa`: sección **Promos del club** (sustituye al enlace). Las de club usan el ticket del socio (o se le crea al enviar). Muestra «Fuera de horario» y «Ya está en tu pedido pendiente».
   - Panel → Ventas: ahorro en promos en el resumen y en cada venta. Panel → Tickets: nº de la venta donde se usó cada ticket.
@@ -540,7 +540,7 @@ P6 se divide en dos partes, con pausa para probar entre ellas:
 - **Web:**
   - TPV: botón **Cerrar jornada** (elige la jornada, revisa el cuadre, efectivo contado opcional con el descuadre al momento, notas, imprimir).
   - Panel → Ventas con pestañas **Ventas · Cierres · Informes**. Ventas: botón **CSV** (una fila por línea). Cierres: lista con versiones, descuadre, hoja imprimible y CSV. Informes: periodos (hoy, ayer, 7 días, mes, fechas), resumen, comprobación «Cuadra», tablas con CSV y barras por hora.
-  - CSV compartido en `src/lib/csv.ts` (el de socios lo usa también). Impresión de una sola zona con `printArea()` y `.print-area` (index.css).
+  - CSV compartido en `src/plataforma/lib/csv.ts` (el de socios lo usa también). Impresión de una sola zona con `printArea()` y `.print-area` (index.css).
 - **Verificación:** 38 pruebas de SQL en PGlite (cuadre por método, devolución de una venta de ayer contada hoy, mesas abiertas, descuadre, cierres inmutables y solo legibles por el personal, ventas después del cierre y nueva versión, admin no camarero puede cerrar, informe: líneas = cobrado, neto = cobrado − devuelto, por producto/promo/camarero/socio/hora, permisos). Typecheck, lint y build.
 - **Cierre (2026-11-02):** `pos-informes.sql` ejecutado en Supabase y probado por el usuario: todo correcto.
 - **Para P7:** el SQL de limpieza de las ventas de prueba debe borrar también `cierres_jornada` (desactivando un momento su trigger de inmutabilidad).
@@ -560,7 +560,7 @@ P6 se divide en dos partes, con pausa para probar entre ellas:
 ### Mejoras del TPV (2026-11-10): entrega A — justificante, venta rápida y puestos de barra · ✅ en producción
 
 - **Plan aprobado** (con las recomendaciones de Claude): justificante de pago (no es una factura) para ticketera de **80 mm**; dos entregas (A y B, «pagar por separado»).
-- **Justificante de pago** (`src/components/pos/Justificante.tsx`, `src/lib/justificante.ts`): bar, nº de venta, fecha, mesa/puesto/venta rápida, líneas con promos (ahorro y ticket), total, forma de pago y devoluciones. Al cobrar, la pantalla verde tiene **Justificante** (si se abre, ya no se cierra sola). También en «Últimas ventas» del TPV (ahora en las tres pestañas) y en Panel → Ventas. Impresión: solo el justificante, en página de 80 mm (`.ticket-80` en `index.css`; en el diálogo, elegir la ticketera y márgenes «Ninguno»).
+- **Justificante de pago** (`src/areas/operacion/tpv/Justificante.tsx`, `src/areas/operacion/tpv/justificanteDatos.ts`): bar, nº de venta, fecha, mesa/puesto/venta rápida, líneas con promos (ahorro y ticket), total, forma de pago y devoluciones. Al cobrar, la pantalla verde tiene **Justificante** (si se abre, ya no se cierra sola). También en «Últimas ventas» del TPV (ahora en las tres pestañas) y en Panel → Ventas. Impresión: solo el justificante, en página de 80 mm (`.ticket-80` en `index.css`; en el diálogo, elegir la ticketera y márgenes «Ninguno»).
 - **TPV con tres pestañas:** **Mesas** · **Barra** (puestos «Barra 1, Barra 2…», funcionan igual que las mesas: cuenta abierta, añadir, servir, cobrar al final) · **Venta rápida** (la antigua pestaña «Barra»: se anota y se cobra al momento). En ventas, informes y CSV, la venta rápida sale como «Venta rápida».
 - **Migración `20261110102117_mesas_tipo_barra.sql`:** `mesas.tipo` (`mesa` | `barra`, las existentes quedan `mesa`); `mesas_para_pedir()` solo lista mesas y `mesa_info()` da por no disponible un puesto de barra (los socios no piden desde el móvil en la barra). Panel → Mesas: «+ Puesto de barra», etiqueta BARRA y sin QR para los puestos.
 
@@ -581,12 +581,12 @@ P6 se divide en dos partes, con pausa para probar entre ellas:
 - **Qué es:** una **cuenta provisional** (pre-cuenta) para llevársela al cliente **antes de que pague**, en mesas y puestos de barra. No es el justificante de pago (`Justificante.tsx`, que sale después de cobrar con nº de venta y forma de pago, no se toca).
 - **Dónde:** botón **«Imprimir cuenta»** en el recuadro de cobro de la cuenta abierta (TPV → Mesas y TPV → Barra), junto a «Cobrar» y «Cobrar por separado». No está en Venta rápida. Se puede imprimir las veces que haga falta; no cambia la cuenta. Sale desactivado si no queda nada por cobrar.
 - **El papel (80 mm, `Precuenta.tsx`, mismo estilo que el justificante):** cabecera del bar; **CUENTA** y «**Pendiente de pago**» (petición del usuario: sin «No es justificante de pago»); mesa o puesto, fecha y hora de impresión y hora de apertura; las líneas que quedan por cobrar (cantidad, nombre, importe, notas; las promos con su tipo, ticket y ahorro), sin anuladas, rechazadas ni pendientes; **Subtotal** y **Ahorro en promos** (solo si hay ahorro); **TOTAL**. Si ya se pagó una parte por separado, las líneas pagadas no salen: una línea «Ya pagado (N pagos): X €» y el total pasa a ser **«QUEDA POR COBRAR»**. Pie «Gracias por su visita». Sin nº de venta ni forma de pago. Vista previa en un `Modal` con «Imprimir» (`printArea()`, `.print-area.ticket-80`) y «Cerrar».
-- **El total es el de «Cobrar»:** `precuentaDeCuenta()` (`src/lib/precuenta.ts`) usa `lineaPorCobrar`/`totalCuenta`, las mismas líneas y el mismo cálculo que la base de datos al cobrar (aceptadas o servidas sin pagar, precio copiado × cantidad). No se recalcula nada más.
+- **El total es el de «Cobrar»:** `precuentaDeCuenta()` (`src/areas/operacion/mesas/precuentaDatos.ts`) usa `lineaPorCobrar`/`totalCuenta`, las mismas líneas y el mismo cálculo que la base de datos al cobrar (aceptadas o servidas sin pagar, precio copiado × cantidad). No se recalcula nada más.
 - **Decisiones (aprobadas):**
   - **Rondas pendientes de aceptar → se bloquea**, como el cobro: el botón sale desactivado y el aviso dice «Hay rondas sin aceptar: acéptalas o recházalas antes de imprimir la cuenta o cobrar». Así la cuenta entregada nunca deja fuera algo que luego se cobre.
   - **Evento `cuenta_impresa` → sí:** al pulsar «Imprimir» se apunta en `pos_events` (con el total y las líneas de ese momento). La cuadrícula de mesas y de barra muestra «**Cuenta entregada 23:10**», la cabecera de la cuenta también, y en Panel → Ventas sale «Cuenta impresa» en el historial. La impresión no depende de esto: si falla, se imprime igual.
 - **Migración `20261123120000_pos_cuenta_impresa.sql`:** `cuenta_impresa` en los tipos de `pos_events` y RPC `pos_cuenta_impresa(cuenta)`, solo camareros y solo con la cuenta abierta; permisos explícitos.
-- **Archivos:** `src/lib/precuenta.ts`, `src/components/pos/Precuenta.tsx` (nuevos); `MesasPanel.tsx` (botón, bloqueo, vista previa, «Cuenta entregada»), `pos.ts` (`registrarCuentaImpresa`, `cuenta_impresa_at` de cada cuenta abierta), `VentasSection.tsx` (texto del evento).
+- **Archivos:** `src/areas/operacion/mesas/precuentaDatos.ts`, `src/areas/operacion/mesas/Precuenta.tsx` (nuevos); `MesasPanel.tsx` (botón, bloqueo, vista previa, «Cuenta entregada»), `pos.ts` (`registrarCuentaImpresa`, `cuenta_impresa_at` de cada cuenta abierta), `VentasSection.tsx` (texto del evento).
 - **Comprobado en local (PGlite, fuera del repositorio):** 15 pruebas: el papel no lleva anuladas ni pendientes; notas y promos con tipo y ahorro; subtotal = total + ahorro; con una ronda pendiente «Cobrar» también está bloqueado; el evento se apunta (quién, hora, total) cada vez que se imprime y no cambia la cuenta; socio y sin sesión no pueden; tras un pago por separado, «Queda por cobrar» del papel = lo que cobra «Cobrar»; en un puesto de barra, TOTAL = «Cobrar»; con la cuenta cerrada ya no se apunta.
 - **Prueba del usuario en la web de pruebas (hecha, todo bien):** una mesa con varias líneas, una promo con ahorro y una línea anulada (el papel = «Cobrar»); una cuenta con un pago por separado («Queda por cobrar»); un puesto de barra; una ronda pendiente (botón bloqueado); la impresión en 80 mm y solo con el papel; en el TPV a pantalla completa y en el móvil.
 

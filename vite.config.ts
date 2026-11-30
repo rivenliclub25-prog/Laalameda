@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
-import { leerEntorno, problemaDeEntorno } from './src/lib/entornoReglas';
+import { leerEntorno, problemaDeEntorno } from './src/plataforma/lib/entornoReglas';
 
 /**
  * Entornos (ENTORNOS.md, E2): no se arranca ni se construye la web si el entorno y la base de datos

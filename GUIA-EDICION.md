@@ -25,7 +25,7 @@ Aquí puedes cambiar:
 
 ### Portada
 
-Archivo: `src/components/Hero.tsx`
+Archivo: `src/areas/web/portada/Hero.tsx`
 
 Aquí se cambia:
 
@@ -42,7 +42,7 @@ Busca `navLinks` para cambiar los nombres y destinos del menú.
 
 ### Historia
 
-Archivo: `src/components/Evolution.tsx`
+Archivo: `src/areas/web/portada/Evolution.tsx`
 
 Aquí se cambia el texto sobre la historia de La Alameda.
 
@@ -68,13 +68,13 @@ Los cambios se ven en la web al momento. El Excel de precios y `Actualizar preci
 
 ### Terraza y eventos
 
-Archivo: `src/components/Terraza.tsx`
+Archivo: `src/areas/web/portada/Terraza.tsx`
 
 Aquí se cambia el título, la descripción, la imagen y el texto del botón de la terraza.
 
 ### Galería y fundador
 
-Archivo: `src/components/Gallery.tsx`
+Archivo: `src/areas/web/portada/Gallery.tsx`
 
 Aquí se cambia el texto de presentación del fundador y de la sección Galería.
 
@@ -94,7 +94,7 @@ Los clientes deben pulsar “Escribir una reseña” dentro de Google Maps.
 
 ### Ubicación y contacto
 
-Archivo: `src/components/Location.tsx`
+Archivo: `src/areas/web/portada/Location.tsx`
 
 La dirección, teléfono, horario y enlaces se leen desde `src/data/site.ts`.
 
@@ -102,13 +102,13 @@ El botón “Cómo llegar” abre directamente Google Maps. No se usa un mapa in
 
 ### Reserva por WhatsApp
 
-Archivo: `src/components/ReserveModal.tsx`
+Archivo: `src/areas/web/reservas/ReserveModal.tsx`
 
 El número de WhatsApp se lee desde `src/data/site.ts`. El formulario genera automáticamente un mensaje con nombre, fecha y número de personas.
 
 ### Códigos QR
 
-Archivo: `src/components/QRPage.tsx`
+Archivo: `src/areas/web/qr/QRPage.tsx`
 
 La página de QR se abre añadiendo `/#qr` al enlace público. Permite generar y descargar:
 
