@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, CalendarDays, Loader2, RefreshCw } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
-import { CuentaView, DatosEventoTPV } from '@/components/pos/MesasPanel';
+import { CuentaView, DatosEventoTPV } from '@/areas/operacion/mesas';
 import { subscribeChanges } from '@/plataforma/lib/realtime';
 import type { MenuTab } from '@/nucleo/catalogo';
-import { fetchCuentaAbierta, type CuentaMesa, type Mesa, type PromoVenta } from '@/lib/pos';
+import { fetchCuentaAbierta, type CuentaMesa, type Mesa, type PromoVenta } from '@/areas/operacion/tpv';
 import { formatEuros } from '@/plataforma/lib/formato';
-import { fechaISO, fechaLarga, fetchEventosTPV, horaCorta, type EventoTPV } from '@/lib/eventos';
+import { fechaISO, fechaLarga, fetchEventosTPV, horaCorta, type EventoTPV } from '@/areas/operacion/eventos/eventos';
 
 const POLL_MS = 10_000;
 /** Ventana de la lista: pendientes de los últimos 30 días y los próximos 60 (EV3). */

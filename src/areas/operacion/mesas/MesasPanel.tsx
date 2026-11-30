@@ -2,14 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } fro
 import { ArrowLeft, ArrowRightLeft, Ban, Check, CheckCheck, Loader2, Minus, Plus, Printer, RefreshCw, Split, Ticket, Trash2, XCircle } from 'lucide-react';
 import { Notice, SubmitButton, focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
-import { ProductPicker } from '@/components/pos/ProductPicker';
-import { VentaHecha } from '@/components/pos/VentaHecha';
-import { PrecuentaModal } from '@/components/pos/Precuenta';
-import { precuentaDeCuenta, type DatosPrecuenta } from '@/lib/precuenta';
-import { TicketPromoModal, type TicketElegido } from '@/components/pos/TicketPromoModal';
+import { ProductPicker, VentaHecha, TicketPromoModal, type TicketElegido } from '@/areas/operacion/tpv';
+import { PrecuentaModal } from '@/areas/operacion/mesas/Precuenta';
+import { precuentaDeCuenta, type DatosPrecuenta } from '@/areas/operacion/mesas/precuentaDatos';
 import { playFeedback } from '@/plataforma/lib/feedback';
 import { subscribeChanges } from '@/plataforma/lib/realtime';
-import { fechaLarga, horaCorta as horaEvento, type EventoTPV } from '@/lib/eventos';
+import { fechaLarga, horaCorta as horaEvento, type EventoTPV } from '@/areas/operacion/eventos';
 import type { MenuItem, MenuTab } from '@/nucleo/catalogo';
 import {
   METODOS,
@@ -39,7 +37,7 @@ import {
   type Metodo,
   type PromoVenta,
   type VentaResultado,
-} from '@/lib/pos';
+} from '@/areas/operacion/tpv';
 import { formatEuros } from '@/plataforma/lib/formato';
 
 const POLL_MS = 10_000;

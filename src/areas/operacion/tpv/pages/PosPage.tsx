@@ -18,14 +18,14 @@ import {
 } from 'lucide-react';
 import { PageShell } from '@/areas/web/marco';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
-import { ProductPicker } from '@/components/pos/ProductPicker';
-import { MesasPanel } from '@/components/pos/MesasPanel';
-import { EventosPanel } from '@/components/pos/EventosPanel';
-import { VentaHecha } from '@/components/pos/VentaHecha';
-import { JustificanteModal } from '@/components/pos/Justificante';
-import { justificanteDeVenta, lugarDeVenta } from '@/lib/justificante';
-import { CierreJornadaModal } from '@/components/pos/CierreJornada';
-import { TicketPromoModal, type TicketElegido } from '@/components/pos/TicketPromoModal';
+import { ProductPicker } from '@/areas/operacion/tpv/ProductPicker';
+import { MesasPanel } from '@/areas/operacion/mesas';
+import { EventosPanel } from '@/areas/operacion/eventos';
+import { VentaHecha } from '@/areas/operacion/tpv/VentaHecha';
+import { JustificanteModal } from '@/areas/operacion/tpv/Justificante';
+import { justificanteDeVenta, lugarDeVenta } from '@/areas/operacion/tpv/justificanteDatos';
+import { CierreJornadaModal } from '@/areas/operacion/caja';
+import { TicketPromoModal, type TicketElegido } from '@/areas/operacion/tpv/TicketPromoModal';
 import {
   useCatalog,
   type MenuItem,
@@ -47,7 +47,7 @@ import {
   type PromoVenta,
   type Venta,
   type VentaResultado,
-} from '@/lib/pos';
+} from '@/areas/operacion/tpv/pos';
 import { formatEuros } from '@/plataforma/lib/formato';
 
 /** Mesas y Barra: cuentas abiertas que se cobran al final. Venta rápida: se anota y se cobra al momento. */

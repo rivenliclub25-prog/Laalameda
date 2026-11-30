@@ -4,7 +4,7 @@ import { PageShell } from '@/areas/web/marco';
 import { ClubCard, Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { navigate, routeHref } from '@/plataforma/app/router';
-import { loadMesaElegida, mesasParaPedir, saveMesaElegida } from '@/lib/mesaPedido';
+import { loadMesaElegida, mesasParaPedir, saveMesaElegida } from '@/areas/operacion/pedidos/mesaPedido';
 
 /**
  * "#/pedir": el socio que está en el bar elige su mesa (sin escanear el QR) y pasa a pedir. Las

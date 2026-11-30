@@ -2,10 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarCheck, FileText, Loader2, Pencil, Receipt, XCircle } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
-import { JustificanteModal } from '@/components/pos/Justificante';
-import { justificanteDeVenta } from '@/lib/justificante';
+import { JustificanteModal, justificanteDeVenta, METODOS, devueltoVenta, fetchVentasDeCuenta, type Venta } from '@/areas/operacion/tpv';
 import type { AdminUser } from '@/areas/club/socios';
-import { METODOS, devueltoVenta, fetchVentasDeCuenta, type Venta } from '@/lib/pos';
 import { formatEuros } from '@/plataforma/lib/formato';
 import {
   ESTADOS_EVENTO,
@@ -21,8 +19,8 @@ import {
   type Evento,
   type LineaCuentaEvento,
   type RegistroEvento,
-} from '@/lib/eventos';
-import { HojaEventoModal } from '@/components/admin/eventos/HojaEvento';
+} from '@/areas/operacion/eventos/eventos';
+import { HojaEventoModal } from '@/areas/operacion/eventos/admin/HojaEvento';
 
 const fechaHora = (iso: string) =>
   new Date(iso).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });

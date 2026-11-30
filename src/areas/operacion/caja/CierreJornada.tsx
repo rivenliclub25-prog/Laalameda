@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { CheckCircle2, Loader2, Printer } from 'lucide-react';
 import { Notice, SubmitButton, focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
-import { METODOS, type Metodo } from '@/lib/pos';
+import { METODOS, type Metodo } from '@/areas/operacion/tpv';
 import { formatEuros, parseEurosToCents, formatJornada } from '@/plataforma/lib/formato';
 import {
   cerrarJornada,
@@ -13,7 +13,7 @@ import {
   type EstadoJornada,
   type JornadaSinCerrar,
   type ResumenCaja,
-} from '@/areas/operacion/caja';
+} from '@/areas/operacion/caja/cierre';
 import { printArea } from '@/plataforma/lib/imprimir';
 
 function hora(iso: string) {

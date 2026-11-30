@@ -1,7 +1,7 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError } from '@/plataforma/lib/ticketErrors';
-import { METODOS, type Metodo } from '@/lib/pos';
+import { METODOS, type Metodo } from '@/areas/operacion/tpv';
 import { formatEuros } from '@/plataforma/lib/formato';
 
 /**

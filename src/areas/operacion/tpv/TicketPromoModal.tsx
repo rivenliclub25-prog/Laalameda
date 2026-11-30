@@ -6,7 +6,7 @@ import { Modal } from '@/plataforma/ui/Modal';
 import { ManualCodeForm, QrScannerBox } from '@/areas/club/tickets';
 import { playFeedback } from '@/plataforma/lib/feedback';
 import { formatEuros } from '@/plataforma/lib/formato';
-import { type PromoVenta } from '@/lib/pos';
+import { type PromoVenta } from '@/areas/operacion/tpv/pos';
 import { translateTicketCode } from '@/plataforma/lib/ticketErrors';
 import {
   formatTime,

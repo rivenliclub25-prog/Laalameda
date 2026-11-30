@@ -1,4 +1,4 @@
-import { TIPOS_PROMO, lineaPorCobrar, totalCuenta, type CuentaMesa } from '@/lib/pos';
+import { TIPOS_PROMO, lineaPorCobrar, totalCuenta, type CuentaMesa } from '@/areas/operacion/tpv';
 
 /**
  * Cuenta provisional (pre-cuenta) de una mesa o puesto de barra: lo que queda por cobrar, para dárselo

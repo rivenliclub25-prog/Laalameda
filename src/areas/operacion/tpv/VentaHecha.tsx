@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Receipt } from 'lucide-react';
-import { JustificanteModal } from '@/components/pos/Justificante';
+import { JustificanteModal } from '@/areas/operacion/tpv/Justificante';
 import { useScrollLock } from '@/plataforma/lib/useScrollLock';
-import { justificanteDeResultado } from '@/lib/justificante';
-import { METODOS, type VentaResultado } from '@/lib/pos';
+import { justificanteDeResultado } from '@/areas/operacion/tpv/justificanteDatos';
+import { METODOS, type VentaResultado } from '@/areas/operacion/tpv/pos';
 import { formatEuros } from '@/plataforma/lib/formato';
 
 /**
