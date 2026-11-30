@@ -3,11 +3,10 @@ import { ArrowRight, Coffee, Instagram, Loader2 } from 'lucide-react';
 import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { Skyline } from '@/plataforma/ui/Skyline';
 import { focusRing } from '@/plataforma/ui/FormControls';
-import { GoogleIcon } from '@/pages/ClubPage';
-import { googleEnabled, signInWithGoogle } from '@/lib/auth';
-import { CAFE_GRATIS_PROMO_ID, CAFE_GRATIS_VOLVER, marcarVueltaCafeGratis } from '@/lib/cafeGratis';
+import { GoogleIcon, googleEnabled, signInWithGoogle } from '@/areas/club/cuenta';
+import { CAFE_GRATIS_PROMO_ID, CAFE_GRATIS_VOLVER, marcarVueltaCafeGratis } from '@/areas/club/cafe-gratis/cafeGratis';
 import { getHashParams, navigate } from '@/plataforma/app/router';
-import { createTicket } from '@/lib/tickets';
+import { createTicket } from '@/areas/club/tickets';
 
 const INSTAGRAM_URL = 'https://instagram.com/laalameda_bar';
 

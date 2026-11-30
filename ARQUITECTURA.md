@@ -8,7 +8,7 @@ Este documento define **cómo se organiza el código** de La Alameda, que ya no 
 - La reorganización se hace por fases (sección 8). Antes de cada fase se propone el plan de archivos y se espera aprobación.
 - **Toda fase nueva** (inventario, gastos, comandas…) empieza mirando la sección 6, «Dónde va cada cosa».
 
-Última actualización: 2026-11-30 · Estado: **A0 cerrada. A1, A1b y A2 probadas en PRUEBAS** (en `staging`, sin publicar en `main`). **A3a (área web) programada** en `arq-a3a-web`, pendiente de probar en PRUEBAS. Siguiente: plan de A3b (club).
+Última actualización: 2026-11-30 · Estado: **A0 cerrada. A1, A1b, A2 y A3a probadas en PRUEBAS** (en `staging`, sin publicar en `main`). **A3b (área club) programada** en `arq-a3b-club`, pendiente de probar en PRUEBAS. Siguiente: plan de A3c (gestión).
 
 ---
 
@@ -69,22 +69,27 @@ Así una fase grande (Inventario, Comandas) es un módulo nuevo con su carpeta y
 ## 4. Reglas de dependencia
 
 ```
-   web ─────► club
-     \         /
-      \       /
-       ▼     ▼
-gestión ──► operación y club ──► catálogo ◄── (web también)
-                │
-                ▼
-           plataforma   (todos la usan; ella no usa a nadie)
+   web        gestión ──► operación
+     \           │           /
+      \          ▼          /
+       └──────► club ◄─────┘
+                 │
+                 ▼
+             catálogo  ◄── (todas las áreas)
+                 │
+                 ▼
+            plataforma   (todos la usan; ella no usa a nadie)
 ```
+
+El club queda por debajo de las otras tres áreas (A-D13): web, operación y gestión pueden usar su puerta; el club nunca importa de ellas (salvo el marco de la web, regla 5).
 
 1. **Las flechas no se invierten nunca.** Lo que sí está permitido:
    - **web → club:** la portada usa la puerta del club para lo que se hace con cuenta (las promos con ticket, el «Mi cuenta» del navbar).
+   - **operación → club:** el TPV canjea tickets (buscar, escanear, canjear) y el cierre y los eventos saben quién es quién (`AdminUser`) (A-D13).
    - **gestión → operación y club:** gestión lee lo que generan y reutiliza sus piezas de solo lectura (el justificante, el origen de una venta, los métodos de pago, los estados de un evento, las estadísticas de los tickets).
    - **todos → catálogo y plataforma.**
 
-   Lo que nunca: el TPV no importa nada de gestión, la web ni el club importan nada de operación ni de gestión, nadie importa de la web salvo su marco (regla 5), y plataforma no importa nada de nadie (salvo `plataforma/app`, regla 6).
+   Lo que nunca: operación no importa nada de gestión; la web no importa nada de operación ni de gestión; el club no importa nada de operación ni de gestión; nadie importa de la web salvo su marco (regla 5); y plataforma no importa nada de nadie (salvo `plataforma/app`, regla 6).
 2. **Las acciones entre áreas van por la base de datos, no por el código.** Ejemplo: al vender, el descuento de existencias lo hace una función de Supabase (RPC o trigger) que vive en una migración de inventario. El TPV no sabe que Inventario existe. La regla 1 permite **leer y mostrar** con el código de otra área; **hacer algo** en otra área siempre va por la base de datos.
 3. **Gestión no escribe en lo de las demás:** lee lo que generan (ventas, cierres, tickets) y lo analiza o administra con sus propias RPC.
 4. **Entre módulos, solo por la puerta:** un módulo importa de otro únicamente lo que exporta su `index.ts` (`@/areas/club/tickets`, nunca `@/areas/club/tickets/admin/TicketsSection`).
@@ -209,7 +214,7 @@ Al moverlos (A5) se actualizan en el mismo PR todos los enlaces y rutas que los 
 | **A1** ✅ | Plataforma: `plataforma/app`, `plataforma/sesion`, `plataforma/ui`, `plataforma/lib` (con `formato.ts` y `sitio.ts` nuevos, hechos con funciones que se mueven tal cual desde otros archivos). **Solo mover** | A0 |
 | **A1b** ✅ | Carga diferida (`lazy()`) por área en el router. Cambia cómo arranca la web, por eso va en su propio PR | A1 |
 | **A2** 🟡 | Núcleo: `nucleo/catalogo` con los datos y cálculos de carta, promos, ajustes, y **ingredientes y recetas sacados de Rentabilidad**. Sin pantallas (A-D11). `ticketErrors.ts` a `plataforma/lib` | A1 · **antes de empezar Inventario** |
-| **A3** | Un área por PR, de menos a más riesgo: **A3a** 🟡 web → **A3b** club → **A3c** gestión → **A3d** operación → **A3e** panel (`panel/` y cada pestaña con `lazy()`, en su propio PR porque cambia la carga) | A2 |
+| **A3** | Un área por PR, de menos a más riesgo: **A3a** ✅ web → **A3b** 🟡 club → **A3c** gestión → **A3d** operación → **A3e** panel (`panel/` y cada pestaña con `lazy()`, en su propio PR porque cambia la carga) | A2 |
 | **A4** | Partir los archivos gigantes (`PromosSection`, `MesasPanel`, `CartaSection`) dentro de su módulo. **Nunca en el mismo PR que un movimiento** | A3 |
 | **A5** | `docs/` con la estructura de la sección 7, y regla de ESLint (`no-restricted-imports`) en «Comprobaciones» para que nadie se salte la sección 4 | A3 |
 
@@ -228,11 +233,11 @@ Las fases nuevas del negocio (caja, inventario, gastos, comandas) **se empiezan 
 | `areas/gestion/carta` | `admin/CartaSection.tsx`, `admin/PromosSection.tsx` (A-D11) |
 | `areas/web` ✅ (A3a) | `portada/`: `Hero`, `Evolution`, `Experience`, `Gallery`, `Terraza`, `Reviews`, `Location`, `ClubSection` y `HomePage` (sacada de `App.tsx`) · `marco/`: `Navbar`, `Footer`, `PageShell` (regla 5) · `anuncio/`: `AnnouncementBar`, `anuncio.ts` (antes `lib/anuncio.ts`), `admin/AnuncioAjustes` · `carta/`: `MenuSection`, `PromotionsSection` · `reservas/`: `ReserveModal` · `qr/`: `QRPage`. `data/site.ts` se queda hasta la fase L |
 | `plataforma/ui` (A3a) | `Skyline` (el dibujo de Salamanca; lo usan la portada y Café gratis) |
-| `areas/club/cuenta` | `auth/AuthProvider.tsx`, `ProtectedRoute`, `AdminRoute`, `CamareroRoute` (los monta `plataforma/app`), `lib/auth.ts`, `authErrors.ts`, `profile.ts`, `validation.ts`, páginas `Club`, `Perfil`, `Recuperar`, `NuevaContrasena`, `Privacidad`, `club/UltimoPaso`, `club/DeleteAccountModal` |
-| `areas/club/tickets` | `lib/tickets.ts`, `adminTickets.ts` (lo que queda tras A2), páginas `MisTickets` y `Canjear`, `admin/TicketsSection`, `admin/StatsSection` |
-| `areas/club/cafe-gratis` | `lib/cafeGratis.ts`, `CafeGratisPage` |
-| `areas/club/socios` | `lib/admin.ts`, `admin/SociosSection` |
-| `areas/operacion/tpv` | `PosPage`, `lib/pos.ts` (sin los formatos), `pos/ProductPicker`, `VentaHecha`, `Justificante` + `lib/justificante.ts`, `TicketPromoModal`, `TicketScanner` |
+| `areas/club/cuenta` ✅ (A3b) | `AuthProvider`, `ProtectedRoute`, `AdminRoute`, `CamareroRoute` (los monta `plataforma/app`), `UltimoPaso`, `DeleteAccountModal`, `GoogleIcon` (sacado de `ClubPage`), `auth.ts`, `authErrors.ts`, `profile.ts`, `validation.ts`; `pages/`: `Club`, `Perfil`, `Recuperar`, `NuevaContrasena`, `Privacidad`. Puerta: `auth`, `profile`, `GoogleIcon` |
+| `areas/club/tickets` ✅ (A3b) | `tickets.ts`, `adminTickets.ts` (lo que queda tras A2), `TicketScanner` (antes en `components/pos`); `pages/`: `MisTickets`, `Canjear`; `admin/`: `TicketsSection`, `StatsSection`. Puerta: `tickets` y el escáner |
+| `areas/club/cafe-gratis` ✅ (A3b) | `cafeGratis.ts`; `pages/CafeGratisPage` |
+| `areas/club/socios` ✅ (A3b) | `socios.ts` (antes `lib/admin.ts`); `admin/SociosSection` |
+| `areas/operacion/tpv` | `PosPage`, `lib/pos.ts` (sin los formatos), `pos/ProductPicker`, `VentaHecha`, `Justificante` + `lib/justificante.ts`, `TicketPromoModal` |
 | `areas/operacion/mesas` | `pos/MesasPanel`, `pos/Precuenta` + `lib/precuenta.ts`, `admin/MesasSection` |
 | `areas/operacion/pedidos` | `MesaPage`, `PedirPage`, `lib/mesaPedido.ts` |
 | `areas/operacion/caja` | `pos/CierreJornada`, `admin/CierresView` |
@@ -307,6 +312,11 @@ El reparto exacto de cada archivo (sobre todo `auth/` y `lib/pos.ts`) se confirm
 - **Decisión:** `areas/web/marco` (`Navbar`, `Footer`, `PageShell`) lo pueden usar todas las áreas; nada más de la web (sección 4, regla 5).
 - **Motivo:** el header y el footer están en las páginas del club, del TPV, de la mesa, del panel y de canjear. No va a plataforma porque el navbar usa el cierre de sesión (club) y la barra de anuncio (web).
 
+#### A-D13 — Operación puede usar el club
+- **Estado:** 🟢 Decidida (2026-11-30)
+- **Decisión:** operación usa la puerta del club, como ya hacían la web y gestión. El club queda por debajo de las tres áreas y nunca importa de ellas (salvo el marco de la web).
+- **Motivo:** el TPV canjea tickets de promo (buscar, escanear y canjear; canjear es una RPC, regla 2) y el cierre y los eventos muestran quién es quién (`AdminUser`). El escáner de QR, que estaba en `components/pos` y usaba `CanjearPage`, se muda a `club/tickets`: así desaparece la única flecha club → operación.
+
 ---
 
 ## Historial
@@ -318,3 +328,4 @@ El reparto exacto de cada archivo (sobre todo `auth/` y `lib/pos.ts`) se confirm
 - **2026-11-30** — A1 mezclada en `staging` (PR #44) y **probada en PRUEBAS por el usuario sin problemas**; se queda en `staging` con #39 y #40 hasta publicar. Plan de A1b aprobado. **A1b programada** en `arq-a1b-carga-diferida`: `plataforma/app/lazyPagina.ts` (carga diferida; si falta un archivo tras una publicación, recarga una sola vez) y `PaginaDiferida.tsx` («Cargando…» y aviso con «Recargar» si falla). Se cargan al entrar: panel, TPV, canjear, pedidos desde la mesa y Café gratis. El archivo principal pasa de 880 kB a 454 kB (de 240 kB a 135 kB comprimido): panel 291 kB, TPV 66 kB, mesa 17 kB. Pendiente de probar en PRUEBAS.
 - **2026-11-30** — A1b mezclada (PR #45) y **probada en PRUEBAS sin problemas**. Plan de A2 aprobado con los ajustes: el núcleo sin pantallas del panel (A-D11), gestión también lee del club (A-D9 ampliada) y el código sin usar de `data/` anotado para la fase L. **A2 programada** en `arq-a2-nucleo`: `catalog.ts`, `adminCatalog.ts` y `costes.ts` a `src/nucleo/catalogo/` con `git mv`; `recetas.ts`, `promos.ts` y `ajustes.ts` nuevos con funciones movidas tal cual; `index.ts` como puerta (todo el código importa de `@/nucleo/catalogo`); `ticketErrors.ts` a `plataforma/lib` con `dbError`. `typecheck`, `lint` y `build` pasan; la portada pasa de 454 a 456 kB (A-D11). Pendiente de probar en PRUEBAS.
 - **2026-11-30** — A2 mezclada (PR #46) y **probada en PRUEBAS sin problemas**. Plan de A3 aprobado (A3a web, A3b club, A3c gestión, A3d operación, A3e panel) con la regla del marco (A-D12). **A3a programada** en `arq-a3a-web`: portada, marco, anuncio, carta, reservas y QR en `src/areas/web/`, con puertas `index.ts` en `marco`, `anuncio`, `carta` y `reservas`; `HomePage` sacada tal cual de `App.tsx`; `Skyline` a `plataforma/ui`. `typecheck`, `lint` y `build` pasan; la portada pesa lo mismo (456 kB). Pendiente de probar en PRUEBAS. Visto para A3b: el TPV usa código de tickets para canjear (operación → club).
+- **2026-11-30** — A3a mezclada (PR #47) y **probada en PRUEBAS sin problemas**. Plan de A3b aprobado con la regla operación → club (A-D13). **A3b programada** en `arq-a3b-club`: `cuenta`, `tickets`, `cafe-gratis` y `socios` en `src/areas/club/` con sus puertas; `TicketScanner` de `components/pos` a `club/tickets`; `lib/admin.ts` pasa a `socios.ts`; `GoogleIcon` sale tal cual de `ClubPage`. Desaparecen `src/auth/` y `src/components/club/`. `typecheck`, `lint` y `build` pasan; la portada pesa lo mismo (456 kB). Pendiente de probar en PRUEBAS.

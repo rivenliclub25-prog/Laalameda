@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { Notice, Switch, focusRing } from '@/plataforma/ui/FormControls';
-import { formatPhone } from '@/lib/profile';
+import { formatPhone } from '@/areas/club/cuenta';
 import {
   computeStats,
   defaultFilters,
@@ -27,7 +27,7 @@ import {
   setCamarero,
   type AdminFilters,
   type AdminUser,
-} from '@/lib/admin';
+} from '@/areas/club/socios/socios';
 
 interface SociosSectionProps {
   users: AdminUser[];

@@ -1,6 +1,6 @@
 import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError, dbError } from '@/plataforma/lib/ticketErrors';
-import type { Ticket } from '@/lib/tickets';
+import type { Ticket } from '@/areas/club/tickets/tickets';
 
 
 

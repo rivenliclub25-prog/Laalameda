@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type QrScannerType from 'qr-scanner';
 import { Camera, CameraOff, Loader2, ScanLine } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
-import { parseScannedCode } from '@/lib/tickets';
+import { parseScannedCode } from '@/areas/club/tickets/tickets';
 
 /**
  * Lector de QR de tickets y campo para escribir el código. Lo usan #/canjear y el TPV (promos del

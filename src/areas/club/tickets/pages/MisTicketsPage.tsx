@@ -16,7 +16,7 @@ import {
   ticketQrUrl,
   type Ticket,
   type TicketDisplayState,
-} from '@/lib/tickets';
+} from '@/areas/club/tickets/tickets';
 import { usePromoStates } from '@/nucleo/catalogo';
 
 export function MisTicketsPage() {

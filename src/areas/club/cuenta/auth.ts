@@ -1,5 +1,5 @@
 import { authRedirectUrl, isSupabaseConfigured, supabase } from '@/plataforma/lib/supabase';
-import { translateAuthError } from '@/lib/authErrors';
+import { translateAuthError } from '@/areas/club/cuenta/authErrors';
 import { storageKey } from '@/plataforma/lib/entorno';
 
 export interface AuthResult {

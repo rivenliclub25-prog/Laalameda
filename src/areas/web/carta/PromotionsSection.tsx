@@ -3,7 +3,7 @@ import { ArrowRight, Clock3, Loader2, MessageCircle, Ticket as TicketIcon, Users
 import { Reveal } from '@/plataforma/ui/Reveal';
 import { Notice } from '@/plataforma/ui/FormControls';
 import { useAuth } from '@/plataforma/sesion/AuthContext';
-import { createTicket } from '@/lib/tickets';
+import { createTicket } from '@/areas/club/tickets';
 import {
   usePromoStates,
   type PromoState,

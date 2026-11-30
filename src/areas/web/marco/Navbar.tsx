@@ -3,7 +3,7 @@ import { Calculator, ChevronDown, LayoutDashboard, LogOut, Menu, ScanLine, Ticke
 import { navLinks } from '@/data/site';
 import { siteConfig } from '@/plataforma/lib/sitio';
 import { useAuth } from '@/plataforma/sesion/AuthContext';
-import { signOut } from '@/lib/auth';
+import { signOut } from '@/areas/club/cuenta';
 import { navigate, routeHref } from '@/plataforma/app/router';
 import { useScrollLock } from '@/plataforma/lib/useScrollLock';
 import { useAnuncioVisible, AnnouncementBar } from '@/areas/web/anuncio';

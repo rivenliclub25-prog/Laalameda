@@ -3,9 +3,9 @@ import { ArrowLeft, MailCheck } from 'lucide-react';
 import { PageShell } from '@/areas/web/marco';
 import { ClubCard, Notice, SubmitButton, TextField, focusRing } from '@/plataforma/ui/FormControls';
 import { useAuth } from '@/plataforma/sesion/AuthContext';
-import { sendPasswordReset } from '@/lib/auth';
+import { sendPasswordReset } from '@/areas/club/cuenta/auth';
 import { routeHref } from '@/plataforma/app/router';
-import { validateEmail } from '@/lib/validation';
+import { validateEmail } from '@/areas/club/cuenta/validation';
 
 export function RecuperarPage() {
   const { configured } = useAuth();

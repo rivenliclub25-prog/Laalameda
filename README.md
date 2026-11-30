@@ -36,7 +36,7 @@ Ya está configurado (2026-10-28). Si hubiera que rehacerlo:
 3. **Supabase → Authentication → URL Configuration**: las Redirect URLs de la web y de `localhost` (las mismas que para los correos).
 4. Ejecutar `supabase/google-auth.sql`.
 
-Quien entra con Google por primera vez ve «Un último paso» (aceptar la privacidad y elegir si quiere emails). Si el email ya tenía cuenta con contraseña, Supabase la une y entra en la misma. El botón se apaga con `googleEnabled = false` en `src/lib/auth.ts`.
+Quien entra con Google por primera vez ve «Un último paso» (aceptar la privacidad y elegir si quiere emails). Si el email ya tenía cuenta con contraseña, Supabase la une y entra en la misma. El botón se apaga con `googleEnabled = false` en `src/areas/club/cuenta/auth.ts`.
 
 ## Entornos y copias de seguridad
 

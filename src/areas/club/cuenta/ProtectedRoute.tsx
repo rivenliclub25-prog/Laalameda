@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { navigate } from '@/plataforma/app/router';
-import { UltimoPaso } from '@/components/club/UltimoPaso';
+import { UltimoPaso } from '@/areas/club/cuenta/UltimoPaso';
 
 export function RouteLoading() {
   return (

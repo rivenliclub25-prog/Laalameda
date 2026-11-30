@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useAuth } from '@/plataforma/sesion/AuthContext';
-import { RouteLoading } from '@/auth/ProtectedRoute';
+import { RouteLoading } from '@/areas/club/cuenta/ProtectedRoute';
 import { navigate } from '@/plataforma/app/router';
 
 /**

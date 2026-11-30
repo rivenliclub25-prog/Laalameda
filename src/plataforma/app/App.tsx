@@ -1,26 +1,26 @@
 import { useEffect } from 'react';
 import { QRPage } from '@/areas/web/qr/QRPage';
 import { HomePage } from '@/areas/web/portada/HomePage';
-import { PrivacyGate, ProtectedRoute } from '@/auth/ProtectedRoute';
-import { AdminRoute } from '@/auth/AdminRoute';
-import { MisTicketsPage } from '@/pages/MisTicketsPage';
-import { CamareroRoute } from '@/auth/CamareroRoute';
-import { ClubPage } from '@/pages/ClubPage';
-import { RecuperarPage } from '@/pages/RecuperarPage';
-import { NuevaContrasenaPage } from '@/pages/NuevaContrasenaPage';
-import { PrivacidadPage } from '@/pages/PrivacidadPage';
-import { PerfilPage } from '@/pages/PerfilPage';
+import { PrivacyGate, ProtectedRoute } from '@/areas/club/cuenta/ProtectedRoute';
+import { AdminRoute } from '@/areas/club/cuenta/AdminRoute';
+import { MisTicketsPage } from '@/areas/club/tickets/pages/MisTicketsPage';
+import { CamareroRoute } from '@/areas/club/cuenta/CamareroRoute';
+import { ClubPage } from '@/areas/club/cuenta/pages/ClubPage';
+import { RecuperarPage } from '@/areas/club/cuenta/pages/RecuperarPage';
+import { NuevaContrasenaPage } from '@/areas/club/cuenta/pages/NuevaContrasenaPage';
+import { PrivacidadPage } from '@/areas/club/cuenta/pages/PrivacidadPage';
+import { PerfilPage } from '@/areas/club/cuenta/pages/PerfilPage';
 import { useRoute } from '@/plataforma/app/router';
 import { lazyPagina } from '@/plataforma/app/lazyPagina';
 import { PaginaDiferida } from '@/plataforma/app/PaginaDiferida';
 
 // Carga diferida (ARQUITECTURA.md, A1b): el panel, el TPV, los pedidos desde la mesa y Café gratis se descargan al entrar en ellos.
 const AdminPage = lazyPagina(() => import('@/pages/AdminPage'), 'AdminPage');
-const CanjearPage = lazyPagina(() => import('@/pages/CanjearPage'), 'CanjearPage');
+const CanjearPage = lazyPagina(() => import('@/areas/club/tickets/pages/CanjearPage'), 'CanjearPage');
 const PosPage = lazyPagina(() => import('@/pages/PosPage'), 'PosPage');
 const MesaPage = lazyPagina(() => import('@/pages/MesaPage'), 'MesaPage');
 const PedirPage = lazyPagina(() => import('@/pages/PedirPage'), 'PedirPage');
-const CafeGratisPage = lazyPagina(() => import('@/pages/CafeGratisPage'), 'CafeGratisPage');
+const CafeGratisPage = lazyPagina(() => import('@/areas/club/cafe-gratis/pages/CafeGratisPage'), 'CafeGratisPage');
 
 function App() {
   const { path, anchor } = useRoute();

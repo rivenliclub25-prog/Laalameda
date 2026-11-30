@@ -3,9 +3,9 @@ import { CheckCircle2, Loader2 } from 'lucide-react';
 import { PageShell } from '@/areas/web/marco';
 import { ClubCard, Notice, SubmitButton, TextField, focusRing } from '@/plataforma/ui/FormControls';
 import { useAuth } from '@/plataforma/sesion/AuthContext';
-import { updatePassword } from '@/lib/auth';
+import { updatePassword } from '@/areas/club/cuenta/auth';
 import { routeHref } from '@/plataforma/app/router';
-import { MIN_PASSWORD_LENGTH, validateNewPassword, validatePasswordConfirm } from '@/lib/validation';
+import { MIN_PASSWORD_LENGTH, validateNewPassword, validatePasswordConfirm } from '@/areas/club/cuenta/validation';
 
 /** Página a la que llega el enlace de recuperación del correo (ya con una sesión temporal). */
 export function NuevaContrasenaPage() {
