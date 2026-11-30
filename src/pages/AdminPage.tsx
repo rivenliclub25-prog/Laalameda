@@ -3,14 +3,14 @@ import { BarChart3, BookOpen, Calculator, CalendarDays, LayoutGrid, Megaphone, R
 import { PageShell } from '@/areas/web/marco';
 import { focusRing } from '@/plataforma/ui/FormControls';
 import { SociosSection } from '@/areas/club/socios/admin/SociosSection';
-import { PromosSection } from '@/components/admin/PromosSection';
+import { PromosSection } from '@/areas/gestion/carta/admin/PromosSection';
 import { AnuncioAjustes } from '@/areas/web/anuncio/admin/AnuncioAjustes';
-import { CartaSection } from '@/components/admin/CartaSection';
-import { VentasSection } from '@/components/admin/VentasSection';
+import { CartaSection } from '@/areas/gestion/carta/admin/CartaSection';
+import { VentasSection } from '@/areas/gestion/informes/admin/VentasSection';
 import { MesasSection } from '@/components/admin/MesasSection';
 import { TicketsSection } from '@/areas/club/tickets/admin/TicketsSection';
 import { StatsSection } from '@/areas/club/tickets/admin/StatsSection';
-import { RentabilidadSection } from '@/components/admin/RentabilidadSection';
+import { RentabilidadSection } from '@/areas/gestion/rentabilidad/admin/RentabilidadSection';
 import { EventosSection } from '@/components/admin/EventosSection';
 import { fetchAdminUsers, type AdminUser } from '@/areas/club/socios';
 import { getHashParams } from '@/plataforma/app/router';

@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import { Notice, Switch, focusRing } from '@/plataforma/ui/FormControls';
-import { EtiquetaBadge } from '@/components/admin/rentabilidad/Etiqueta';
+import { EtiquetaBadge } from '@/areas/gestion/rentabilidad/components/Etiqueta';
 import {
   fetchRentabilidadPromos,
   formatEur,
   formatPct,
   type PromoRentabilidad,
-} from '@/lib/rentabilidad';
+} from '@/areas/gestion/rentabilidad/rentabilidad';
 
 const TIPO = { pack: 'Pack', obsequio: 'Obsequio', sorteo: 'Sorteo' } as const;
 

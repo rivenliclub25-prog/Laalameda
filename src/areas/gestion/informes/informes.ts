@@ -1,52 +1,9 @@
 import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError } from '@/plataforma/lib/ticketErrors';
 import { csvEuros, saveCsv, toCsv } from '@/plataforma/lib/csv';
-import { METODOS, TIPOS_PROMO, devueltoVenta, type Metodo, type Venta } from '@/lib/pos';
-import { formatEuros, isoDate } from '@/plataforma/lib/formato';
-
-// ---------------------------------------------------------------------
-// Cierre de jornada (ver supabase/pos-informes.sql)
-// ---------------------------------------------------------------------
-
-export interface MetodoCaja {
-  ventas: number;
-  cobrado_centimos: number;
-  devuelto_centimos: number;
-  neto_centimos: number;
-}
-
-/** Resumen de caja de una jornada o un periodo (_resumen_caja). */
-export interface ResumenCaja {
-  desde: string;
-  hasta: string;
-  ventas: number;
-  cobrado_centimos: number;
-  bruto_centimos: number;
-  descuentos_centimos: number;
-  devuelto_centimos: number;
-  devoluciones: number;
-  neto_centimos: number;
-  por_metodo: Record<Metodo, MetodoCaja>;
-  anuladas: number;
-  anuladas_centimos: number;
-  ultima_venta_numero: number | null;
-  ultima_venta_at: string | null;
-  /** EV4: la parte de lo cobrado que es de eventos (ya incluida arriba). Falta en los cierres anteriores a EV4. */
-  eventos?: EventosCaja;
-}
-
-/** Lo cobrado en cuentas de evento en el periodo (EVENTOS.md, EV4). */
-export interface EventosCaja {
-  ventas: number;
-  cobrado_centimos: number;
-  devuelto_centimos: number;
-  neto_centimos: number;
-  /** Señales y restos. */
-  plazos_centimos: number;
-  /** Lo pedido fuera del acuerdo, a precio de carta. */
-  extras_centimos: number;
-  por_metodo: Record<Metodo, MetodoCaja>;
-}
+import { METODOS, TIPOS_PROMO, devueltoVenta, type Venta } from '@/lib/pos';
+import { isoDate } from '@/plataforma/lib/formato';
+import type { ResumenCaja, Cierre } from '@/areas/operacion/caja';
 
 /** Una fila de «Por evento» del informe (EV4). */
 export interface EventoInforme {
@@ -64,90 +21,10 @@ export interface EventoInforme {
   pendiente_centimos: number;
 }
 
-export interface Cierre {
-  id: string;
-  jornada: string;
-  version: number;
-  cerrado_por: string | null;
-  cerrado_at: string;
-  ventas: number;
-  cobrado_centimos: number;
-  descuentos_centimos: number;
-  devuelto_centimos: number;
-  neto_centimos: number;
-  efectivo_neto_centimos: number;
-  efectivo_contado_centimos: number | null;
-  descuadre_centimos: number | null;
-  notas: string | null;
-  resumen: ResumenCaja;
-}
-
-export interface EstadoJornada {
-  jornada: string;
-  actual: boolean;
-  resumen: ResumenCaja;
-  mesas_abiertas: string[];
-  ultimo_cierre: Cierre | null;
-  ventas_despues_del_cierre: number;
-  neto_despues_del_cierre_centimos: number;
-}
-
-export interface JornadaSinCerrar {
-  jornada: string;
-  ventas: number;
-  actual: boolean;
-  /** Ya tiene cierre (solo puede pasar con la actual: se puede volver a cerrar). */
-  cerrada: boolean;
-}
-
 async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<{ data: T | null; error: string | null }> {
   const { data, error } = await supabase.rpc(fn, args);
   if (error) return { data: null, error: translateTicketError(error) };
   return { data: data as T, error: null };
-}
-
-export const fetchJornadasSinCerrar = () => rpc<JornadaSinCerrar[]>('pos_jornadas_sin_cerrar');
-
-export const fetchEstadoJornada = (jornada: string) => rpc<EstadoJornada>('pos_estado_jornada', { p_jornada: jornada });
-
-export const cerrarJornada = (jornada: string, efectivoContado: number | null, notas: string | null) =>
-  rpc<Cierre>('pos_cerrar_jornada', {
-    p_jornada: jornada,
-    p_efectivo_contado_centimos: efectivoContado,
-    p_notas: notas,
-  });
-
-export async function fetchCierres(limit = 60): Promise<{ cierres: Cierre[]; error: string | null }> {
-  const { data, error } = await supabase
-    .from('cierres_jornada')
-    .select('*')
-    .order('jornada', { ascending: false })
-    .order('version', { ascending: false })
-    .limit(limit);
-  if (error) return { cierres: [], error: translateTicketError(error) };
-  return { cierres: data as Cierre[], error: null };
-}
-
-/** Descuadre con signo y texto: "Faltan 2,50 €", "Sobran 1,00 €", "Cuadra". */
-export function textoDescuadre(cents: number | null): { text: string; className: string } | null {
-  if (cents === null) return null;
-  if (cents === 0) return { text: 'Cuadra', className: 'text-[#1f4a2b]' };
-  return cents < 0
-    ? { text: `Faltan ${formatEuros(-cents)}`, className: 'text-vino' }
-    : { text: `Sobran ${formatEuros(cents)}`, className: 'text-[#7a4e00]' };
-}
-
-/**
- * Imprime solo el elemento con la clase .print-area (p. ej. la hoja de un cierre): el resto de la
- * página se oculta mientras dura la impresión (ver index.css).
- */
-export function printArea() {
-  const root = document.documentElement;
-  root.classList.add('area-printing');
-  const done = () => root.classList.remove('area-printing');
-  window.addEventListener('afterprint', done, { once: true });
-  window.print();
-  window.setTimeout(done, 1000);
 }
 
 // ---------------------------------------------------------------------

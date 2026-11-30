@@ -2,7 +2,7 @@ import { Printer } from 'lucide-react';
 import { focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
 import { siteConfig } from '@/plataforma/lib/sitio';
-import { printArea } from '@/lib/informes';
+import { printArea } from '@/plataforma/lib/imprimir';
 import { formatEuros } from '@/plataforma/lib/formato';
 import type { DatosPrecuenta } from '@/lib/precuenta';
 

@@ -1,4 +1,4 @@
-import { ETIQUETAS, formatPct, type Etiqueta } from '@/lib/rentabilidad';
+import { ETIQUETAS, formatPct, type Etiqueta } from '@/areas/gestion/rentabilidad/rentabilidad';
 
 /** Etiqueta de margen: «Bueno», «Bajo»… con su color (RENTABILIDAD.md, sección 5). */
 export function EtiquetaBadge({ etiqueta, margen }: { etiqueta: Etiqueta; margen?: number | null }) {

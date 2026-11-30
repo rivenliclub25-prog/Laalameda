@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { focusRing } from '@/plataforma/ui/FormControls';
-import { EtiquetaBadge } from '@/components/admin/rentabilidad/Etiqueta';
+import { EtiquetaBadge } from '@/areas/gestion/rentabilidad/components/Etiqueta';
 import { UNIDADES, UNIDADES_FORMULARIO, formatCosteUnitario, type Insumo } from '@/nucleo/catalogo';
-import { calcularMargen, formatEur, type Ajustes } from '@/lib/rentabilidad';
-import { nuevaClave, type LineaEditable, type Receta } from '@/components/admin/rentabilidad/useReceta';
+import { calcularMargen, formatEur, type Ajustes } from '@/areas/gestion/rentabilidad/rentabilidad';
+import { nuevaClave, type LineaEditable, type Receta } from '@/areas/gestion/rentabilidad/components/useReceta';
 
 /**
  * Editor de la receta de un producto (ingredientes, cantidad, merma) con coste, precio, ganancia y

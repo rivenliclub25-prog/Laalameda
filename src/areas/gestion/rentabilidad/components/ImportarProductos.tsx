@@ -1,9 +1,9 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ArrowRight, CheckCircle2, FileUp, Loader2, Plus, RefreshCw, Wine, X } from 'lucide-react';
 import { Checkbox, Notice, focusRing } from '@/plataforma/ui/FormControls';
-import { EtiquetaBadge } from '@/components/admin/rentabilidad/Etiqueta';
+import { EtiquetaBadge } from '@/areas/gestion/rentabilidad/components/Etiqueta';
 import { fetchCarta, type CategoryRow, parseNumero } from '@/nucleo/catalogo';
-import { proponerEmparejamientos, type Confianza } from '@/lib/emparejar';
+import { proponerEmparejamientos, type Confianza } from '@/areas/gestion/rentabilidad/emparejar';
 import {
   categoriaSugerida,
   codigosDelExcel,
@@ -19,7 +19,7 @@ import {
   type FilaReceta,
   type InformeProductos,
   type ProductoRentabilidad,
-} from '@/lib/rentabilidad';
+} from '@/areas/gestion/rentabilidad/rentabilidad';
 import { ErrorExcel, leerExcel } from '@/plataforma/lib/xlsx';
 
 type Destino =

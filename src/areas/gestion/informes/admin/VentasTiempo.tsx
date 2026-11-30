@@ -3,8 +3,8 @@ import { Download, Loader2, Star, Table2 } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { csvEuros } from '@/plataforma/lib/csv';
 import { formatEuros, addDays } from '@/plataforma/lib/formato';
-import { downloadTablaCsv } from '@/lib/informes';
-import { DIAS, DIAS_CORTOS, fetchInformeTiempo, ordenHora, textoHora, type InformeTiempo } from '@/lib/informeTiempo';
+import { downloadTablaCsv } from '@/areas/gestion/informes/informes';
+import { DIAS, DIAS_CORTOS, fetchInformeTiempo, ordenHora, textoHora, type InformeTiempo } from '@/areas/gestion/informes/informeTiempo';
 
 /**
  * Rampa secuencial de un solo tono (el vino de la marca), de claro a oscuro: más oscuro = más ventas.
