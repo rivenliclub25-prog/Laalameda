@@ -8,7 +8,7 @@ Este documento define **cómo se organiza el código** de La Alameda, que ya no 
 - La reorganización se hace por fases (sección 8). Antes de cada fase se propone el plan de archivos y se espera aprobación.
 - **Toda fase nueva** (inventario, gastos, comandas…) empieza mirando la sección 6, «Dónde va cada cosa».
 
-Última actualización: 2026-11-30 · Estado: **A0 cerrada. A1 (plataforma) programada** en la rama `arq-a1-plataforma`, pendiente de probar en PRUEBAS. Siguiente: A1b (carga diferida).
+Última actualización: 2026-11-30 · Estado: **A0 cerrada. A1 (plataforma) probada en PRUEBAS** (en `staging`, sin publicar en `main`). **A1b (carga diferida) programada** en `arq-a1b-carga-diferida`, pendiente de probar en PRUEBAS. Siguiente: plan de A2 (núcleo: catálogo).
 
 ---
 
@@ -23,7 +23,7 @@ Revisión de `staging` (2026-11-30): 119 archivos y unas 23.500 líneas en `src/
 | **Piezas comunes guardadas dentro de un módulo** | `components/club/Modal.tsx` y `club/FormControls.tsx` se usan en unos 50 archivos (panel, TPV y páginas); `formatEuros` vive en `lib/pos.ts` y lo usan 21 archivos |
 | **Datos compartidos atrapados en un módulo** | Los ingredientes y las recetas están en Rentabilidad, pero Inventario los va a necesitar |
 | **Archivos demasiado grandes** | `PromosSection.tsx` (1.129 líneas), `MesasPanel.tsx` (1.116), `CartaSection.tsx` (824) |
-| **Todo se descarga a la vez** | No hay carga diferida (`lazy`): el móvil del cliente descarga también el TPV y el panel |
+| **Todo se descarga a la vez** | No hay carga diferida (`lazy`): el móvil del cliente descarga también el TPV y el panel (un solo archivo de 880 kB; resuelto en A1b) |
 
 **Lo que ya está bien y se mantiene:**
 
@@ -202,8 +202,8 @@ Al moverlos (A5) se actualizan en el mismo PR todos los enlaces y rutas que los 
 | Fase | Qué se hace | Depende de |
 |---|---|---|
 | **A0** ✅ | Revisar y aprobar este documento | — |
-| **A1** 🟡 | Plataforma: `plataforma/app`, `plataforma/sesion`, `plataforma/ui`, `plataforma/lib` (con `formato.ts` y `sitio.ts` nuevos, hechos con funciones que se mueven tal cual desde otros archivos). **Solo mover** | A0 |
-| **A1b** | Carga diferida (`lazy()`) por área en el router. Cambia cómo arranca la web, por eso va en su propio PR | A1 |
+| **A1** ✅ | Plataforma: `plataforma/app`, `plataforma/sesion`, `plataforma/ui`, `plataforma/lib` (con `formato.ts` y `sitio.ts` nuevos, hechos con funciones que se mueven tal cual desde otros archivos). **Solo mover** | A0 |
+| **A1b** 🟡 | Carga diferida (`lazy()`) por área en el router. Cambia cómo arranca la web, por eso va en su propio PR | A1 |
 | **A2** | Núcleo: `nucleo/catalogo` (carta, promos, y **ingredientes y recetas sacados de Rentabilidad**) | A1 · **antes de empezar Inventario** |
 | **A3** | Un área por PR, de menos a más riesgo: web → club → gestión → operación. El panel pasa a `panel/` y carga cada pestaña con `lazy()` | A2 |
 | **A4** | Partir los archivos gigantes (`PromosSection`, `MesasPanel`, `CartaSection`) dentro de su módulo. **Nunca en el mismo PR que un movimiento** | A3 |
@@ -295,3 +295,4 @@ El reparto exacto de cada archivo (sobre todo `auth/` y `lib/pos.ts`) se confirm
 - **2026-11-30** — **A0 cerrada.** Revisión contra el código real (`staging`): la web ya usa la sesión y crea tickets, y gestión reutiliza piezas de operación, así que se corrigen las reglas de la sección 4 (flechas web → club y gestión → operación, acciones siempre por la base de datos, puertas ligeras). Decisiones nuevas A-D8 (sesión en `plataforma/sesion`), A-D9 y A-D10; A-D2, A-D4, A-D5, A-D6 y A-D7 aprobadas por el usuario. A1 se divide en A1 (mover) y A1b (carga diferida). Siguiente: plan de archivos de A1.
 - **2026-11-30** — Al preparar el plan de A1, mirando los imports: `AuthProvider` y las rutas protegidas usan piezas del club, así que a `plataforma/sesion` solo va `AuthContext` (A-D8 ajustada) y aquellas van a `club/cuenta`; nueva regla 6 (`plataforma/app` es el cableado). `PageShell` va a la web (usa header y footer) y `validation.ts` al club (contraseñas y email). Se añade `plataforma/lib/sitio.ts` (datos fijos del bar y rutas públicas, que usan la web, el TPV, Supabase y Eventos).
 - **2026-11-30** — Plan de A1 aprobado. **A1 programada** en `arq-a1-plataforma`: 19 archivos movidos con `git mv` a `src/plataforma/{app,sesion,ui,lib}`, `formato.ts` y `sitio.ts` nuevos con funciones movidas tal cual, imports reescritos con un script (109 archivos, solo rutas), `index.html` y `vite.config.ts` actualizados, y las rutas de los documentos también. `typecheck`, `lint` y `build` pasan. Pendiente de probar en PRUEBAS.
+- **2026-11-30** — A1 mezclada en `staging` (PR #44) y **probada en PRUEBAS por el usuario sin problemas**; se queda en `staging` con #39 y #40 hasta publicar. Plan de A1b aprobado. **A1b programada** en `arq-a1b-carga-diferida`: `plataforma/app/lazyPagina.ts` (carga diferida; si falta un archivo tras una publicación, recarga una sola vez) y `PaginaDiferida.tsx` («Cargando…» y aviso con «Recargar» si falla). Se cargan al entrar: panel, TPV, canjear, pedidos desde la mesa y Café gratis. El archivo principal pasa de 880 kB a 454 kB (de 240 kB a 135 kB comprimido): panel 291 kB, TPV 66 kB, mesa 17 kB. Pendiente de probar en PRUEBAS.
