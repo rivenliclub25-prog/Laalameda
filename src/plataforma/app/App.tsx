@@ -17,13 +17,7 @@ import { QRPage } from '@/components/QRPage';
 import { ClubSection } from '@/components/ClubSection';
 import { PrivacyGate, ProtectedRoute } from '@/auth/ProtectedRoute';
 import { AdminRoute } from '@/auth/AdminRoute';
-import { AdminPage } from '@/pages/AdminPage';
 import { MisTicketsPage } from '@/pages/MisTicketsPage';
-import { CanjearPage } from '@/pages/CanjearPage';
-import { PosPage } from '@/pages/PosPage';
-import { MesaPage } from '@/pages/MesaPage';
-import { PedirPage } from '@/pages/PedirPage';
-import { CafeGratisPage } from '@/pages/CafeGratisPage';
 import { CamareroRoute } from '@/auth/CamareroRoute';
 import { ClubPage } from '@/pages/ClubPage';
 import { RecuperarPage } from '@/pages/RecuperarPage';
@@ -31,6 +25,16 @@ import { NuevaContrasenaPage } from '@/pages/NuevaContrasenaPage';
 import { PrivacidadPage } from '@/pages/PrivacidadPage';
 import { PerfilPage } from '@/pages/PerfilPage';
 import { useRoute } from '@/plataforma/app/router';
+import { lazyPagina } from '@/plataforma/app/lazyPagina';
+import { PaginaDiferida } from '@/plataforma/app/PaginaDiferida';
+
+// Carga diferida (ARQUITECTURA.md, A1b): el panel, el TPV, los pedidos desde la mesa y Café gratis se descargan al entrar en ellos.
+const AdminPage = lazyPagina(() => import('@/pages/AdminPage'), 'AdminPage');
+const CanjearPage = lazyPagina(() => import('@/pages/CanjearPage'), 'CanjearPage');
+const PosPage = lazyPagina(() => import('@/pages/PosPage'), 'PosPage');
+const MesaPage = lazyPagina(() => import('@/pages/MesaPage'), 'MesaPage');
+const PedirPage = lazyPagina(() => import('@/pages/PedirPage'), 'PedirPage');
+const CafeGratisPage = lazyPagina(() => import('@/pages/CafeGratisPage'), 'CafeGratisPage');
 
 function HomePage({ anchor }: { anchor: string | null }) {
   const [reserveOpen, setReserveOpen] = useState(false);
@@ -126,37 +130,49 @@ function App() {
     case '/canjear':
       return (
         <CamareroRoute>
-          <CanjearPage />
+          <PaginaDiferida>
+            <CanjearPage />
+          </PaginaDiferida>
         </CamareroRoute>
       );
     case '/pos':
       return (
         <CamareroRoute>
-          <PosPage />
+          <PaginaDiferida>
+            <PosPage />
+          </PaginaDiferida>
         </CamareroRoute>
       );
     case '/mesa':
       return (
         <PrivacyGate>
-          <MesaPage />
+          <PaginaDiferida>
+            <MesaPage />
+          </PaginaDiferida>
         </PrivacyGate>
       );
     case '/pedir':
       return (
         <PrivacyGate>
-          <PedirPage />
+          <PaginaDiferida>
+            <PedirPage />
+          </PaginaDiferida>
         </PrivacyGate>
       );
     case '/cafe-gratis':
       return (
         <PrivacyGate>
-          <CafeGratisPage />
+          <PaginaDiferida>
+            <CafeGratisPage />
+          </PaginaDiferida>
         </PrivacyGate>
       );
     case '/admin':
       return (
         <AdminRoute>
-          <AdminPage />
+          <PaginaDiferida>
+            <AdminPage />
+          </PaginaDiferida>
         </AdminRoute>
       );
   }
