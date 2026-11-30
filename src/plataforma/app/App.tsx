@@ -15,7 +15,7 @@ import { lazyPagina } from '@/plataforma/app/lazyPagina';
 import { PaginaDiferida } from '@/plataforma/app/PaginaDiferida';
 
 // Carga diferida (ARQUITECTURA.md, A1b): el panel, el TPV, los pedidos desde la mesa y Café gratis se descargan al entrar en ellos.
-const AdminPage = lazyPagina(() => import('@/pages/AdminPage'), 'AdminPage');
+const PanelPage = lazyPagina(() => import('@/panel/PanelPage'), 'PanelPage');
 const CanjearPage = lazyPagina(() => import('@/areas/club/tickets/pages/CanjearPage'), 'CanjearPage');
 const PosPage = lazyPagina(() => import('@/areas/operacion/tpv/pages/PosPage'), 'PosPage');
 const MesaPage = lazyPagina(() => import('@/areas/operacion/pedidos/pages/MesaPage'), 'MesaPage');
@@ -104,7 +104,7 @@ function App() {
       return (
         <AdminRoute>
           <PaginaDiferida>
-            <AdminPage />
+            <PanelPage />
           </PaginaDiferida>
         </AdminRoute>
       );

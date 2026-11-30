@@ -35,7 +35,7 @@ function seccionFromUrl(): Seccion {
 }
 
 /** Panel del club (#/admin?seccion=…): socios, promos, tickets y estadísticas. Solo admins (AdminRoute). */
-export function AdminPage() {
+export function PanelPage() {
   const [seccion, setSeccion] = useState<Seccion>(seccionFromUrl);
   const tabRefs = useRef<Record<Seccion, HTMLButtonElement | null>>({
     socios: null,
