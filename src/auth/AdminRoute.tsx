@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { useAuth } from '@/auth/AuthContext';
+import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { RouteLoading } from '@/auth/ProtectedRoute';
-import { navigate } from '@/lib/router';
+import { navigate } from '@/plataforma/app/router';
 
 /**
  * Solo para administradores. Sin sesión lleva a la página de acceso; con sesión pero sin ser admin, al perfil.

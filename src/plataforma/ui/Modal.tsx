@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
-import { focusRing } from '@/components/club/FormControls';
-import { useScrollLock } from '@/lib/useScrollLock';
+import { focusRing } from '@/plataforma/ui/FormControls';
+import { useScrollLock } from '@/plataforma/lib/useScrollLock';
 
 interface ModalProps {
   open: boolean;

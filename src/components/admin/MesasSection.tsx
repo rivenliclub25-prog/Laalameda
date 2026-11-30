@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { ArrowDown, ArrowUp, Loader2, Pencil, Plus, Printer, QrCode, RefreshCw, X } from 'lucide-react';
-import { Notice, SubmitButton, Switch, TextField, focusRing } from '@/components/club/FormControls';
-import { Modal } from '@/components/club/Modal';
+import { Notice, SubmitButton, Switch, TextField, focusRing } from '@/plataforma/ui/FormControls';
+import { Modal } from '@/plataforma/ui/Modal';
 import { reorder } from '@/lib/adminCatalog';
-import { useScrollLock } from '@/lib/useScrollLock';
+import { useScrollLock } from '@/plataforma/lib/useScrollLock';
 import { createMesa, fetchMesas, mesaQrUrl, regenerarQrMesa, updateMesa, type Mesa, type TipoMesa } from '@/lib/pos';
 
 const iconButton = `flex h-9 w-9 items-center justify-center rounded-r-sm border border-carbon/15 bg-white text-carbon/70 transition-colors hover:border-vino hover:text-vino disabled:cursor-not-allowed disabled:opacity-30 ${focusRing}`;

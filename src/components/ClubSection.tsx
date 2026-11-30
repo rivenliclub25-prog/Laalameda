@@ -1,7 +1,7 @@
 import { ArrowRight, CalendarHeart, Cake, Gift, UserRound } from 'lucide-react';
-import { Reveal } from '@/components/Reveal';
-import { useAuth } from '@/auth/AuthContext';
-import { routeHref } from '@/lib/router';
+import { Reveal } from '@/plataforma/ui/Reveal';
+import { useAuth } from '@/plataforma/sesion/AuthContext';
+import { routeHref } from '@/plataforma/app/router';
 
 const perks = [
   { icon: Gift, title: 'Ofertas de socio', desc: 'Promos que solo verás si eres del club.' },

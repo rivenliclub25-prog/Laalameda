@@ -1,8 +1,8 @@
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError } from '@/lib/ticketErrors';
 import { fetchInsumos, type Insumo, type UnidadBase } from '@/lib/costes';
 import { fetchRentabilidad, type ProductoRentabilidad } from '@/lib/rentabilidad';
-import { descargarExcel, type HojaExcel } from '@/lib/xlsxEscribir';
+import { descargarExcel, type HojaExcel } from '@/plataforma/lib/xlsxEscribir';
 
 /**
  * «Descargar Excel» de Rentabilidad (RENTABILIDAD.md, R3b): las mismas 3 hojas y columnas que el Excel de

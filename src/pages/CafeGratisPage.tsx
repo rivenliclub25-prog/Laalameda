@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Coffee, Instagram, Loader2 } from 'lucide-react';
-import { useAuth } from '@/auth/AuthContext';
+import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { Skyline } from '@/components/Skyline';
-import { focusRing } from '@/components/club/FormControls';
+import { focusRing } from '@/plataforma/ui/FormControls';
 import { GoogleIcon } from '@/pages/ClubPage';
 import { googleEnabled, signInWithGoogle } from '@/lib/auth';
 import { CAFE_GRATIS_PROMO_ID, CAFE_GRATIS_VOLVER, marcarVueltaCafeGratis } from '@/lib/cafeGratis';
-import { getHashParams, navigate } from '@/lib/router';
+import { getHashParams, navigate } from '@/plataforma/app/router';
 import { createTicket } from '@/lib/tickets';
 
 const INSTAGRAM_URL = 'https://instagram.com/laalameda_bar';

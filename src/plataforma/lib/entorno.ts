@@ -1,4 +1,4 @@
-import { leerEntorno, type Entorno } from '@/lib/entornoReglas';
+import { leerEntorno, type Entorno } from '@/plataforma/lib/entornoReglas';
 
 /** Entorno de esta web: local (npm run dev), pruebas (web de pruebas) o produccion (la web real). */
 export const entorno: Entorno = leerEntorno(import.meta.env.VITE_APP_ENV);

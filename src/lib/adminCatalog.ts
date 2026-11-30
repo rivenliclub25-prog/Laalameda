@@ -1,5 +1,5 @@
 import type { PostgrestError } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError } from '@/lib/ticketErrors';
 import type { PromotionRow } from '@/lib/adminTickets';
 

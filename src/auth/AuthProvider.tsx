@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { consumeAuthCallback, isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { consumeAuthCallback, isSupabaseConfigured, supabase } from '@/plataforma/lib/supabase';
 import { translateAuthErrorCode } from '@/lib/authErrors';
-import { navigate } from '@/lib/router';
+import { navigate } from '@/plataforma/app/router';
 import { consumeGoogleFlag } from '@/lib/auth';
 import { CAFE_GRATIS_VOLVER, consumirVueltaCafeGratis } from '@/lib/cafeGratis';
-import { AuthContext, type AuthNotice } from '@/auth/AuthContext';
+import { AuthContext, type AuthNotice } from '@/plataforma/sesion/AuthContext';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);

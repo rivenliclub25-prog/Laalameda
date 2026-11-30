@@ -14,7 +14,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { Notice, Switch, focusRing } from '@/components/club/FormControls';
+import { Notice, Switch, focusRing } from '@/plataforma/ui/FormControls';
 import { formatPhone } from '@/lib/profile';
 import {
   computeStats,

@@ -162,7 +162,7 @@ rama de trabajo ──PR──► staging ────────────�
 
 **Encaja:**
 
-- `src/lib/supabase.ts` crea un solo cliente con `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`: la guarda de E2 va ahí.
+- `src/plataforma/lib/supabase.ts` crea un solo cliente con `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`: la guarda de E2 va ahí.
 - `.github/workflows/deploy.yml` construye con esos dos secretos del repositorio y llama a `catalog-snapshot` con los mismos.
 - No hay Edge Functions: toda la lógica son RPC.
 - `catalog-snapshot` es el único script que habla con Supabase, y solo lee.
@@ -444,7 +444,7 @@ Hoy no hay. Si llegan, irán en `supabase/functions/` y se desplegarán en los m
 ## 5. Seguridad: que sea imposible equivocarse de base de datos
 
 1. **Las claves de producción salen de tu ordenador.** Tu `.env` local apunta a PRUEBAS. Las de producción solo están en GitHub, en el entorno `production`.
-2. **Guarda en el código** (`src/lib/supabase.ts`):
+2. **Guarda en el código** (`src/plataforma/lib/supabase.ts`):
    - Variable nueva `VITE_APP_ENV` = `local`, `pruebas` o `produccion`.
    - El identificador de producción (`hinebaxynlpjisteuaus`, que es público) se escribe en el código.
    - Si el entorno **no** es producción y la URL es la de producción → la web no arranca y explica por qué.
@@ -725,15 +725,15 @@ Se divide en **E1a** y **E1b** (E-D18).
 
 - **✅ Cerrada (2026-11-09):** probada por el usuario (`.env` local en PRUEBAS, franja, guarda) y mezclada en `main` (PR #5). `staging` puesta al día.
 - **Estado (2026-11-09):** plan aprobado con las recomendaciones (sin `VITE_APP_ENV` = `local`; la copia de la carta sigue en E4). Programado en la rama `e2-entornos`:
-  - `src/lib/entornoReglas.ts` (reglas sin dependencias, compartidas con `vite.config.ts`) y `src/lib/entorno.ts` (`entorno`, `esProduccion`, `storageKey()`).
-  - Guarda en `src/lib/supabase.ts` (`bloqueoEntorno`) y en `vite.config.ts` (no arranca `npm run dev` ni se construye con una combinación incorrecta). Probado: `.env` local con producción → bloqueado; `produccion` + producción → construye sin `noindex`; `pruebas` + PRUEBAS → construye con `noindex` y «[PRUEBAS]»; `produccion` + PRUEBAS → bloqueado; valor mal escrito → bloqueado.
-  - `src/components/Entorno.tsx`: aviso fijo arriba (pastilla centrada que no tapa clics, también en el TPV a pantalla completa) y pantalla de bloqueo. Título con «[LOCAL]» o «[PRUEBAS]».
+  - `src/plataforma/lib/entornoReglas.ts` (reglas sin dependencias, compartidas con `vite.config.ts`) y `src/plataforma/lib/entorno.ts` (`entorno`, `esProduccion`, `storageKey()`).
+  - Guarda en `src/plataforma/lib/supabase.ts` (`bloqueoEntorno`) y en `vite.config.ts` (no arranca `npm run dev` ni se construye con una combinación incorrecta). Probado: `.env` local con producción → bloqueado; `produccion` + producción → construye sin `noindex`; `pruebas` + PRUEBAS → construye con `noindex` y «[PRUEBAS]»; `produccion` + PRUEBAS → bloqueado; valor mal escrito → bloqueado.
+  - `src/plataforma/ui/Entorno.tsx`: aviso fijo arriba (pastilla centrada que no tapa clics, también en el TPV a pantalla completa) y pantalla de bloqueo. Título con «[LOCAL]» o «[PRUEBAS]».
   - Claves del navegador con `storageKey()` (producción conserva los nombres de siempre).
   - `deploy.yml` construye con `VITE_APP_ENV=produccion`; `.env.example` con los tres entornos; README actualizado.
   - `scripts/check-env.mjs` no hace falta: la comprobación está en `vite.config.ts`, que se ejecuta en cada `npm run dev` y `npm run build`.
 
 - **🤖 Claude:**
-  - `VITE_APP_ENV` (`local`, `pruebas`, `produccion`) y la guarda de `src/lib/supabase.ts` (sección 5, punto 2).
+  - `VITE_APP_ENV` (`local`, `pruebas`, `produccion`) y la guarda de `src/plataforma/lib/supabase.ts` (sección 5, punto 2).
   - `scripts/check-env.mjs`: la misma comprobación antes del build.
   - La ruta base ya la pone cada workflow con `--base`: solo hay que pasar `/Laalameda-pruebas/` en el de pruebas (por defecto, `/Laalameda/`).
   - Prefijo de entorno en las claves de `localStorage`/`sessionStorage` (sección 5, punto 7). En producción se mantienen los nombres actuales, para no perder lo ya guardado en los navegadores de los clientes.

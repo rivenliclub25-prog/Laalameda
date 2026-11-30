@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import { publicBaseUrl, siteConfig } from '@/data/site';
-import { storageKey } from '@/lib/entorno';
+import { isSupabaseConfigured, supabase } from '@/plataforma/lib/supabase';
+import { publicBaseUrl, siteConfig } from '@/plataforma/lib/sitio';
+import { storageKey } from '@/plataforma/lib/entorno';
 
 /**
  * Carta y promos desde Supabase (función catalogo(), ver supabase/catalogo.sql).

@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError } from '@/lib/ticketErrors';
 
 /** Ventas en el tiempo de un periodo de jornadas (RPC admin_informe_tiempo, solo admins). */

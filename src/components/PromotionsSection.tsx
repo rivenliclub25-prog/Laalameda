@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Clock3, Loader2, MessageCircle, Ticket as TicketIcon, Users } from 'lucide-react';
-import { Reveal } from '@/components/Reveal';
-import { Notice } from '@/components/club/FormControls';
-import { useAuth } from '@/auth/AuthContext';
+import { Reveal } from '@/plataforma/ui/Reveal';
+import { Notice } from '@/plataforma/ui/FormControls';
+import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { createTicket, usePromoStates, type PromoState } from '@/lib/tickets';
-import { navigate } from '@/lib/router';
+import { navigate } from '@/plataforma/app/router';
 import {
   clubLoginHref,
   findPromotion,

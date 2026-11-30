@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ArrowDown, ArrowUp, Loader2, Pencil, Plus, RefreshCw, Star } from 'lucide-react';
-import { Checkbox, Notice, SubmitButton, Switch, TextField, focusRing } from '@/components/club/FormControls';
-import { Modal } from '@/components/club/Modal';
-import { parseEurosToCents } from '@/lib/tickets';
+import { Checkbox, Notice, SubmitButton, Switch, TextField, focusRing } from '@/plataforma/ui/FormControls';
+import { Modal } from '@/plataforma/ui/Modal';
+import { parseEurosToCents } from '@/plataforma/lib/formato';
 import { formatMenuPrice } from '@/lib/catalog';
 import {
   centsToInput,

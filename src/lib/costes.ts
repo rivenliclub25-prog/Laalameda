@@ -1,7 +1,7 @@
 import type { PostgrestError } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError } from '@/lib/ticketErrors';
-import type { LibroExcel } from '@/lib/xlsx';
+import type { LibroExcel } from '@/plataforma/lib/xlsx';
 
 /**
  * Rentabilidad R1: ingredientes (insumos), su histórico de precios y la importación del Excel

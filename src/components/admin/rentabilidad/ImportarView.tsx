@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { ArrowRight, CheckCircle2, Download, FileUp, Loader2 } from 'lucide-react';
-import { Notice, focusRing } from '@/components/club/FormControls';
+import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import {
   formatCantidad,
   formatCosteUnitario,
@@ -10,7 +10,7 @@ import {
   type FilaImportacion,
   type InformeImportacion,
 } from '@/lib/costes';
-import { ErrorExcel, leerExcel } from '@/lib/xlsx';
+import { ErrorExcel, leerExcel } from '@/plataforma/lib/xlsx';
 import { ImportarProductos } from '@/components/admin/rentabilidad/ImportarProductos';
 import { descargarRentabilidad } from '@/lib/exportarRentabilidad';
 

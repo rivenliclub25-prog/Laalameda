@@ -1,5 +1,5 @@
 import { Star } from 'lucide-react';
-import { Reveal } from '@/components/Reveal';
+import { Reveal } from '@/plataforma/ui/Reveal';
 import { reviewLinks, reviews } from '@/data/site';
 
 function GoogleIcon() {

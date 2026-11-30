@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Check, Copy, Printer } from 'lucide-react';
-import { focusRing } from '@/components/club/FormControls';
-import { Modal } from '@/components/club/Modal';
-import { siteConfig } from '@/data/site';
+import { focusRing } from '@/plataforma/ui/FormControls';
+import { Modal } from '@/plataforma/ui/Modal';
+import { siteConfig } from '@/plataforma/lib/sitio';
 import { printArea } from '@/lib/informes';
-import { METODOS, formatEuros } from '@/lib/pos';
+import { METODOS } from '@/lib/pos';
+import { formatEuros } from '@/plataforma/lib/formato';
 import { fechaLarga, horaCorta, nombreItem, textoWhatsApp, type Evento } from '@/lib/eventos';
 
 /**

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { entorno, esProduccion } from '@/lib/entorno';
+import { entorno, esProduccion } from '@/plataforma/lib/entorno';
 
 const ETIQUETA = { local: 'LOCAL', pruebas: 'PRUEBAS', produccion: '' } as const;
 

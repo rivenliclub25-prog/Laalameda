@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { X, MessageCircle } from 'lucide-react';
-import { siteConfig } from '@/data/site';
-import { useScrollLock } from '@/lib/useScrollLock';
+import { siteConfig } from '@/plataforma/lib/sitio';
+import { useScrollLock } from '@/plataforma/lib/useScrollLock';
 
 interface ReserveModalProps {
   open: boolean;

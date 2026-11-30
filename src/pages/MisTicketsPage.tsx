@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { ArrowRight, CheckCircle2, Clock3, Loader2, RefreshCw, Ticket as TicketIcon, X } from 'lucide-react';
 import { PageShell } from '@/components/club/PageShell';
-import { Notice, focusRing } from '@/components/club/FormControls';
-import { useAuth } from '@/auth/AuthContext';
-import { getHashParams } from '@/lib/router';
-import { useScrollLock } from '@/lib/useScrollLock';
+import { Notice, focusRing } from '@/plataforma/ui/FormControls';
+import { useAuth } from '@/plataforma/sesion/AuthContext';
+import { getHashParams } from '@/plataforma/app/router';
+import { useScrollLock } from '@/plataforma/lib/useScrollLock';
 import {
   fetchMyTickets,
   formatCountdown,

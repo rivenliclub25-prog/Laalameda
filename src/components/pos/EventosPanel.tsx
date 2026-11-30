@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, CalendarDays, Loader2, RefreshCw } from 'lucide-react';
-import { Notice, focusRing } from '@/components/club/FormControls';
+import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { CuentaView, DatosEventoTPV } from '@/components/pos/MesasPanel';
-import { subscribeChanges } from '@/lib/realtime';
+import { subscribeChanges } from '@/plataforma/lib/realtime';
 import type { MenuTab } from '@/lib/catalog';
-import { fetchCuentaAbierta, formatEuros, type CuentaMesa, type Mesa, type PromoVenta } from '@/lib/pos';
+import { fetchCuentaAbierta, type CuentaMesa, type Mesa, type PromoVenta } from '@/lib/pos';
+import { formatEuros } from '@/plataforma/lib/formato';
 import { fechaISO, fechaLarga, fetchEventosTPV, horaCorta, type EventoTPV } from '@/lib/eventos';
 
 const POLL_MS = 10_000;

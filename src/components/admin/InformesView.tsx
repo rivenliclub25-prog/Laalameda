@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, Download, Loader2, RefreshCw } from 'lucide-react';
-import { Notice, focusRing } from '@/components/club/FormControls';
+import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { fetchAppSettings, jornadaInicio } from '@/lib/adminTickets';
-import { csvEuros } from '@/lib/csv';
-import { METODOS, TIPOS_PROMO, formatEuros, type Metodo } from '@/lib/pos';
-import { addDays, downloadTablaCsv, fetchInforme, formatJornada, isoDate, type Informe } from '@/lib/informes';
+import { csvEuros } from '@/plataforma/lib/csv';
+import { METODOS, TIPOS_PROMO, type Metodo } from '@/lib/pos';
+import { formatEuros, addDays, formatJornada, isoDate } from '@/plataforma/lib/formato';
+import { downloadTablaCsv, fetchInforme, type Informe } from '@/lib/informes';
 import { ESTADOS_EVENTO } from '@/lib/eventos';
 import { VentasTiempo } from '@/components/admin/VentasTiempo';
 

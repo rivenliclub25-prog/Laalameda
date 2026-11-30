@@ -1,21 +1,21 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CheckCircle2, Loader2, ScanLine, Volume2, VolumeX, XCircle } from 'lucide-react';
 import { PageShell } from '@/components/club/PageShell';
-import { focusRing } from '@/components/club/FormControls';
+import { focusRing } from '@/plataforma/ui/FormControls';
 import { ManualCodeForm, QrScannerBox } from '@/components/pos/TicketScanner';
-import { getHashParams } from '@/lib/router';
-import { useScrollLock } from '@/lib/useScrollLock';
-import { loadSoundEnabled, playFeedback, saveSoundEnabled } from '@/lib/feedback';
+import { getHashParams } from '@/plataforma/app/router';
+import { useScrollLock } from '@/plataforma/lib/useScrollLock';
+import { loadSoundEnabled, playFeedback, saveSoundEnabled } from '@/plataforma/lib/feedback';
 import { translateTicketCode } from '@/lib/ticketErrors';
 import {
   formatTime,
   lookupTicket,
-  parseEurosToCents,
   parseScannedCode,
   redeemTicket,
   type Ticket,
   type TicketLookup,
 } from '@/lib/tickets';
+import { parseEurosToCents } from '@/plataforma/lib/formato';
 
 type Phase =
   | { kind: 'idle' }

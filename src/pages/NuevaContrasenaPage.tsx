@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { PageShell } from '@/components/club/PageShell';
-import { ClubCard, Notice, SubmitButton, TextField, focusRing } from '@/components/club/FormControls';
-import { useAuth } from '@/auth/AuthContext';
+import { ClubCard, Notice, SubmitButton, TextField, focusRing } from '@/plataforma/ui/FormControls';
+import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { updatePassword } from '@/lib/auth';
-import { routeHref } from '@/lib/router';
+import { routeHref } from '@/plataforma/app/router';
 import { MIN_PASSWORD_LENGTH, validateNewPassword, validatePasswordConfirm } from '@/lib/validation';
 
 /** Página a la que llega el enlace de recuperación del correo (ya con una sesión temporal). */

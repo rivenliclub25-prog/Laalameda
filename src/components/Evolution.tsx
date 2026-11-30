@@ -1,4 +1,4 @@
-import { Reveal } from '@/components/Reveal';
+import { Reveal } from '@/plataforma/ui/Reveal';
 
 export function Evolution() {
   return (

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowUp, CalendarDays, Clock3, Info, Loader2, Pencil, Plus, RefreshCw, Repeat, Save } from 'lucide-react';
-import { Checkbox, Notice, SubmitButton, Switch, TextField, focusRing } from '@/components/club/FormControls';
-import { Modal } from '@/components/club/Modal';
-import { fetchPromoStates, parseEurosToCents, type PromoState } from '@/lib/tickets';
+import { Checkbox, Notice, SubmitButton, Switch, TextField, focusRing } from '@/plataforma/ui/FormControls';
+import { Modal } from '@/plataforma/ui/Modal';
+import { fetchPromoStates, type PromoState } from '@/lib/tickets';
+import { parseEurosToCents } from '@/plataforma/lib/formato';
 import {
   centsToInput,
   createPromo,

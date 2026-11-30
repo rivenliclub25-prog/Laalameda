@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Clock, Gift, Loader2, LogIn, Minus, Plus, Send, Ticket, X, XCircle } from 'lucide-react';
 import { PageShell } from '@/components/club/PageShell';
-import { ClubCard, Notice, focusRing } from '@/components/club/FormControls';
-import { useAuth } from '@/auth/AuthContext';
-import { getHashParams, navigate, routeHref } from '@/lib/router';
+import { ClubCard, Notice, focusRing } from '@/plataforma/ui/FormControls';
+import { useAuth } from '@/plataforma/sesion/AuthContext';
+import { getHashParams, navigate, routeHref } from '@/plataforma/app/router';
 import { useCatalog } from '@/lib/catalog';
-import { TIPOS_PROMO, formatEuros, newRequestId, promosParaVender, type PromoVenta } from '@/lib/pos';
+import { TIPOS_PROMO, newRequestId, promosParaVender, type PromoVenta } from '@/lib/pos';
+import { formatEuros } from '@/plataforma/lib/formato';
 import { usePromoStates } from '@/lib/tickets';
 import { fetchMisPedidos, mesaInfo, mesasParaPedir, pedirRonda, pedirRondaMesa, type MesaInfo, type MiPedido } from '@/lib/mesaPedido';
-import { subscribeChanges } from '@/lib/realtime';
-import { useScrollLock } from '@/lib/useScrollLock';
-import { storageKey } from '@/lib/entorno';
+import { subscribeChanges } from '@/plataforma/lib/realtime';
+import { useScrollLock } from '@/plataforma/lib/useScrollLock';
+import { storageKey } from '@/plataforma/lib/entorno';
 
 /** Mismos límites que socio_pedir_ronda (supabase/pos-pedidos.sql). */
 const MAX_UNIDADES_RONDA = 20;

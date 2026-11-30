@@ -1,6 +1,6 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ArrowRight, CheckCircle2, FileUp, Loader2, Plus, RefreshCw, Wine, X } from 'lucide-react';
-import { Checkbox, Notice, focusRing } from '@/components/club/FormControls';
+import { Checkbox, Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { EtiquetaBadge } from '@/components/admin/rentabilidad/Etiqueta';
 import { fetchCarta, type CategoryRow } from '@/lib/adminCatalog';
 import { parseNumero } from '@/lib/costes';
@@ -21,7 +21,7 @@ import {
   type InformeProductos,
   type ProductoRentabilidad,
 } from '@/lib/rentabilidad';
-import { ErrorExcel, leerExcel } from '@/lib/xlsx';
+import { ErrorExcel, leerExcel } from '@/plataforma/lib/xlsx';
 
 type Destino =
   | { tipo: 'pendiente' }

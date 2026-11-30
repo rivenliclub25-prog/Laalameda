@@ -1,4 +1,4 @@
-import { storageKey } from '@/lib/entorno';
+import { storageKey } from '@/plataforma/lib/entorno';
 /**
  * Sonido y vibración para la pantalla del camarero. El sonido se genera con la Web Audio API
  * (sin archivos). La preferencia de sonido se recuerda en este dispositivo.

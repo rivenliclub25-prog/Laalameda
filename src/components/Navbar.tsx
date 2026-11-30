@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FocusEvent } from 'react';
 import { Calculator, ChevronDown, LayoutDashboard, LogOut, Menu, ScanLine, Ticket as TicketIcon, UserRound, X } from 'lucide-react';
-import { navLinks, siteConfig } from '@/data/site';
-import { useAuth } from '@/auth/AuthContext';
+import { navLinks } from '@/data/site';
+import { siteConfig } from '@/plataforma/lib/sitio';
+import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { signOut } from '@/lib/auth';
-import { navigate, routeHref } from '@/lib/router';
-import { useScrollLock } from '@/lib/useScrollLock';
+import { navigate, routeHref } from '@/plataforma/app/router';
+import { useScrollLock } from '@/plataforma/lib/useScrollLock';
 import { useAnuncioVisible } from '@/lib/anuncio';
 import { AnnouncementBar } from '@/components/AnnouncementBar';
 

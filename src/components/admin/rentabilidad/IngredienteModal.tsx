@@ -1,7 +1,7 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
-import { Notice, SubmitButton, Switch, TextField, focusRing } from '@/components/club/FormControls';
-import { Modal } from '@/components/club/Modal';
+import { Notice, SubmitButton, Switch, TextField, focusRing } from '@/plataforma/ui/FormControls';
+import { Modal } from '@/plataforma/ui/Modal';
 import {
   UNIDADES,
   UNIDADES_FORMULARIO,

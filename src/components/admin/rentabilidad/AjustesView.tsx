@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Loader2 } from 'lucide-react';
-import { Notice, SubmitButton, TextField } from '@/components/club/FormControls';
+import { Notice, SubmitButton, TextField } from '@/plataforma/ui/FormControls';
 import { EtiquetaBadge } from '@/components/admin/rentabilidad/Etiqueta';
 import { fetchAjustes, updateAjustes, type Ajustes } from '@/lib/rentabilidad';
 import { parseNumero } from '@/lib/costes';

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BarChart3, ChefHat, FileUp, Gift, Settings2, Wheat } from 'lucide-react';
-import { focusRing } from '@/components/club/FormControls';
+import { focusRing } from '@/plataforma/ui/FormControls';
 import { ResumenView } from '@/components/admin/rentabilidad/ResumenView';
 import { ProductosView } from '@/components/admin/rentabilidad/ProductosView';
 import { PromosView } from '@/components/admin/rentabilidad/PromosView';

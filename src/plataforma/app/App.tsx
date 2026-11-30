@@ -12,7 +12,7 @@ import { Reviews } from '@/components/Reviews';
 import { Location } from '@/components/Location';
 import { Footer } from '@/components/Footer';
 import { ReserveModal } from '@/components/ReserveModal';
-import { Watermark } from '@/components/Watermark';
+import { Watermark } from '@/plataforma/ui/Watermark';
 import { QRPage } from '@/components/QRPage';
 import { ClubSection } from '@/components/ClubSection';
 import { PrivacyGate, ProtectedRoute } from '@/auth/ProtectedRoute';
@@ -30,7 +30,7 @@ import { RecuperarPage } from '@/pages/RecuperarPage';
 import { NuevaContrasenaPage } from '@/pages/NuevaContrasenaPage';
 import { PrivacidadPage } from '@/pages/PrivacidadPage';
 import { PerfilPage } from '@/pages/PerfilPage';
-import { useRoute } from '@/lib/router';
+import { useRoute } from '@/plataforma/app/router';
 
 function HomePage({ anchor }: { anchor: string | null }) {
   const [reserveOpen, setReserveOpen] = useState(false);

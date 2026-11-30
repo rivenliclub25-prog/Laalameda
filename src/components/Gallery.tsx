@@ -1,6 +1,6 @@
 import { ArrowRight, Heart, Users } from 'lucide-react';
-import { Reveal } from '@/components/Reveal';
-import { publicAssetUrl } from '@/data/site';
+import { Reveal } from '@/plataforma/ui/Reveal';
+import { publicAssetUrl } from '@/plataforma/lib/sitio';
 
 export function Gallery() {
   return (

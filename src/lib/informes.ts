@@ -1,7 +1,8 @@
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError } from '@/lib/ticketErrors';
-import { csvEuros, saveCsv, toCsv } from '@/lib/csv';
-import { METODOS, TIPOS_PROMO, devueltoVenta, formatEuros, type Metodo, type Venta } from '@/lib/pos';
+import { csvEuros, saveCsv, toCsv } from '@/plataforma/lib/csv';
+import { METODOS, TIPOS_PROMO, devueltoVenta, type Metodo, type Venta } from '@/lib/pos';
+import { formatEuros, isoDate } from '@/plataforma/lib/formato';
 
 // ---------------------------------------------------------------------
 // Cierre de jornada (ver supabase/pos-informes.sql)
@@ -147,28 +148,6 @@ export function printArea() {
   window.addEventListener('afterprint', done, { once: true });
   window.print();
   window.setTimeout(done, 1000);
-}
-
-/** "martes, 28 de octubre" a partir de "2026-10-28" (sin líos de zona horaria). */
-export function formatJornada(jornada: string, withYear = false): string {
-  const [y, m, d] = jornada.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('es-ES', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    ...(withYear ? { year: 'numeric' } : {}),
-  });
-}
-
-/** "2026-10-28" de una fecha local. */
-export function isoDate(d: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
-
-export function addDays(jornada: string, days: number): string {
-  const [y, m, d] = jornada.split('-').map(Number);
-  return isoDate(new Date(y, m - 1, d + days));
 }
 
 // ---------------------------------------------------------------------

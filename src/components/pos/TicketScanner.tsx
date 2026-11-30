@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type QrScannerType from 'qr-scanner';
 import { Camera, CameraOff, Loader2, ScanLine } from 'lucide-react';
-import { Notice, focusRing } from '@/components/club/FormControls';
+import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { parseScannedCode } from '@/lib/tickets';
 
 /**

@@ -399,7 +399,7 @@ No se borra nada ahora. Cuando la carta y las promos lean de Supabase y estén p
   - `catalogo-codigos.sql` ejecutado en Supabase; productos del 1 al 67.
   - `public/catalogo.json` regenerado con los códigos.
   - El usuario probó el panel: todo correcto.
-  - **Mejora pedida al cerrar:** con un menú o ventana abierta, el fondo ya no se desliza (`src/lib/useScrollLock.ts`). Se aplica al menú móvil, `Modal`, reservar, borrar cuenta, la pantalla de resultado de canjear y «¡Canjeado!».
+  - **Mejora pedida al cerrar:** con un menú o ventana abierta, el fondo ya no se desliza (`src/plataforma/lib/useScrollLock.ts`). Se aplica al menú móvil, `Modal`, reservar, borrar cuenta, la pantalla de resultado de canjear y «¡Canjeado!».
 
 ### Estado de P2 — venta en barra (2026-10-28): ✅ cerrada
 
@@ -470,7 +470,7 @@ No se borra nada ahora. Cuando la carta y las promos lean de Supabase y estén p
 - **Web:**
   - **`#/mesa?m=<token>`** (lo abre el QR de la mesa): carta por categorías con + y −, carrito guardado en la pestaña (sobrevive a iniciar sesión), confirmación «se paga al camarero al final» y **«Mis pedidos en esta mesa»** con el estado en directo (esperando, aceptada, servida, rechazada).
   - Sin sesión: aviso y botón a `#/club?modo=login&volver=mesa&m=…`, que vuelve a la mesa al entrar.
-  - **TPV → Mesas:** las mesas con rondas nuevas se marcan con «Nueva ronda» y suena/vibra; en la cuenta, Aceptar o Rechazar cada ronda, con el nombre del socio. Se actualiza en tiempo real (`src/lib/realtime.ts`), con repaso cada 10 s.
+  - **TPV → Mesas:** las mesas con rondas nuevas se marcan con «Nueva ronda» y suena/vibra; en la cuenta, Aceptar o Rechazar cada ronda, con el nombre del socio. Se actualiza en tiempo real (`src/plataforma/lib/realtime.ts`), con repaso cada 10 s.
 - **Verificación:** 26 pruebas de SQL en PGlite (un no socio no puede pedir, un socio no ve líneas ajenas aunque estén en su mesa, límites, doble envío, aceptar/rechazar, cobro bloqueado con rondas pendientes) y typecheck, lint y build. 
 - **Cierre (2026-10-28):** `pos-pedidos.sql` ejecutado en Supabase y probado por el usuario: todo correcto.
 
@@ -540,7 +540,7 @@ P6 se divide en dos partes, con pausa para probar entre ellas:
 - **Web:**
   - TPV: botón **Cerrar jornada** (elige la jornada, revisa el cuadre, efectivo contado opcional con el descuadre al momento, notas, imprimir).
   - Panel → Ventas con pestañas **Ventas · Cierres · Informes**. Ventas: botón **CSV** (una fila por línea). Cierres: lista con versiones, descuadre, hoja imprimible y CSV. Informes: periodos (hoy, ayer, 7 días, mes, fechas), resumen, comprobación «Cuadra», tablas con CSV y barras por hora.
-  - CSV compartido en `src/lib/csv.ts` (el de socios lo usa también). Impresión de una sola zona con `printArea()` y `.print-area` (index.css).
+  - CSV compartido en `src/plataforma/lib/csv.ts` (el de socios lo usa también). Impresión de una sola zona con `printArea()` y `.print-area` (index.css).
 - **Verificación:** 38 pruebas de SQL en PGlite (cuadre por método, devolución de una venta de ayer contada hoy, mesas abiertas, descuadre, cierres inmutables y solo legibles por el personal, ventas después del cierre y nueva versión, admin no camarero puede cerrar, informe: líneas = cobrado, neto = cobrado − devuelto, por producto/promo/camarero/socio/hora, permisos). Typecheck, lint y build.
 - **Cierre (2026-11-02):** `pos-informes.sql` ejecutado en Supabase y probado por el usuario: todo correcto.
 - **Para P7:** el SQL de limpieza de las ventas de prueba debe borrar también `cierres_jornada` (desactivando un momento su trigger de inmutabilidad).

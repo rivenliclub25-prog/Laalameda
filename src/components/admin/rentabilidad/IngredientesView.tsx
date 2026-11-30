@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Loader2, Pencil, Plus, RefreshCw, Search, TrendingDown, TrendingUp } from 'lucide-react';
-import { Notice, Switch, focusRing } from '@/components/club/FormControls';
+import { Notice, Switch, focusRing } from '@/plataforma/ui/FormControls';
 import { IngredienteModal } from '@/components/admin/rentabilidad/IngredienteModal';
 import {
   fetchHistorial,

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Loader2, Plus, Trash2 } from 'lucide-react';
-import { focusRing } from '@/components/club/FormControls';
+import { focusRing } from '@/plataforma/ui/FormControls';
 import { EtiquetaBadge } from '@/components/admin/rentabilidad/Etiqueta';
 import { UNIDADES, UNIDADES_FORMULARIO, formatCosteUnitario, type Insumo } from '@/lib/costes';
 import { calcularMargen, formatEur, type Ajustes } from '@/lib/rentabilidad';

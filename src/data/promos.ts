@@ -1,4 +1,5 @@
-import { siteConfig, type MenuCategory } from '@/data/site';
+import { siteConfig } from '@/plataforma/lib/sitio';
+import { type MenuCategory } from '@/data/site';
 import { spreadsheetPrices } from './prices.generated';
 
 export type PromoSegmentId =

@@ -8,7 +8,7 @@ Este documento define **cómo se organiza el código** de La Alameda, que ya no 
 - La reorganización se hace por fases (sección 8). Antes de cada fase se propone el plan de archivos y se espera aprobación.
 - **Toda fase nueva** (inventario, gastos, comandas…) empieza mirando la sección 6, «Dónde va cada cosa».
 
-Última actualización: 2026-11-30 · Estado: **A0 cerrada: documento revisado y aprobado por el usuario, con las correcciones de la revisión del código.** Siguiente: plan de archivos de A1. No se ha movido ningún archivo.
+Última actualización: 2026-11-30 · Estado: **A0 cerrada. A1 (plataforma) programada** en la rama `arq-a1-plataforma`, pendiente de probar en PRUEBAS. Siguiente: A1b (carga diferida).
 
 ---
 
@@ -32,7 +32,7 @@ Revisión de `staging` (2026-11-30): 119 archivos y unas 23.500 líneas en `src/
 - La lógica importante está en la base de datos (RPC, RLS, triggers), no en el navegador.
 - Las «Comprobaciones» (`ci.yml`) ya pasan `typecheck`, `lint` y `build`: cualquier import roto al mover archivos hace fallar el PR.
 
-**Rutas fijas fuera de `src/`** (hay que actualizarlas si se mueven): `index.html` carga `/src/main.tsx` y `vite.config.ts` importa `./src/lib/entornoReglas`.
+**Rutas fijas fuera de `src/`** (hay que actualizarlas si se mueven): `index.html` carga `/src/plataforma/app/main.tsx` y `vite.config.ts` importa `./src/plataforma/lib/entornoReglas` (actualizadas en A1).
 
 ---
 
@@ -202,7 +202,7 @@ Al moverlos (A5) se actualizan en el mismo PR todos los enlaces y rutas que los 
 | Fase | Qué se hace | Depende de |
 |---|---|---|
 | **A0** ✅ | Revisar y aprobar este documento | — |
-| **A1** | Plataforma: `plataforma/app`, `plataforma/sesion`, `plataforma/ui`, `plataforma/lib` (con `formato.ts` y `sitio.ts` nuevos, hechos con funciones que se mueven tal cual desde otros archivos). **Solo mover** | A0 |
+| **A1** 🟡 | Plataforma: `plataforma/app`, `plataforma/sesion`, `plataforma/ui`, `plataforma/lib` (con `formato.ts` y `sitio.ts` nuevos, hechos con funciones que se mueven tal cual desde otros archivos). **Solo mover** | A0 |
 | **A1b** | Carga diferida (`lazy()`) por área en el router. Cambia cómo arranca la web, por eso va en su propio PR | A1 |
 | **A2** | Núcleo: `nucleo/catalogo` (carta, promos, y **ingredientes y recetas sacados de Rentabilidad**) | A1 · **antes de empezar Inventario** |
 | **A3** | Un área por PR, de menos a más riesgo: web → club → gestión → operación. El panel pasa a `panel/` y carga cada pestaña con `lazy()` | A2 |
@@ -294,3 +294,4 @@ El reparto exacto de cada archivo (sobre todo `auth/` y `lib/pos.ts`) se confirm
 - **2026-11-30** — Creado el documento: diagnóstico del código actual, áreas, reglas de dependencia, estructura de carpetas, guía de «dónde va cada cosa», documentos y migraciones, plan A0–A5 y tabla de dónde va cada archivo de hoy.
 - **2026-11-30** — **A0 cerrada.** Revisión contra el código real (`staging`): la web ya usa la sesión y crea tickets, y gestión reutiliza piezas de operación, así que se corrigen las reglas de la sección 4 (flechas web → club y gestión → operación, acciones siempre por la base de datos, puertas ligeras). Decisiones nuevas A-D8 (sesión en `plataforma/sesion`), A-D9 y A-D10; A-D2, A-D4, A-D5, A-D6 y A-D7 aprobadas por el usuario. A1 se divide en A1 (mover) y A1b (carga diferida). Siguiente: plan de archivos de A1.
 - **2026-11-30** — Al preparar el plan de A1, mirando los imports: `AuthProvider` y las rutas protegidas usan piezas del club, así que a `plataforma/sesion` solo va `AuthContext` (A-D8 ajustada) y aquellas van a `club/cuenta`; nueva regla 6 (`plataforma/app` es el cableado). `PageShell` va a la web (usa header y footer) y `validation.ts` al club (contraseñas y email). Se añade `plataforma/lib/sitio.ts` (datos fijos del bar y rutas públicas, que usan la web, el TPV, Supabase y Eventos).
+- **2026-11-30** — Plan de A1 aprobado. **A1 programada** en `arq-a1-plataforma`: 19 archivos movidos con `git mv` a `src/plataforma/{app,sesion,ui,lib}`, `formato.ts` y `sitio.ts` nuevos con funciones movidas tal cual, imports reescritos con un script (109 archivos, solo rutas), `index.html` y `vite.config.ts` actualizados, y las rutas de los documentos también. `typecheck`, `lint` y `build` pasan. Pendiente de probar en PRUEBAS.
