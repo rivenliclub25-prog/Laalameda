@@ -29,8 +29,8 @@ const COLOR: Record<Franja['id'], { fondo: string; texto: string }> = {
 };
 /** Textura de la semana con la que se compara (identidad por textura y posición, no solo por color). */
 const RAYADO = 'repeating-linear-gradient(135deg, rgba(255,255,255,0.42) 0 3px, transparent 3px 7px)';
-const ALTO = 220; // px del área de barras
-const MIN_ETIQUETA = 20; // px mínimos de un tramo para escribir su importe dentro
+const ALTO = 260; // px del área de barras
+const MIN_ETIQUETA = 14; // px mínimos de un tramo para escribir su importe dentro (etiqueta de datos)
 
 type Modo = 'periodo' | 'comparar';
 type Medida = 'media' | 'total';
@@ -111,7 +111,11 @@ function Barra({
 
 function Leyenda({ comparar, semanaA, semanaB }: { comparar: boolean; semanaA: string; semanaB: string }) {
   return (
-    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-carbon/75" aria-label="Leyenda">
+    <ul
+      className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-carbon/75 lg:flex-col lg:flex-nowrap lg:items-start lg:gap-y-2.5"
+      aria-label="Leyenda"
+    >
+      <li className="hidden text-[0.65rem] font-semibold uppercase tracking-wider text-carbon/50 lg:block">Horas del día</li>
       {FRANJAS.map((f) => (
         <li key={f.id} className="flex items-center gap-1.5">
           <span className="h-3 w-3 rounded-[3px]" style={{ backgroundColor: COLOR[f.id].fondo }} aria-hidden="true" />
@@ -122,7 +126,7 @@ function Leyenda({ comparar, semanaA, semanaB }: { comparar: boolean; semanaA: s
       ))}
       {comparar && (
         <>
-          <li className="flex items-center gap-1.5 sm:ml-2">
+          <li className="flex items-center gap-1.5 sm:ml-2 lg:ml-0 lg:mt-2">
             <span className="h-3 w-5 rounded-[3px] bg-[#A3283A]" aria-hidden="true" /> Semana {textoSemana(semanaA)}
           </li>
           <li className="flex items-center gap-1.5">
@@ -187,8 +191,11 @@ export function DiasFranjas({ datos, hasta, sufijo }: { datos: InformeTiempo; ha
     ? Math.max(0, ...(compA ?? []).map((d) => d.cobrado_centimos), ...(compB ?? []).map((d) => d.cobrado_centimos))
     : Math.max(0, ...periodo.map((d) => valorPeriodo(d)(d.cobrado_centimos)));
   const mejor = !comparar && max > 0 ? periodo.find((d) => valorPeriodo(d)(d.cobrado_centimos) === max)?.dia ?? null : null;
-  const totalA = (compA ?? []).reduce((s, d) => s + d.cobrado_centimos, 0);
-  const totalB = (compB ?? []).reduce((s, d) => s + d.cobrado_centimos, 0);
+  // Semana en curso: los días que aún no han llegado no cuentan, y la otra semana se compara hasta el mismo día.
+  const futuro = (i: number) => comparar && addDays(semanaA, i) > hasta;
+  const diasComparables = comparar ? Array.from({ length: 7 }, (_, i) => i).filter((i) => !futuro(i)).length : 7;
+  const totalA = (compA ?? []).slice(0, diasComparables).reduce((s, d) => s + d.cobrado_centimos, 0);
+  const totalB = (compB ?? []).slice(0, diasComparables).reduce((s, d) => s + d.cobrado_centimos, 0);
   const variacion = (a: number, b: number) => (b > 0 ? Math.round(((a - b) / b) * 100) : null);
 
   // Detalle de lo señalado (debajo de la gráfica).
@@ -313,6 +320,13 @@ export function DiasFranjas({ datos, hasta, sufijo }: { datos: InformeTiempo; ha
                 )}
               </p>
             </div>
+            {diasComparables < 7 && (
+              <p className="col-span-3 text-left text-xs text-carbon/60">
+                {diasComparables === 0
+                  ? 'Esa semana aún no ha empezado.'
+                  : `Semana en curso: las dos se comparan de lunes a ${DIAS[diasComparables - 1].toLowerCase()}. Los días que faltan salen como «aún no».`}
+              </p>
+            )}
           </div>
         )}
 
@@ -350,7 +364,7 @@ export function DiasFranjas({ datos, hasta, sufijo }: { datos: InformeTiempo; ha
                 {(comparar ? compA ?? [] : periodo).map((d, i) => {
                   const v = comparar ? identidad() : valorPeriodo(d);
                   const b = compB?.[i];
-                  const var_ = b ? variacion(d.cobrado_centimos, b.cobrado_centimos) : null;
+                  const var_ = b && !futuro(i) ? variacion(d.cobrado_centimos, b.cobrado_centimos) : null;
                   return (
                     <tr key={d.dia}>
                       <th scope="row" className="px-2 py-1.5 text-left font-semibold">{DIAS[d.dia - 1]}</th>
@@ -376,8 +390,12 @@ export function DiasFranjas({ datos, hasta, sufijo }: { datos: InformeTiempo; ha
           </div>
         ) : (
           <>
-            <Leyenda comparar={comparar} semanaA={semanaA} semanaB={semanaB} />
-            <div className={`relative ${comparar && cargandoComp ? 'opacity-60' : ''}`} onMouseLeave={() => setFoco(null)}>
+            {/* Días en la base y, a la derecha, las horas del día (en el móvil la leyenda va encima) */}
+            <div className="flex flex-col gap-4 lg:flex-row-reverse lg:items-start">
+            <div className="lg:w-48 lg:shrink-0 lg:border-l lg:border-carbon/10 lg:pl-4 lg:pt-5">
+              <Leyenda comparar={comparar} semanaA={semanaA} semanaB={semanaB} />
+            </div>
+            <div className={`relative min-w-0 flex-1 ${comparar && cargandoComp ? 'opacity-60' : ''}`} onMouseLeave={() => setFoco(null)}>
               {/* Rejilla discreta: la mitad y el máximo */}
               <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col justify-between" style={{ height: ALTO + 18 }} aria-hidden="true">
                 {[1, 0.5, 0].map((p) => (
@@ -389,7 +407,8 @@ export function DiasFranjas({ datos, hasta, sufijo }: { datos: InformeTiempo; ha
               <div className="relative grid grid-cols-7 gap-1.5 pt-[18px] sm:gap-3">
                 {(comparar ? compA ?? [] : periodo).map((d, i) => {
                   const b = comparar ? compB?.[i] : null;
-                  const var_ = b ? variacion(d.cobrado_centimos, b.cobrado_centimos) : null;
+                  const aunNo = futuro(i);
+                  const var_ = b && !aunNo ? variacion(d.cobrado_centimos, b.cobrado_centimos) : null;
                   return (
                     <div key={d.dia} className="flex flex-col items-center">
                       <div className="flex w-full items-end justify-center gap-1">
@@ -417,16 +436,21 @@ export function DiasFranjas({ datos, hasta, sufijo }: { datos: InformeTiempo; ha
                           </>
                         )}
                       </span>
-                      {var_ !== null && (
-                        <span className={`text-[0.65rem] font-semibold tabular-nums ${var_ >= 0 ? 'text-[#1f4a2b]' : 'text-vino'}`}>
-                          {var_ >= 0 ? '▲' : '▼'} {var_ > 0 ? '+' : ''}
-                          {var_} %
-                        </span>
+                      {aunNo ? (
+                        <span className="text-[0.65rem] text-carbon/45">aún no</span>
+                      ) : (
+                        var_ !== null && (
+                          <span className={`text-[0.65rem] font-semibold tabular-nums ${var_ >= 0 ? 'text-[#1f4a2b]' : 'text-vino'}`}>
+                            {var_ >= 0 ? '▲' : '▼'} {var_ > 0 ? '+' : ''}
+                            {var_} %
+                          </span>
+                        )
                       )}
                     </div>
                   );
                 })}
               </div>
+            </div>
             </div>
 
             <p className="min-h-[1.25rem] text-sm text-carbon/80" aria-live="polite">
