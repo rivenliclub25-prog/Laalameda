@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Download, Loader2, Star, Table2 } from 'lucide-react';
+import { Download, Loader2, Table2 } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { csvEuros } from '@/plataforma/lib/csv';
 import { formatEuros, addDays } from '@/plataforma/lib/formato';
 import { downloadTablaCsv } from '@/areas/gestion/informes/informes';
-import { DIAS, DIAS_CORTOS, fetchInformeTiempo, ordenHora, textoHora, type InformeTiempo } from '@/areas/gestion/informes/informeTiempo';
+import { DIAS, DIAS_CORTOS, esDemoTiempo, fetchInformeTiempo, ordenHora, textoHora, type InformeTiempo } from '@/areas/gestion/informes/informeTiempo';
+import { DiasFranjas } from '@/areas/gestion/informes/admin/DiasFranjas';
 
 /**
  * Rampa secuencial de un solo tono (el vino de la marca), de claro a oscuro: más oscuro = más ventas.
@@ -88,14 +89,6 @@ export function VentasTiempo({ desde, hasta, sufijo }: { desde: string; hasta: s
     return { valores, horas, max };
   }, [datos]);
 
-  const dias = useMemo(() => {
-    if (!datos) return null;
-    const filas = datos.por_dia.map((d) => ({ ...d, media: d.jornadas ? Math.round(d.cobrado_centimos / d.jornadas) : 0 }));
-    const maxMedia = Math.max(0, ...filas.map((f) => f.media));
-    const mejor = maxMedia > 0 ? filas.find((f) => f.media === maxMedia)?.dia ?? null : null;
-    return { filas, maxMedia, mejor };
-  }, [datos]);
-
   const semanas = useMemo(() => {
     if (!datos) return null;
     const max = Math.max(0, ...datos.por_semana.map((s) => s.neto_centimos));
@@ -110,13 +103,26 @@ export function VentasTiempo({ desde, hasta, sufijo }: { desde: string; hasta: s
     );
   }
   if (error) return <Notice kind="error">{error}</Notice>;
-  if (!datos || !mapa || !dias || !semanas) return null;
+  if (!datos || !mapa || !semanas) return null;
 
   const detalle = celda ? mapa.valores.get(`${celda.dia}-${celda.hora}`) : null;
   const semanaIncompleta = (s: string) => s < desde || addDays(s, 6) > hasta;
 
   return (
     <div className={`space-y-6 ${loading ? 'opacity-60' : ''}`}>
+      {esDemoTiempo() && (
+        <p className="rounded-r-sm border border-dashed border-vino/50 bg-vino/5 px-3 py-2 text-xs font-semibold text-vino" role="note">
+          DATOS DE EJEMPLO (solo en local y en la web de pruebas, con «&demo=1»): no son ventas reales.
+        </p>
+      )}
+
+      <DiasFranjas datos={datos} hasta={hasta} sufijo={sufijo} />
+
+      <details className="group rounded-r-lg">
+        <summary className={`cursor-pointer select-none rounded-r-sm py-1 text-sm font-semibold text-carbon/70 hover:text-vino ${focusRing}`}>
+          Detalle hora a hora <span className="font-normal text-carbon/50">(mapa de calor)</span>
+        </summary>
+        <div className="mt-3">
       <Caja
         titulo="Día y hora"
         subtitulo="Cobrado por día de la semana (de la jornada) y hora del cobro. Más oscuro = más ventas."
@@ -242,55 +248,10 @@ export function VentasTiempo({ desde, hasta, sufijo }: { desde: string; hasta: s
         )}
       </Caja>
 
-      <div className="grid gap-6 xl:grid-cols-2">
-        <Caja
-          titulo="Por día de la semana"
-          subtitulo="Media por jornada: lo cobrado dividido entre los días de ese tipo que tiene el periodo."
-          onCsv={() =>
-            downloadTablaCsv(
-              `informe-dias-${sufijo}`,
-              ['Día', 'Jornadas en el periodo', 'Jornadas con ventas', 'Ventas', 'Cobrado (€)', 'Media por jornada (€)'],
-              dias.filas.map((d) => [DIAS[d.dia - 1], d.jornadas, d.jornadas_con_ventas, d.ventas, csvEuros(d.cobrado_centimos), csvEuros(d.media)])
-            )
-          }
-        >
-          <ul className="space-y-2 px-4 py-3 text-sm">
-            {dias.filas.map((d) => (
-              <li key={d.dia} className="grid grid-cols-[5.5rem_1fr_auto] items-center gap-2">
-                <span className="flex items-center gap-1 font-semibold text-carbon/80">
-                  {DIAS[d.dia - 1]}
-                  {d.dia === dias.mejor && (
-                    <>
-                      <Star size={13} className="fill-piedra text-piedra" aria-hidden="true" />
-                      <span className="sr-only">(el día más fuerte)</span>
-                    </>
-                  )}
-                </span>
-                <span className="h-4">
-                  {d.media > 0 && (
-                    <span
-                      className="block h-4 rounded-r-[4px]"
-                      style={{ width: `${Math.max(2, (d.media / dias.maxMedia) * 100)}%`, backgroundColor: BARRA }}
-                    />
-                  )}
-                </span>
-                <span className="text-right tabular-nums">
-                  <strong>{formatEuros(d.media)}</strong>
-                  <span className="block text-[0.7rem] text-carbon/50">
-                    {formatEuros(d.cobrado_centimos)} · {d.ventas} {d.ventas === 1 ? 'venta' : 'ventas'} · {d.jornadas} {d.jornadas === 1 ? 'día' : 'días'}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-          {dias.mejor && (
-            <p className="flex items-center gap-1.5 border-t border-carbon/10 px-4 py-2.5 text-xs text-carbon/70">
-              <Star size={13} className="fill-piedra text-piedra" aria-hidden="true" />
-              Día más fuerte del periodo: <strong>{DIAS[dias.mejor - 1]}</strong>
-            </p>
-          )}
-        </Caja>
+        </div>
+      </details>
 
+      <div>
         <Caja
           titulo="Por semana"
           subtitulo="De lunes a domingo. Neto = cobrado − lo devuelto esa semana."
