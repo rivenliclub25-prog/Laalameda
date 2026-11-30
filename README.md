@@ -38,14 +38,31 @@ Ya está configurado (2026-10-28). Si hubiera que rehacerlo:
 
 Quien entra con Google por primera vez ve «Un último paso» (aceptar la privacidad y elegir si quiere emails). Si el email ya tenía cuenta con contraseña, Supabase la une y entra en la misma. El botón se apaga con `googleEnabled = false` en `src/areas/club/cuenta/auth.ts`.
 
+## Documentos
+
+| Documento | De qué trata |
+|---|---|
+| `CONTEXT.MD` | Estado del proyecto y forma de trabajar (léelo primero) |
+| `ARQUITECTURA.md` | Cómo se organiza el código y dónde va cada cosa |
+| `docs/operacion/POS.md` | TPV, mesas, pedidos desde la mesa, caja |
+| `docs/operacion/EVENTOS.md` | Eventos con precio cerrado |
+| `docs/gestion/RENTABILIDAD.md` | Costes, recetas y márgenes |
+| `docs/club/TICKETS.md` | Tickets de promos del club |
+| `docs/web/WEB.md` | Historial de cambios pequeños de la web y del club |
+| `docs/equipo/ENTORNOS.md` | PRUEBAS y PRODUCCIÓN, ramas, migraciones, publicar |
+| `docs/equipo/COPIAS.md` | Copias de seguridad |
+| `docs/equipo/GUIA-EDICION.md` | Cómo editar textos e imágenes de la web |
+
+Cuando un comentario del código cita un documento por su nombre (por ejemplo «`ENTORNOS.md`, fase E5»), está en la carpeta de esta tabla.
+
 ## Entornos y copias de seguridad
 
-- **`ENTORNOS.md`** (empieza por su «Guía rápida para el equipo»): separación de PRUEBAS y PRODUCCIÓN. Desde la fase E2, el `.env` local apunta siempre a PRUEBAS (`hrhhkzajweggpnupytms`): lo que hagas en local no toca los datos reales. Arriba sale la franja «LOCAL · base de datos de PRUEBAS».
-- **`COPIAS.md`**: copias de seguridad nocturnas de producción, cómo comprobarlas y cómo restaurarlas (solo en PRUEBAS).
+- **`docs/equipo/ENTORNOS.md`** (empieza por su «Guía rápida para el equipo»): separación de PRUEBAS y PRODUCCIÓN. Desde la fase E2, el `.env` local apunta siempre a PRUEBAS (`hrhhkzajweggpnupytms`): lo que hagas en local no toca los datos reales. Arriba sale la franja «LOCAL · base de datos de PRUEBAS».
+- **`docs/equipo/COPIAS.md`**: copias de seguridad nocturnas de producción, cómo comprobarlas y cómo restaurarlas (solo en PRUEBAS).
 
 ## Empezar a trabajar desde otro ordenador
 
-Guía para un colaborador nuevo. Antes de nada, lee `CONTEXT.MD` (estado del proyecto y forma de trabajar) y, según la tarea, `POS.md` o `TICKETS.md`.
+Guía para un colaborador nuevo. Antes de nada, lee `CONTEXT.MD` (estado del proyecto y forma de trabajar) y `ARQUITECTURA.md` (dónde va el código), y, según la tarea, el documento de su área (tabla «Documentos» de arriba).
 
 ### 1. Lo que necesitas
 
