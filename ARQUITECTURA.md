@@ -8,7 +8,7 @@ Este documento define **cómo se organiza el código** de La Alameda, que ya no 
 - La reorganización se hace por fases (sección 8). Antes de cada fase se propone el plan de archivos y se espera aprobación.
 - **Toda fase nueva** (inventario, gastos, comandas…) empieza mirando la sección 6, «Dónde va cada cosa».
 
-Última actualización: 2026-11-30 · Estado: **A0–A3e cerradas y publicadas en producción** (PR #53, 2026-11-30). **A4a (Carta) probada en PRUEBAS. A4b (partir la pestaña Promos) programada** en `arq-a4b-promos`, pendiente de probar en PRUEBAS. Siguiente: A4c (Mesas) y A5.
+Última actualización: 2026-11-30 · Estado: **A0–A3e cerradas y publicadas en producción** (PR #53, 2026-11-30). **A4a (Carta) y A4b (Promos) probadas en PRUEBAS. A4c (partir Mesas) programada** en `arq-a4c-mesas`, pendiente de probar en PRUEBAS. Siguiente: A5 (`docs/` y regla de ESLint).
 
 ---
 
@@ -215,7 +215,7 @@ Al moverlos (A5) se actualizan en el mismo PR todos los enlaces y rutas que los 
 | **A1b** ✅ | Carga diferida (`lazy()`) por área en el router. Cambia cómo arranca la web, por eso va en su propio PR | A1 |
 | **A2** 🟡 | Núcleo: `nucleo/catalogo` con los datos y cálculos de carta, promos, ajustes, y **ingredientes y recetas sacados de Rentabilidad**. Sin pantallas (A-D11). `ticketErrors.ts` a `plataforma/lib` | A1 · **antes de empezar Inventario** |
 | **A3** | Un área por PR, de menos a más riesgo: **A3a** ✅ web → **A3b** ✅ club → **A3c** ✅ gestión → **A3d** ✅ operación → **A3e** ✅ panel (`panel/` y cada pestaña con `lazy()`, en su propio PR porque cambia la carga) | A2 |
-| **A4** 🟡 | **A4a** ✅ Carta → **A4b** 🟡 Promos → **A4c** Mesas. Partir los archivos gigantes (`PromosSection`, `MesasPanel`, `CartaSection`) dentro de su módulo. **Nunca en el mismo PR que un movimiento** | A3 |
+| **A4** 🟡 | **A4a** ✅ Carta → **A4b** ✅ Promos → **A4c** 🟡 Mesas. Partir los archivos gigantes (`PromosSection`, `MesasPanel`, `CartaSection`) dentro de su módulo. **Nunca en el mismo PR que un movimiento** | A3 |
 | **A5** | `docs/` con la estructura de la sección 7, y regla de ESLint (`no-restricted-imports`) en «Comprobaciones» para que nadie se salte la sección 4 | A3 |
 
 Las fases nuevas del negocio (caja, inventario, gastos, comandas) **se empiezan ya en su carpeta**, aunque la reorganización no haya terminado.
@@ -238,10 +238,10 @@ Las fases nuevas del negocio (caja, inventario, gastos, comandas) **se empiezan 
 | `areas/club/cafe-gratis` ✅ (A3b) | `cafeGratis.ts`; `pages/CafeGratisPage` |
 | `areas/club/socios` ✅ (A3b) | `socios.ts` (antes `lib/admin.ts`); `admin/SociosSection` |
 | `areas/operacion/tpv` ✅ (A3d) | `pos.ts` (ventas, cuentas, cobros: lo usan todos los módulos de operación y gestión), `justificanteDatos.ts` (antes `lib/justificante.ts`), `ProductPicker`, `VentaHecha`, `Justificante`, `TicketPromoModal`; `pages/PosPage`. Puerta: `pos`, `justificanteDatos` y esos componentes |
-| `areas/operacion/mesas` ✅ (A3d) | `MesasPanel`, `Precuenta`, `precuentaDatos.ts` (antes `lib/precuenta.ts`); `admin/MesasSection`. Puerta: `MesasPanel`, `CuentaView`, `DatosEventoTPV` |
+| `areas/operacion/mesas` ✅ (A3d, A4c) | `MesasPanel` (la cuadrícula), `Precuenta`, `precuentaDatos.ts`; `components/`: `CuentaView`, `PagoSeparadoModal`, `AddLinesModal`, `MotivoModal`, `DetallePromo`, `comun.ts`; `admin/MesasSection`. Puerta: `MesasPanel`, `CuentaView` |
 | `areas/operacion/pedidos` ✅ (A3d) | `mesaPedido.ts`; `pages/`: `MesaPage`, `PedirPage`. Sin puerta (solo los carga el router) |
 | `areas/operacion/caja` ✅ (A3c y A3d) | `cierre.ts` (el cierre de jornada, sacado de `lib/informes.ts` en A3c), `CierreJornada` (el modal y la hoja). Puerta: `cierre`, `CierreJornadaModal`, `HojaCierre` |
-| `areas/operacion/eventos` ✅ (A3d) | `eventos.ts`; `admin/`: `EventosSection`, `EventoEditor`, `EventoDetalle`, `HojaEvento`; `pos/EventosPanel`. Puerta: `eventos` y `EventosPanel` |
+| `areas/operacion/eventos` ✅ (A3d, A4c) | `eventos.ts`; `admin/`: `EventosSection`, `EventoEditor`, `EventoDetalle`, `HojaEvento`; `pos/`: `EventosPanel`, `DatosEventoTPV`. Puerta: `eventos` y `EventosPanel` |
 | `areas/gestion/informes` ✅ (A3c) | `informes.ts` (informe de un periodo y CSV), `informeTiempo.ts`; `admin/`: `VentasSection`, `InformesView`, `VentasTiempo`, `CierresView` (el admin revisando cierres; usa la hoja del cierre por la puerta de caja) |
 | `areas/gestion/rentabilidad` ✅ (A3c) | `rentabilidad.ts`, `exportarRentabilidad.ts`, `emparejar.ts`; `admin/RentabilidadSection`; `components/`: las vistas (Resumen, Productos, Promos, Ingredientes, Importar, Ajustes), los modales, `RecetaEditor`, `useReceta`, `Etiqueta`. Puerta: sus funciones, `Etiqueta`, `RecetaEditor` y `useReceta` (los usa Carta) |
 | `plataforma/lib` (A3c) | `imprimir.ts` (`printArea()`, de `lib/informes.ts`; lo usan el TPV, los eventos y el panel) |
@@ -249,7 +249,7 @@ Las fases nuevas del negocio (caja, inventario, gastos, comandas) **se empiezan 
 
 **Nombres en minúscula y mayúscula** (A3d): en una misma carpeta no puede haber `Justificante.tsx` y `justificante.ts`, porque Windows no distingue mayúsculas y el import sin extensión es ambiguo. Los archivos de datos llevan el sufijo `Datos` (`justificanteDatos.ts`, `precuentaDatos.ts`).
 
-**Para A4:** Mesas y Eventos se usan entre sí (Eventos reutiliza `CuentaView`; `MesasPanel` usa el tipo `EventoTPV`). Al partir `MesasPanel`, `DatosEventoTPV` pasa a `operacion/eventos` y la pantalla de cuenta recibe los datos del evento como contenido, para que Mesas no dependa de Eventos.
+**Mesas y Eventos** (resuelto en A4c): `DatosEventoTPV` está en `operacion/eventos/pos` y `CuentaView` lo recibe como `cabecera` desde la pestaña Eventos. Mesas solo importa de Eventos el tipo `EventoTPV`, que no carga código.
 
 El reparto exacto de cada archivo (sobre todo `auth/` y `lib/pos.ts`) se confirma en el plan de cada fase, mirando sus imports.
 
@@ -339,3 +339,4 @@ El reparto exacto de cada archivo (sobre todo `auth/` y `lib/pos.ts`) se confirm
 - **2026-11-30** — A3d mezclada (PR #51) y **probada en PRUEBAS sin problemas**. Plan de A3e aprobado. **A3e programada** en `arq-a3e-panel`, en dos commits: (1) `pages/AdminPage.tsx` pasa a `panel/PanelPage.tsx` y desaparece `src/pages/`; (2) cada pestaña se carga con `lazyPagina` dentro de `PaginaDiferida` (una por pestaña: su «Cargando…» y su aviso). `lazyPagina` acepta componentes con props (mismo límite de tipo que `React.lazy`). Al entrar en el panel por Socios: unos 30 kB en vez de 292 kB; Rentabilidad (82 kB) solo al abrirla. `typecheck`, `lint` y `build` pasan. Pendiente de probar en PRUEBAS.
 - **2026-11-30** — A3e mezclada (PR #52) y **probada en PRUEBAS sin problemas**. **A0–A3e publicadas en producción** (PR #53, sin Inventario). Plan de A4 aprobado (A4a Carta, A4b Promos, A4c Mesas; en A4c, Mesas deja de usar código de Eventos). **A4a programada** en `arq-a4a-carta`: `admin/CartaSection.tsx` (822 líneas) se parte en `components/` (`ProductList`, `ProductEditor`, `PriceInput`, `Margen`, `SeccionCategoriaEditor`, `comun.ts`); cada pieza se mueve tal cual, solo se añade `export`. La pestaña queda en 330 líneas. `typecheck`, `lint` y `build` pasan; el total de JavaScript es igual. Pendiente de probar en PRUEBAS.
 - **2026-11-30** — A4a mezclada (PR #54) y **probada en PRUEBAS sin problemas**. **A4b programada** en `arq-a4b-promos`: `admin/PromosSection.tsx` (1.129 líneas) se parte en `components/` (`AjustesJornada`, `Franjas`, `NuevaPromo`, `PromoEditor` con su margen, `promosComun.ts`); cada pieza se mueve tal cual, solo se añade `export`. La pestaña queda en 275 líneas; `PromoEditor.tsx` sigue en 569 porque es una sola función grande (partirla por dentro sería cambiar código). `typecheck`, `lint` y `build` pasan; el total de JavaScript es igual. Pendiente de probar en PRUEBAS.
+- **2026-11-30** — A4b mezclada (PR #55) y **probada en PRUEBAS sin problemas**. **A4c programada** en `arq-a4c-mesas`, en dos commits: (1) `MesasPanel.tsx` (1.114 líneas) se parte en `components/` (`CuentaView`, `PagoSeparadoModal`, `AddLinesModal`, `MotivoModal`, `DetallePromo`, `comun.ts`), tal cual con `export`; la cuadrícula queda en 193 líneas; (2) Mesas deja de usar código de Eventos: `DatosEventoTPV` pasa a `eventos/pos` y `CuentaView` lo recibe como `cabecera`. `typecheck`, `lint` (sin avisos) y `build` pasan; el total de JavaScript es igual. Pendiente de probar en PRUEBAS.
