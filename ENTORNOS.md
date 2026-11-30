@@ -604,6 +604,20 @@ Precios consultados el 2026-11-07, en dólares. **Comprobar en https://supabase.
 
 ### Pendientes
 
+#### E-D21 — Publicar ramas en vez de `staging` entero
+- **Estado:** 🟡 Pendiente (2026-11-30). **Lo hablarán el usuario y su compañero.**
+- **El problema:** hoy se publica `staging` entero en `main`. Si uno mezcla algo suyo en `staging` que aún no quiere publicar (por ejemplo Inventario), el otro, al publicar, se lo lleva.
+- **Opción A — Como ahora:** rama desde `staging` → PR a `staging` → PR `staging` → `main`. Sencillo, pero obliga a que todo lo que hay en `staging` esté listo para producción cuando alguien publica.
+- **Opción B — Cada uno publica su rama:**
+  1. La rama sale de `main` (no de `staging`), para que solo lleve lo propio.
+  2. PR de la rama → `staging` para probarla en la web de pruebas.
+  3. Cuando está bien, PR de la **misma rama** → `main`.
+  - `staging` sirve para probar todo junto, pero no se publica entero.
+  - Hay que poner `staging` al día con `main` tras cada publicación.
+  - Si una rama tiene una migración de la que depende otra, esa se publica antes.
+  - Las dos personas tienen que seguir la misma regla.
+- **Qué cambiaría:** la regla «rama desde `staging`» de este documento, `CONTEXT.MD` y la forma de trabajar del compañero.
+
 #### E-D20 — Paso a producción (E5)
 - **Estado:** 🟢 Decidida (2026-11-10), con las recomendaciones de Claude.
 - **Decisiones:**
@@ -841,3 +855,4 @@ Se divide en **E1a** y **E1b** (E-D18).
 - **2026-11-10** — E6 pospuesta por el usuario (prioridad: justificantes, pagos por separado y barra en el TPV). Plan de E6 apuntado en su sección para retomarlo.
 - **2026-11-10** — Segundo cambio por el flujo completo: mejoras del TPV (PR #12 a `staging`, PR #13 a `main`, dos migraciones aplicadas a producción con aprobación).
 - **2026-11-12** — El usuario confirma las mejoras del TPV en producción. Actualizada la sección «Mientras tanto: el POS y los tickets» con el flujo actual.
+- **2026-11-30** — Apuntada como pendiente E-D21 (publicar ramas en vez de `staging` entero), para hablarla entre el usuario y su compañero.
