@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Coffee, Instagram, Loader2 } from 'lucide-react';
 import { useAuth } from '@/plataforma/sesion/AuthContext';
-import { Skyline } from '@/components/Skyline';
+import { Skyline } from '@/plataforma/ui/Skyline';
 import { focusRing } from '@/plataforma/ui/FormControls';
 import { GoogleIcon } from '@/pages/ClubPage';
 import { googleEnabled, signInWithGoogle } from '@/lib/auth';

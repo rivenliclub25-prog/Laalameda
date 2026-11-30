@@ -16,7 +16,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { PageShell } from '@/components/club/PageShell';
+import { PageShell } from '@/areas/web/marco';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { ProductPicker } from '@/components/pos/ProductPicker';
 import { MesasPanel } from '@/components/pos/MesasPanel';

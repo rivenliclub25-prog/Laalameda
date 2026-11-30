@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { ArrowRight, Coffee, X } from 'lucide-react';
-import { trozosAnuncio, type Anuncio } from '@/lib/anuncio';
+import { trozosAnuncio, type Anuncio } from '@/areas/web/anuncio/anuncio';
 
 const focusDark =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-piedra focus-visible:ring-offset-2 focus-visible:ring-offset-vino';

@@ -1,20 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Skyline } from '@/components/Skyline';
-import { Navbar } from '@/components/Navbar';
-import { Hero } from '@/components/Hero';
-import { Evolution } from '@/components/Evolution';
-import { Experience } from '@/components/Experience';
-import { MenuSection } from '@/components/MenuSection';
-import { PromotionsSection } from '@/components/PromotionsSection';
-import { Terraza } from '@/components/Terraza';
-import { Gallery } from '@/components/Gallery';
-import { Reviews } from '@/components/Reviews';
-import { Location } from '@/components/Location';
-import { Footer } from '@/components/Footer';
-import { ReserveModal } from '@/components/ReserveModal';
-import { Watermark } from '@/plataforma/ui/Watermark';
-import { QRPage } from '@/components/QRPage';
-import { ClubSection } from '@/components/ClubSection';
+import { useEffect } from 'react';
+import { QRPage } from '@/areas/web/qr/QRPage';
+import { HomePage } from '@/areas/web/portada/HomePage';
 import { PrivacyGate, ProtectedRoute } from '@/auth/ProtectedRoute';
 import { AdminRoute } from '@/auth/AdminRoute';
 import { MisTicketsPage } from '@/pages/MisTicketsPage';
@@ -35,59 +21,6 @@ const PosPage = lazyPagina(() => import('@/pages/PosPage'), 'PosPage');
 const MesaPage = lazyPagina(() => import('@/pages/MesaPage'), 'MesaPage');
 const PedirPage = lazyPagina(() => import('@/pages/PedirPage'), 'PedirPage');
 const CafeGratisPage = lazyPagina(() => import('@/pages/CafeGratisPage'), 'CafeGratisPage');
-
-function HomePage({ anchor }: { anchor: string | null }) {
-  const [reserveOpen, setReserveOpen] = useState(false);
-
-  // Al volver a la home desde otra página con un enlace tipo "#carta", baja hasta esa sección.
-  useEffect(() => {
-    if (anchor) document.getElementById(anchor)?.scrollIntoView();
-    // Solo al montar: dentro de la home las anclas funcionan solas.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  return (
-    <>
-      <svg className="hidden" aria-hidden="true">
-        <defs>
-          <symbol id="salamanca-skyline" viewBox="0 0 600 320">
-            <Skyline />
-          </symbol>
-        </defs>
-      </svg>
-
-      <Watermark />
-
-      <Navbar />
-
-      <main className="relative z-[1]">
-        <Hero />
-
-        <PromotionsSection />
-
-        <ClubSection />
-
-        <Evolution />
-
-        <Experience />
-
-        <MenuSection />
-
-        <Terraza />
-
-        <Gallery />
-
-        <Reviews />
-
-        <Location onReserve={() => setReserveOpen(true)} />
-      </main>
-
-      <Footer />
-
-      <ReserveModal open={reserveOpen} onClose={() => setReserveOpen(false)} />
-    </>
-  );
-}
 
 function App() {
   const { path, anchor } = useRoute();

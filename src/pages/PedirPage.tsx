@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Loader2, LogIn, QrCode } from 'lucide-react';
-import { PageShell } from '@/components/club/PageShell';
+import { PageShell } from '@/areas/web/marco';
 import { ClubCard, Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { navigate, routeHref } from '@/plataforma/app/router';

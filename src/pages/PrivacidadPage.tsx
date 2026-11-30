@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { PageShell } from '@/components/club/PageShell';
+import { PageShell } from '@/areas/web/marco';
 import { siteConfig } from '@/plataforma/lib/sitio';
 
 // Texto base. Los datos marcados como PENDIENTE (titular, NIF, email) hay que completarlos,

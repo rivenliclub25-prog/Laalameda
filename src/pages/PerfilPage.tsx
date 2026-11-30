@@ -11,7 +11,7 @@ import {
   Ticket as TicketIcon,
   Trash2,
 } from 'lucide-react';
-import { PageShell } from '@/components/club/PageShell';
+import { PageShell } from '@/areas/web/marco';
 import { Checkbox, ClubCard, Notice, PhoneField, SubmitButton, TextField, focusRing } from '@/plataforma/ui/FormControls';
 import { DeleteAccountModal } from '@/components/club/DeleteAccountModal';
 import { useAuth, useAuthNotice } from '@/plataforma/sesion/AuthContext';
