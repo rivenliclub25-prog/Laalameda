@@ -114,7 +114,7 @@ Por último, añade un apartado aparte, para hacerlo más adelante, sobre cómo 
 
 # Documentos
 
-Los documentos de cada parte están en `docs/` (desde A5a, 2026-11-30): `docs/operacion/` (`POS.md`, `EVENTOS.md`), `docs/gestion/` (`RENTABILIDAD.md`), `docs/club/` (`TICKETS.md`), `docs/web/` (`WEB.md`) y `docs/equipo/` (`ENTORNOS.md`, `COPIAS.md`, `GUIA-EDICION.md`). En la raíz quedan `README.md`, este archivo y `ARQUITECTURA.md`. Las menciones por nombre más abajo (por ejemplo «ver `POS.md`») se refieren a esas carpetas.
+Los documentos de cada parte están en `docs/` (desde A5a, 2026-11-30): `docs/operacion/` (`POS.md`, `EVENTOS.md`), `docs/gestion/` (`RENTABILIDAD.md`), `docs/club/` (`TICKETS.md`), `docs/web/` (`WEB.md`) y `docs/equipo/` (`ENTORNOS.md`, `COPIAS.md`, `GUIA-EDICION.md`). En la raíz quedan `README.md`, este archivo, `ARQUITECTURA.md` y `CLAUDE.md` (las reglas que lee Claude Code al empezar cada sesión, en cualquier ordenador; si cambia una regla importante, se actualiza también ahí). Las menciones por nombre más abajo (por ejemplo «ver `POS.md`») se refieren a esas carpetas.
 
 # Forma de trabajar
 
