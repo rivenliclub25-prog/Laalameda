@@ -82,13 +82,14 @@ gestión ──► operación ──► catálogo ◄── (web, club y gestió
    - **gestión → operación:** gestión lee lo que vende operación y reutiliza sus piezas de solo lectura (el justificante, el origen de una venta, los métodos de pago, los estados de un evento).
    - **todos → catálogo y plataforma.**
 
-   Lo que nunca: el TPV no importa nada de gestión, la web ni el club importan nada de operación ni de gestión, el club no importa nada de la web (salvo el header y el footer, regla 5), y plataforma no importa nada de nadie.
+   Lo que nunca: el TPV no importa nada de gestión, la web ni el club importan nada de operación ni de gestión, el club no importa nada de la web (salvo el header y el footer, regla 5), y plataforma no importa nada de nadie (salvo `plataforma/app`, regla 6).
 2. **Las acciones entre áreas van por la base de datos, no por el código.** Ejemplo: al vender, el descuento de existencias lo hace una función de Supabase (RPC o trigger) que vive en una migración de inventario. El TPV no sabe que Inventario existe. La regla 1 permite **leer y mostrar** con el código de otra área; **hacer algo** en otra área siempre va por la base de datos.
 3. **Gestión no escribe en lo de las demás:** lee lo que generan (ventas, cierres, tickets) y lo analiza o administra con sus propias RPC.
 4. **Entre módulos, solo por la puerta:** un módulo importa de otro únicamente lo que exporta su `index.ts` (`@/areas/club/tickets`, nunca `@/areas/club/tickets/admin/TicketsSection`).
    - **La puerta es ligera:** `index.ts` exporta llamadas a Supabase, tipos, cálculos y piezas pequeñas. **Nunca** una pestaña del panel ni una página entera, porque arrastraría código pesado a quien solo quiere un tipo y rompería la carga diferida.
    - **Única excepción:** el router (`plataforma/app`) y el panel (`panel/`) cargan las páginas (`pages/`) y las pestañas (`admin/`) de cada módulo directamente, siempre con `lazy()`.
-5. **`club` usa `web` solo para el header y el footer** (las páginas del club van dentro de la web). Nada más.
+5. **`club` usa `web` solo para el header y el footer** (las páginas del club van dentro de la web, con `PageShell`). Nada más.
+6. **`plataforma/app` es el cableado:** `main.tsx`, `App.tsx` y el router pueden importar de todas las áreas para montarlas (proveedor de sesión, rutas protegidas, páginas con `lazy()`). Es la única pieza de plataforma con esa excepción.
 
 ---
 
@@ -98,9 +99,9 @@ gestión ──► operación ──► catálogo ◄── (web, club y gestió
 src/
   plataforma/
     app/            main.tsx, App.tsx, router, rutas (con carga diferida por área)
-    sesion/         AuthContext, useAuth, RequireAuth, signOut (A-D8)
-    ui/             Modal, FormControls, Switch, PhoneField, PageShell, Reveal…
-    lib/            supabase, entorno, realtime, csv, xlsx, feedback, useScrollLock, formato (formatEuros…)
+    sesion/         AuthContext: useAuth y los tipos de la sesión (A-D8)
+    ui/             Modal, FormControls, Reveal, Placeholder, Watermark, Entorno…
+    lib/            supabase, entorno, realtime, csv, xlsx, feedback, useScrollLock, formato (euros y fechas), sitio (datos fijos del bar y rutas públicas)
   nucleo/
     catalogo/       productos, categorías, promos, ingredientes, recetas, ajustes
   areas/
@@ -201,7 +202,7 @@ Al moverlos (A5) se actualizan en el mismo PR todos los enlaces y rutas que los 
 | Fase | Qué se hace | Depende de |
 |---|---|---|
 | **A0** ✅ | Revisar y aprobar este documento | — |
-| **A1** | Plataforma: `plataforma/app`, `plataforma/sesion`, `plataforma/ui`, `plataforma/lib` (incluido `formatEuros` y demás formatos sacados de `lib/pos.ts` a `formato.ts`). **Solo mover** | A0 |
+| **A1** | Plataforma: `plataforma/app`, `plataforma/sesion`, `plataforma/ui`, `plataforma/lib` (con `formato.ts` y `sitio.ts` nuevos, hechos con funciones que se mueven tal cual desde otros archivos). **Solo mover** | A0 |
 | **A1b** | Carga diferida (`lazy()`) por área en el router. Cambia cómo arranca la web, por eso va en su propio PR | A1 |
 | **A2** | Núcleo: `nucleo/catalogo` (carta, promos, y **ingredientes y recetas sacados de Rentabilidad**) | A1 · **antes de empezar Inventario** |
 | **A3** | Un área por PR, de menos a más riesgo: web → club → gestión → operación. El panel pasa a `panel/` y carga cada pestaña con `lazy()` | A2 |
@@ -215,12 +216,12 @@ Las fases nuevas del negocio (caja, inventario, gastos, comandas) **se empiezan 
 | Destino | Archivos actuales |
 |---|---|
 | `plataforma/app` | `main.tsx`, `App.tsx`, `lib/router.ts` |
-| `plataforma/sesion` | `auth/AuthContext` y el resto de `auth/` que no sea pantalla, `RequireAuth`, `signOut` de `lib/auth.ts` |
-| `plataforma/ui` | `club/Modal.tsx`, `club/FormControls.tsx`, `club/PageShell.tsx`, `Reveal.tsx`, `Placeholder.tsx`, `Watermark.tsx`, `Entorno.tsx` |
-| `plataforma/lib` | `supabase.ts`, `entorno.ts`, `entornoReglas.ts`, `realtime.ts`, `csv.ts`, `xlsx.ts`, `xlsxEscribir.ts`, `feedback.ts`, `useScrollLock.ts`, `validation.ts`, `formato.ts` (nuevo, con `formatEuros` y demás formatos de `lib/pos.ts`) |
+| `plataforma/sesion` | `auth/AuthContext.ts` (contexto, `useAuth` y tipos; no importa nada) |
+| `plataforma/ui` | `club/Modal.tsx`, `club/FormControls.tsx`, `Reveal.tsx`, `Placeholder.tsx`, `Watermark.tsx`, `Entorno.tsx` |
+| `plataforma/lib` | `supabase.ts`, `entorno.ts`, `entornoReglas.ts`, `realtime.ts`, `csv.ts`, `xlsx.ts`, `xlsxEscribir.ts`, `feedback.ts`, `useScrollLock.ts`; `formato.ts` (nuevo: `formatEuros` de `lib/pos.ts`, `parseEurosToCents` de `lib/tickets.ts`, `formatJornada`, `isoDate` y `addDays` de `lib/informes.ts`); `sitio.ts` (nuevo: `siteConfig`, `publicBaseUrl` y `publicAssetUrl` de `data/site.ts`) |
 | `nucleo/catalogo` | `lib/catalog.ts`, `lib/adminCatalog.ts`, `admin/CartaSection.tsx`, `admin/PromosSection.tsx`, `lib/costes.ts` (ingredientes), `rentabilidad/IngredientesView`, `IngredienteModal`, `RecetaEditor`, `RecetaModal`, `useReceta`, `data/` (hasta la fase L de `POS.md`) |
-| `areas/web` | `Hero`, `Navbar`, `Footer`, `Gallery`, `Location`, `Reviews`, `Evolution`, `Experience`, `Skyline`, `Terraza`, `ClubSection`, `AnnouncementBar` + `lib/anuncio.ts` + `admin/AnuncioAjustes`, `MenuSection` y `PromotionsSection` (carta), `ReserveModal`, `QRPage` |
-| `areas/club/cuenta` | Las pantallas de `auth/`, el resto de `lib/auth.ts`, `authErrors.ts`, `profile.ts`, páginas `Club`, `Perfil`, `Recuperar`, `NuevaContrasena`, `Privacidad`, `club/UltimoPaso`, `club/DeleteAccountModal` |
+| `areas/web` | `Hero`, `Navbar`, `Footer`, `Gallery`, `Location`, `Reviews`, `Evolution`, `Experience`, `Skyline`, `Terraza`, `ClubSection`, `AnnouncementBar` + `lib/anuncio.ts` + `admin/AnuncioAjustes`, `MenuSection` y `PromotionsSection` (carta), `ReserveModal`, `QRPage`, `club/PageShell.tsx` (marco con header y footer para las páginas del club, regla 5), el resto de `data/site.ts` (enlaces, reseñas, galería) |
+| `areas/club/cuenta` | `auth/AuthProvider.tsx`, `ProtectedRoute`, `AdminRoute`, `CamareroRoute` (los monta `plataforma/app`), `lib/auth.ts`, `authErrors.ts`, `profile.ts`, `validation.ts`, páginas `Club`, `Perfil`, `Recuperar`, `NuevaContrasena`, `Privacidad`, `club/UltimoPaso`, `club/DeleteAccountModal` |
 | `areas/club/tickets` | `lib/tickets.ts`, `ticketErrors.ts`, `adminTickets.ts`, páginas `MisTickets` y `Canjear`, `admin/TicketsSection`, `admin/StatsSection` |
 | `areas/club/cafe-gratis` | `lib/cafeGratis.ts`, `CafeGratisPage` |
 | `areas/club/socios` | `lib/admin.ts`, `admin/SociosSection` |
@@ -273,7 +274,8 @@ El reparto exacto de cada archivo (sobre todo `auth/` y `lib/pos.ts`) se confirm
 
 #### A-D8 — La sesión en plataforma
 - **Estado:** 🟢 Decidida (2026-11-30)
-- **Decisión:** `AuthContext`, `useAuth`, `RequireAuth` y `signOut` van a `plataforma/sesion`, porque los usan todas las áreas (el navbar, el TPV, el panel y el club). Las pantallas de la cuenta siguen en `club/cuenta`.
+- **Decisión:** `AuthContext.ts` (el contexto, `useAuth` y los tipos de la sesión) va a `plataforma/sesion`, porque lo usan todas las áreas (el navbar, los pedidos desde la mesa, el TPV, el panel y el club) y no importa nada.
+- **Lo que no va a plataforma:** `AuthProvider` y las rutas protegidas (`ProtectedRoute`, `AdminRoute`, `CamareroRoute`) usan piezas del club (errores de login, la vuelta de Google, el «último paso» de privacidad y la vuelta a «Café gratis»), así que van a `club/cuenta`. Solo los monta `plataforma/app` (el arranque y el router pueden importar de todas las áreas). `signOut` sigue en `club/cuenta` y el navbar lo usa por la flecha web → club.
 - **Motivo:** en el código real la web ya usa la sesión (`Navbar`, `PromotionsSection`); si estuviera en el club, la web dependería del club para todo.
 
 #### A-D9 — Flechas permitidas web → club y gestión → operación
@@ -291,3 +293,4 @@ El reparto exacto de cada archivo (sobre todo `auth/` y `lib/pos.ts`) se confirm
 
 - **2026-11-30** — Creado el documento: diagnóstico del código actual, áreas, reglas de dependencia, estructura de carpetas, guía de «dónde va cada cosa», documentos y migraciones, plan A0–A5 y tabla de dónde va cada archivo de hoy.
 - **2026-11-30** — **A0 cerrada.** Revisión contra el código real (`staging`): la web ya usa la sesión y crea tickets, y gestión reutiliza piezas de operación, así que se corrigen las reglas de la sección 4 (flechas web → club y gestión → operación, acciones siempre por la base de datos, puertas ligeras). Decisiones nuevas A-D8 (sesión en `plataforma/sesion`), A-D9 y A-D10; A-D2, A-D4, A-D5, A-D6 y A-D7 aprobadas por el usuario. A1 se divide en A1 (mover) y A1b (carga diferida). Siguiente: plan de archivos de A1.
+- **2026-11-30** — Al preparar el plan de A1, mirando los imports: `AuthProvider` y las rutas protegidas usan piezas del club, así que a `plataforma/sesion` solo va `AuthContext` (A-D8 ajustada) y aquellas van a `club/cuenta`; nueva regla 6 (`plataforma/app` es el cableado). `PageShell` va a la web (usa header y footer) y `validation.ts` al club (contraseñas y email). Se añade `plataforma/lib/sitio.ts` (datos fijos del bar y rutas públicas, que usan la web, el TPV, Supabase y Eventos).
