@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, CalendarDays, Loader2, RefreshCw } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
-import { CuentaView, DatosEventoTPV } from '@/areas/operacion/mesas';
+import { CuentaView } from '@/areas/operacion/mesas';
+import { DatosEventoTPV } from '@/areas/operacion/eventos/pos/DatosEventoTPV';
 import { subscribeChanges } from '@/plataforma/lib/realtime';
 import type { MenuTab } from '@/nucleo/catalogo';
 import { fetchCuentaAbierta, type CuentaMesa, type Mesa, type PromoVenta } from '@/areas/operacion/tpv';
@@ -136,6 +137,7 @@ export function EventosPanel({
           onChanged={loadTodo}
           onMoved={() => undefined}
           evento={selected}
+          cabecera={<DatosEventoTPV evento={selected} />}
         />
       );
     }
