@@ -9,7 +9,7 @@ Este documento es la especificación viva de la **fase Eventos** de la web de La
 - No se programa ninguna fase hasta que estén 🟢 las decisiones de las que depende (ver «Fases»).
 - Antes de escribir código, se propone el plan de archivos de la fase y se espera aprobación.
 
-Última actualización: 2026-11-25 · Estado: **EV0 cerrada. EV1 (base de datos), EV2 (Panel → Eventos), EV3 (TPV → Eventos) y EV4 (cierres e informes) programadas** en la rama `eventos`, pendientes de probar en PRUEBAS. **Decisión del usuario (2026-11-25): se termina todo Eventos y se prueba y ajusta en PRUEBAS antes de mezclar nada a `main`**; después se publica todo junto (con la guía del camarero actualizada).
+Última actualización: 2026-11-30 · Estado: **Eventos completo (EV1–EV4) y en producción desde el 2026-11-25** (PR #33 a `staging`, probado en PRUEBAS, y PR #34 a `main`). EV5 descartada. Guía del camarero actualizada con el apartado «8. Eventos».
 
 ---
 
@@ -222,10 +222,10 @@ Cada fila del contenido es **o** un producto de la carta (con cantidad) **o** un
 | Fase | Contenido | Depende de | Hecha cuando… |
 |---|---|---|---|
 | **EV0** Decisiones | Este documento + revisión del repositorio | — | ✅ 2026-11-24 |
-| **EV1** 🟡 Base de datos | Migración(es) con `eventos`, `evento_items`, `evento_plazos`, ampliación de `orders`, `order_items` y `pos_events`, RPC y permisos; adaptación de cobros (jornada, EV-D13), cierre (EV-D14), anulaciones (EV-D15), Resumen de Rentabilidad y los textos de la web que dan por hecho «producto o promo» | EV-D1, D2, D3, D4, D8, D9, D13, D14, D15 | En PRUEBAS: un evento confirmado se cobra en dos plazos (dos ventas, cada una en la jornada de su cobro), los plazos suman el precio, un precio manipulado en el navegador se ignora, un socio no ve eventos, cancelar conserva lo cobrado, el cierre no se bloquea por el evento, el informe sigue cuadrando |
-| **EV2** Panel → Eventos | Lista (próximos, pasados, cancelados), crear/editar con contenido y plazos, confirmar, cancelar, detalle con pagos y registro, hoja para el cliente | EV1, EV-D5, D10, D12 | El admin crea y confirma un evento desde el móvil y el portátil |
-| **EV3** TPV → Eventos | Pestaña Eventos, cobrar señal/resto con justificante, añadir extras, ver contenido acordado | EV1, EV-D6 | Un camarero cobra la señal un día y el resto otro, con justificantes correctos |
-| **EV4** 🟡 Informes y cierres | Fila «Eventos» en el cierre, tabla por evento, origen «Evento» en ventas y CSV | EV1, EV-D11 | Cierres e informes cuadran con eventos, extras y devoluciones |
+| **EV1** ✅ Base de datos | Migración(es) con `eventos`, `evento_items`, `evento_plazos`, ampliación de `orders`, `order_items` y `pos_events`, RPC y permisos; adaptación de cobros (jornada, EV-D13), cierre (EV-D14), anulaciones (EV-D15), Resumen de Rentabilidad y los textos de la web que dan por hecho «producto o promo» | EV-D1, D2, D3, D4, D8, D9, D13, D14, D15 | En PRUEBAS: un evento confirmado se cobra en dos plazos (dos ventas, cada una en la jornada de su cobro), los plazos suman el precio, un precio manipulado en el navegador se ignora, un socio no ve eventos, cancelar conserva lo cobrado, el cierre no se bloquea por el evento, el informe sigue cuadrando |
+| **EV2** ✅ Panel → Eventos | Lista (próximos, pasados, cancelados), crear/editar con contenido y plazos, confirmar, cancelar, detalle con pagos y registro, hoja para el cliente | EV1, EV-D5, D10, D12 | El admin crea y confirma un evento desde el móvil y el portátil |
+| **EV3** ✅ TPV → Eventos | Pestaña Eventos, cobrar señal/resto con justificante, añadir extras, ver contenido acordado | EV1, EV-D6 | Un camarero cobra la señal un día y el resto otro, con justificantes correctos |
+| **EV4** ✅ Informes y cierres | Fila «Eventos» en el cierre, tabla por evento, origen «Evento» en ventas y CSV | EV1, EV-D11 | Cierres e informes cuadran con eventos, extras y devoluciones |
 | ~~**EV5**~~ ❌ Descartada | Contador de consumo del pack (el usuario lo deja fuera el 2026-11-25) | EV-D7 | — |
 
 Cada fase recorre el flujo de `ENTORNOS.md`: rama → PR a `staging` → **prueba del usuario en la web de pruebas** → PR a `main` → aprobación. EV1 puede ir sola a producción (no cambia nada visible) o junto con EV2 y EV3: se decide al cerrar EV1.
@@ -239,7 +239,7 @@ Cada fase recorre el flujo de `ENTORNOS.md`: rama → PR a `staging` → **prueb
 
 ---
 
-## 6b. Estado de EV1 (2026-11-24): 🟡 programada, pendiente de aplicar en PRUEBAS
+## 6b. Estado de EV1 (2026-11-24): ✅ en producción desde el 2026-11-25
 
 - **Migración `20261124120000_eventos.sql`:**
   - **Tablas** `eventos`, `evento_items` (producto o concepto, con cantidad) y `evento_plazos` (con `anulado` para los plazos quitados tras confirmar). RLS: solo leen camareros y admins; nadie escribe directamente.
@@ -252,7 +252,7 @@ Cada fase recorre el flujo de `ENTORNOS.md`: rama → PR a `staging` → **prueb
 - **Comprobado en local (PGlite, fuera del repositorio):** 48 pruebas, con los criterios de EV1: dos plazos cobrados = dos ventas, **cada una en la jornada de su cobro** (la de una mesa sigue en la de su cuenta); los plazos suman el precio; cobrar no acepta importes; confirmar dos veces no duplica; socio no ve eventos, camarero no los crea; el cierre no se bloquea por el evento (una mesa abierta sí); camarero no anula plazos ni cancela la cuenta del evento; extras a precio de carta; editar con señal cobrada (EV-D8); cobrarlo todo → realizado; **el informe sigue cuadrando**; Rentabilidad agrupa «Eventos»; cancelar con señal cobrada la conserva. Además, las pruebas de R3b (33) y de la cuenta impresa (15) siguen pasando con esta migración encima.
 - **Prueba en PRUEBAS:** al mezclar en `staging` la migración se aplica sola. Como no hay pantallas, basta comprobar que el TPV (mesas, barra, venta rápida, cobrar por separado, imprimir cuenta, cierre) y el panel (ventas, informes, rentabilidad) siguen igual. El final de la migración trae un bloque comentado con pruebas manuales para el SQL Editor de PRUEBAS.
 
-## 6c. Estado de EV2 (2026-11-24): 🟡 programada, pendiente de probar en PRUEBAS
+## 6c. Estado de EV2 (2026-11-24): ✅ en producción desde el 2026-11-25
 
 - **Panel → pestaña «Eventos»** (entre Ventas y Estadísticas, `EventosSection.tsx`): lista en tarjetas con filtros **Próximos / Pasados / Cancelados** y buscador (nombre o contacto). Cada tarjeta: nombre, fecha y hora, personas, estado, precio, pendiente de los plazos y chips de plazos (✓ si cobrado). Un evento pasado con algo pendiente sigue en «Próximos» hasta que se cobra.
 - **Crear y editar** (`eventos/EventoEditor.tsx`): datos (nombre, fecha, hora, personas, contacto, teléfono, socio opcional buscando entre los socios, notas); **«Qué incluye»** con filas «De la carta» (productos agrupados por categoría) o «Concepto» libre, con cantidad, subir/bajar/quitar; **precio cerrado y plazos**: por defecto Señal + Resto, atajos «Pago único», «Señal + resto», «+ Plazo» y «Ajustar el último a lo que falta»; la suma se ve en vivo («Faltan X €» / «Cuadra ✓») y no deja guardar si no cuadra. En un evento confirmado, los plazos cobrados salen bloqueados (EV-D8) y se envían con su `id`. Botones «Guardar borrador» y «Guardar y confirmar».
@@ -261,7 +261,7 @@ Cada fase recorre el flujo de `ENTORNOS.md`: rama → PR a `staging` → **prueb
 - **Web:** `src/lib/eventos.ts` (lecturas y llamadas a `admin_guardar_evento`, `admin_confirmar_evento`, `admin_cancelar_evento`) y `fetchVentasDeCuenta` en `pos.ts`. Sin migraciones nuevas.
 - **Prueba en PRUEBAS:** crear «Cumple Laura», 300 € con señal 100 + resto 200; comprobar que no guarda si los plazos no suman; confirmar; abrir la hoja, imprimir y copiar para WhatsApp; editar (cambiar el resto); cancelar otro evento con motivo. Cobrar los plazos llega en EV3 (desde el TPV); mientras tanto la cuenta del evento existe pero el TPV aún no tiene la pestaña.
 
-## 6d. Estado de EV3 (2026-11-24): 🟡 programada, pendiente de probar en PRUEBAS
+## 6d. Estado de EV3 (2026-11-24): ✅ en producción desde el 2026-11-25
 
 - **TPV → cuarta pestaña «Eventos»** (`#/pos?modo=eventos`, `EventosPanel.tsx`), solo eventos confirmados o realizados, en tres apartados: **Hoy** (destacados), **Próximos (60 días)** y **Con cobros pendientes de días anteriores** (últimos 30 días, solo si queda algo). Cada tarjeta: nombre, hora o fecha, personas, chips de plazos (✓ cobrado), pendiente y extras sin cobrar. Tiempo real como Mesas (más respaldo cada 10 s).
 - **Cuenta del evento = la pantalla de cuenta de las mesas** (`CuentaView`, ahora exportada, con la prop `evento`):
@@ -273,7 +273,7 @@ Cada fase recorre el flujo de `ENTORNOS.md`: rama → PR a `staging` → **prueb
 - **Web:** `fetchCuentaAbierta(orderId)` en `pos.ts` (misma forma que las cuentas de mesa; `CuentaMesa.mesa_id` admite null), `fetchEventosTPV` y `fechaISO` en `eventos.ts` (usa `pos_eventos` de EV1). `PagoSeparadoModal` admite título propio y empezar con todo marcado. **Sin migraciones nuevas.**
 - **Prueba en PRUEBAS:** con «Cumple Laura» confirmado, un camarero cobra la señal en efectivo (venta y justificante; en el panel sale cobrada). Se añaden 2 cañas como extra; se cobra el resto con tarjeta y luego los extras → evento realizado. El cierre de jornada no se bloquea por el evento. **Repasar una mesa normal completa** (abrir, añadir, cobrar por separado, imprimir cuenta, cobrar), porque la pantalla de cuenta es compartida.
 
-## 6e. Estado de EV4 (2026-11-25): 🟡 programada, pendiente de probar en PRUEBAS
+## 6e. Estado de EV4 (2026-11-25): ✅ en producción desde el 2026-11-25
 
 - **Migración `20261125120000_eventos_informes.sql`** (solo funciones, mismos parámetros):
   - `_resumen_caja` añade `eventos`: ventas, cobrado, devuelto y neto de cuentas de evento, **por método**, y el reparto **plazos / extras**. Es una parte de lo cobrado (ya incluida): **no cambia el neto ni el efectivo esperado**. La usan el cierre, el estado de la jornada y el informe; los cierres nuevos la guardan en su `resumen` (los anteriores no la tienen y no muestran la fila).
@@ -306,3 +306,5 @@ Cada fase recorre el flujo de `ENTORNOS.md`: rama → PR a `staging` → **prueb
 - **2026-11-24** — Plan de EV3 aprobado con las recomendaciones (reutilizar la pantalla de cuenta, 60 días adelante y pendientes de 30 atrás, botón por plazo). **EV3 programada** en `eventos`: pestaña «Eventos» del TPV y cuenta del evento con cobro por plazo y extras. Sin migraciones. Pendiente de probar en PRUEBAS.
 - **2026-11-25** — El usuario decide terminar todo Eventos y probarlo en PRUEBAS antes de mezclar a `main`. Plan de EV4 aprobado con las recomendaciones. **EV4 programada** en `eventos`: migración `20261125120000_eventos_informes.sql`, fila de eventos en el cierre, casilla y tabla «Por evento» en Informes, «Evento · nombre» en Ventas y CSV. 22 pruebas en local. Pendiente de probar en PRUEBAS.
 - **2026-11-25** — **EV5 descartada** por el usuario (EV-D7, contador del pack, queda fuera). Eventos queda completo con EV1–EV4; falta probar y ajustar en PRUEBAS y publicar todo junto en `main`.
+- **2026-11-25** — Probado en PRUEBAS por el usuario sin cambios. **EV1–EV4 publicadas en producción** (PR #33 `eventos` → `staging`, PR #34 `staging` → `main`, aprobado por el usuario); las migraciones `20261124120000_eventos.sql` y `20261125120000_eventos_informes.sql` se aplicaron solas.
+- **2026-11-30** — Guía del camarero: cuarta pestaña «Eventos», apartado «8. Eventos» (cobrar un plazo, añadir extras, extras siempre en la cuenta del evento, plazos solo desde el panel) y fila «Un evento no sale en la pestaña Eventos» en Problemas.
