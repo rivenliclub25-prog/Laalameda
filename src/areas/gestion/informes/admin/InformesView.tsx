@@ -3,10 +3,10 @@ import { AlertTriangle, CheckCircle2, Download, Loader2, RefreshCw } from 'lucid
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { fetchAppSettings, jornadaInicio } from '@/nucleo/catalogo';
 import { csvEuros } from '@/plataforma/lib/csv';
-import { METODOS, TIPOS_PROMO, type Metodo } from '@/lib/pos';
+import { METODOS, TIPOS_PROMO, type Metodo } from '@/areas/operacion/tpv';
 import { formatEuros, addDays, formatJornada, isoDate } from '@/plataforma/lib/formato';
 import { downloadTablaCsv, fetchInforme, type Informe } from '@/areas/gestion/informes/informes';
-import { ESTADOS_EVENTO } from '@/lib/eventos';
+import { ESTADOS_EVENTO } from '@/areas/operacion/eventos';
 import { VentasTiempo } from '@/areas/gestion/informes/admin/VentasTiempo';
 
 type Preset = 'hoy' | 'ayer' | '7' | 'mes' | '4sem' | '3meses' | 'custom';

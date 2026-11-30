@@ -5,7 +5,7 @@ import { Modal } from '@/plataforma/ui/Modal';
 import { fetchCarta, type CategoryRow, type ProductRow } from '@/nucleo/catalogo';
 import type { AdminUser } from '@/areas/club/socios';
 import { formatEuros, parseEurosToCents } from '@/plataforma/lib/formato';
-import { confirmarEvento, guardarEvento, type DatosEvento, type Evento } from '@/lib/eventos';
+import { confirmarEvento, guardarEvento, type DatosEvento, type Evento } from '@/areas/operacion/eventos/eventos';
 
 interface FilaContenido {
   key: number;

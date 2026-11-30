@@ -5,8 +5,7 @@ import { Modal } from '@/plataforma/ui/Modal';
 import { CierresView } from '@/areas/gestion/informes/admin/CierresView';
 import { InformesView } from '@/areas/gestion/informes/admin/InformesView';
 import { downloadVentasCsv } from '@/areas/gestion/informes/informes';
-import { JustificanteModal } from '@/components/pos/Justificante';
-import { justificanteDeVenta, lugarDeVenta } from '@/lib/justificante';
+import { JustificanteModal, justificanteDeVenta, lugarDeVenta } from '@/areas/operacion/tpv';
 import { fetchAppSettings, jornadaInicio, centsToInput } from '@/nucleo/catalogo';
 import { parseEurosToCents, formatEuros } from '@/plataforma/lib/formato';
 import type { AdminUser } from '@/areas/club/socios';
@@ -21,7 +20,7 @@ import {
   type Metodo,
   type PosEvento,
   type Venta,
-} from '@/lib/pos';
+} from '@/areas/operacion/tpv';
 
 type Preset = 'hoy' | '7' | '30' | 'custom';
 

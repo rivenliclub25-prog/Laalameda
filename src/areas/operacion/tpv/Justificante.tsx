@@ -3,9 +3,9 @@ import { focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
 import { siteConfig } from '@/plataforma/lib/sitio';
 import { printArea } from '@/plataforma/lib/imprimir';
-import { METODOS } from '@/lib/pos';
+import { METODOS } from '@/areas/operacion/tpv/pos';
 import { formatEuros } from '@/plataforma/lib/formato';
-import type { DatosJustificante } from '@/lib/justificante';
+import type { DatosJustificante } from '@/areas/operacion/tpv/justificanteDatos';
 
 /**
  * Justificante de pago para la ticketera de 80 mm (también se imprime bien en A4). Al imprimir sale

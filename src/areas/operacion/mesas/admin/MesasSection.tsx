@@ -5,7 +5,7 @@ import { Notice, SubmitButton, Switch, TextField, focusRing } from '@/plataforma
 import { Modal } from '@/plataforma/ui/Modal';
 import { reorder } from '@/nucleo/catalogo';
 import { useScrollLock } from '@/plataforma/lib/useScrollLock';
-import { createMesa, fetchMesas, mesaQrUrl, regenerarQrMesa, updateMesa, type Mesa, type TipoMesa } from '@/lib/pos';
+import { createMesa, fetchMesas, mesaQrUrl, regenerarQrMesa, updateMesa, type Mesa, type TipoMesa } from '@/areas/operacion/tpv';
 
 const iconButton = `flex h-9 w-9 items-center justify-center rounded-r-sm border border-carbon/15 bg-white text-carbon/70 transition-colors hover:border-vino hover:text-vino disabled:cursor-not-allowed disabled:opacity-30 ${focusRing}`;
 

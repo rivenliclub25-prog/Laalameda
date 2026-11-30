@@ -1,6 +1,6 @@
 import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError } from '@/plataforma/lib/ticketErrors';
-import { type Metodo } from '@/lib/pos';
+import { type Metodo } from '@/areas/operacion/tpv';
 import { formatEuros } from '@/plataforma/lib/formato';
 
 // Cierre de jornada (ARQUITECTURA.md, A3c; antes en lib/informes.ts). Lo usan el TPV y el panel.

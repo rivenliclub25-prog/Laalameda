@@ -1,7 +1,7 @@
 import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError } from '@/plataforma/lib/ticketErrors';
 import { csvEuros, saveCsv, toCsv } from '@/plataforma/lib/csv';
-import { METODOS, TIPOS_PROMO, devueltoVenta, type Venta } from '@/lib/pos';
+import { METODOS, TIPOS_PROMO, devueltoVenta, type Venta } from '@/areas/operacion/tpv';
 import { isoDate } from '@/plataforma/lib/formato';
 import type { ResumenCaja, Cierre } from '@/areas/operacion/caja';
 

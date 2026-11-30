@@ -4,7 +4,7 @@ import { Modal } from '@/plataforma/ui/Modal';
 import { siteConfig } from '@/plataforma/lib/sitio';
 import { printArea } from '@/plataforma/lib/imprimir';
 import { formatEuros } from '@/plataforma/lib/formato';
-import type { DatosPrecuenta } from '@/lib/precuenta';
+import type { DatosPrecuenta } from '@/areas/operacion/mesas/precuentaDatos';
 
 const hora = (iso: string) => new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
 

@@ -1,4 +1,4 @@
-import { devueltoVenta, type Metodo, type Venta, type VentaResultado } from '@/lib/pos';
+import { devueltoVenta, type Metodo, type Venta, type VentaResultado } from '@/areas/operacion/tpv/pos';
 
 /** Lo que sale en el justificante de pago (no es una factura: el TPV no emite tickets fiscales, POS.md D1). */
 export interface DatosJustificante {

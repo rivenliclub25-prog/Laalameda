@@ -7,11 +7,11 @@ import { PromosSection } from '@/areas/gestion/carta/admin/PromosSection';
 import { AnuncioAjustes } from '@/areas/web/anuncio/admin/AnuncioAjustes';
 import { CartaSection } from '@/areas/gestion/carta/admin/CartaSection';
 import { VentasSection } from '@/areas/gestion/informes/admin/VentasSection';
-import { MesasSection } from '@/components/admin/MesasSection';
+import { MesasSection } from '@/areas/operacion/mesas/admin/MesasSection';
 import { TicketsSection } from '@/areas/club/tickets/admin/TicketsSection';
 import { StatsSection } from '@/areas/club/tickets/admin/StatsSection';
 import { RentabilidadSection } from '@/areas/gestion/rentabilidad/admin/RentabilidadSection';
-import { EventosSection } from '@/components/admin/EventosSection';
+import { EventosSection } from '@/areas/operacion/eventos/admin/EventosSection';
 import { fetchAdminUsers, type AdminUser } from '@/areas/club/socios';
 import { getHashParams } from '@/plataforma/app/router';
 

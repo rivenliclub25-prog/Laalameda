@@ -4,9 +4,9 @@ import { focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
 import { siteConfig } from '@/plataforma/lib/sitio';
 import { printArea } from '@/plataforma/lib/imprimir';
-import { METODOS } from '@/lib/pos';
+import { METODOS } from '@/areas/operacion/tpv';
 import { formatEuros } from '@/plataforma/lib/formato';
-import { fechaLarga, horaCorta, nombreItem, textoWhatsApp, type Evento } from '@/lib/eventos';
+import { fechaLarga, horaCorta, nombreItem, textoWhatsApp, type Evento } from '@/areas/operacion/eventos/eventos';
 
 /**
  * Hoja del acuerdo para el cliente (EVENTOS.md, EV-D12): se imprime como la hoja de cierre (solo este
