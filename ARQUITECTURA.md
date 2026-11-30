@@ -8,7 +8,7 @@ Este documento define **cómo se organiza el código** de La Alameda, que ya no 
 - La reorganización se hace por fases (sección 8). Antes de cada fase se propone el plan de archivos y se espera aprobación.
 - **Toda fase nueva** (inventario, gastos, comandas…) empieza mirando la sección 6, «Dónde va cada cosa».
 
-Última actualización: 2026-11-30 · Estado: **A0 cerrada. A1, A1b, A2, A3a, A3b y A3c probadas en PRUEBAS** (en `staging`, sin publicar en `main`). **A3d (área operación) programada** en `arq-a3d-operacion`, pendiente de probar en PRUEBAS. Siguiente: plan de A3e (panel).
+Última actualización: 2026-11-30 · Estado: **A0 cerrada. A1, A1b, A2 y A3a–A3d probadas en PRUEBAS** (en `staging`, sin publicar en `main`). **A3e (panel) programada** en `arq-a3e-panel`, pendiente de probar en PRUEBAS. Con A3e la estructura nueva queda completa. Siguiente: publicar en `main` y después A4 (partir los archivos gigantes) y A5 (`docs/` y regla de ESLint).
 
 ---
 
@@ -214,7 +214,7 @@ Al moverlos (A5) se actualizan en el mismo PR todos los enlaces y rutas que los 
 | **A1** ✅ | Plataforma: `plataforma/app`, `plataforma/sesion`, `plataforma/ui`, `plataforma/lib` (con `formato.ts` y `sitio.ts` nuevos, hechos con funciones que se mueven tal cual desde otros archivos). **Solo mover** | A0 |
 | **A1b** ✅ | Carga diferida (`lazy()`) por área en el router. Cambia cómo arranca la web, por eso va en su propio PR | A1 |
 | **A2** 🟡 | Núcleo: `nucleo/catalogo` con los datos y cálculos de carta, promos, ajustes, y **ingredientes y recetas sacados de Rentabilidad**. Sin pantallas (A-D11). `ticketErrors.ts` a `plataforma/lib` | A1 · **antes de empezar Inventario** |
-| **A3** | Un área por PR, de menos a más riesgo: **A3a** ✅ web → **A3b** ✅ club → **A3c** ✅ gestión → **A3d** 🟡 operación → **A3e** panel (`panel/` y cada pestaña con `lazy()`, en su propio PR porque cambia la carga) | A2 |
+| **A3** | Un área por PR, de menos a más riesgo: **A3a** ✅ web → **A3b** ✅ club → **A3c** ✅ gestión → **A3d** ✅ operación → **A3e** 🟡 panel (`panel/` y cada pestaña con `lazy()`, en su propio PR porque cambia la carga) | A2 |
 | **A4** | Partir los archivos gigantes (`PromosSection`, `MesasPanel`, `CartaSection`) dentro de su módulo. **Nunca en el mismo PR que un movimiento** | A3 |
 | **A5** | `docs/` con la estructura de la sección 7, y regla de ESLint (`no-restricted-imports`) en «Comprobaciones» para que nadie se salte la sección 4 | A3 |
 
@@ -245,7 +245,7 @@ Las fases nuevas del negocio (caja, inventario, gastos, comandas) **se empiezan 
 | `areas/gestion/informes` ✅ (A3c) | `informes.ts` (informe de un periodo y CSV), `informeTiempo.ts`; `admin/`: `VentasSection`, `InformesView`, `VentasTiempo`, `CierresView` (el admin revisando cierres; usa la hoja del cierre por la puerta de caja) |
 | `areas/gestion/rentabilidad` ✅ (A3c) | `rentabilidad.ts`, `exportarRentabilidad.ts`, `emparejar.ts`; `admin/RentabilidadSection`; `components/`: las vistas (Resumen, Productos, Promos, Ingredientes, Importar, Ajustes), los modales, `RecetaEditor`, `useReceta`, `Etiqueta`. Puerta: sus funciones, `Etiqueta`, `RecetaEditor` y `useReceta` (los usa Carta) |
 | `plataforma/lib` (A3c) | `imprimir.ts` (`printArea()`, de `lib/informes.ts`; lo usan el TPV, los eventos y el panel) |
-| `panel/` | `pages/AdminPage.tsx` |
+| `panel/` ✅ (A3e) | `PanelPage.tsx` (antes `pages/AdminPage.tsx`): el menú del panel; cada pestaña se descarga al abrirla. Al entrar en Socios se descargan unos 30 kB en vez de 292 kB |
 
 **Nombres en minúscula y mayúscula** (A3d): en una misma carpeta no puede haber `Justificante.tsx` y `justificante.ts`, porque Windows no distingue mayúsculas y el import sin extensión es ambiguo. Los archivos de datos llevan el sufijo `Datos` (`justificanteDatos.ts`, `precuentaDatos.ts`).
 
@@ -336,3 +336,4 @@ El reparto exacto de cada archivo (sobre todo `auth/` y `lib/pos.ts`) se confirm
 - **2026-11-30** — A3a mezclada (PR #47) y **probada en PRUEBAS sin problemas**. Plan de A3b aprobado con la regla operación → club (A-D13). **A3b programada** en `arq-a3b-club`: `cuenta`, `tickets`, `cafe-gratis` y `socios` en `src/areas/club/` con sus puertas; `TicketScanner` de `components/pos` a `club/tickets`; `lib/admin.ts` pasa a `socios.ts`; `GoogleIcon` sale tal cual de `ClubPage`. Desaparecen `src/auth/` y `src/components/club/`. `typecheck`, `lint` y `build` pasan; la portada pesa lo mismo (456 kB). Pendiente de probar en PRUEBAS.
 - **2026-11-30** — A3b mezclada (PR #49) y **probada en PRUEBAS sin problemas**. Plan de A3c aprobado. **A3c programada** en `arq-a3c-gestion`: `carta`, `informes` y `rentabilidad` en `src/areas/gestion/` con sus puertas. `lib/informes.ts` se parte: el cierre de jornada va ya a `areas/operacion/caja/cierre.ts` (lo usa el TPV; operación no puede depender de gestión), `printArea()` a `plataforma/lib/imprimir.ts` y el informe y los CSV se quedan en gestión (con una copia igual del ayudante `rpc()`). `CierresView` va a gestión, no a caja. `typecheck`, `lint` y `build` pasan; la portada y el total de JavaScript pesan lo mismo. Pendiente de probar en PRUEBAS.
 - **2026-11-30** — A3c mezclada (PR #50) y **probada en PRUEBAS sin problemas**. Plan de A3d aprobado. **A3d programada** en `arq-a3d-operacion`: `tpv`, `mesas`, `pedidos`, `caja` y `eventos` en `src/areas/operacion/` con sus puertas; `lib/justificante.ts` y `lib/precuenta.ts` pasan a `justificanteDatos.ts` y `precuentaDatos.ts` (choque de mayúsculas en Windows). Desaparecen `src/components/` y `src/lib/`; en `src/pages/` solo queda `AdminPage` (A3e). `typecheck`, `lint` y `build` pasan; portada, página de la mesa y total de JavaScript iguales. Pendiente de probar en PRUEBAS.
+- **2026-11-30** — A3d mezclada (PR #51) y **probada en PRUEBAS sin problemas**. Plan de A3e aprobado. **A3e programada** en `arq-a3e-panel`, en dos commits: (1) `pages/AdminPage.tsx` pasa a `panel/PanelPage.tsx` y desaparece `src/pages/`; (2) cada pestaña se carga con `lazyPagina` dentro de `PaginaDiferida` (una por pestaña: su «Cargando…» y su aviso). `lazyPagina` acepta componentes con props (mismo límite de tipo que `React.lazy`). Al entrar en el panel por Socios: unos 30 kB en vez de 292 kB; Rentabilidad (82 kB) solo al abrirla. `typecheck`, `lint` y `build` pasan. Pendiente de probar en PRUEBAS.

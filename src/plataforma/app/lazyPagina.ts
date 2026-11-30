@@ -10,7 +10,9 @@ import { lazy, type ComponentType } from 'react';
  */
 const CLAVE = 'alameda-recarga-por-version';
 
-export function lazyPagina<K extends string, M extends Record<K, ComponentType>>(cargar: () => Promise<M>, nombre: K) {
+/** Sirve para páginas sin props y para pestañas del panel que reciben datos (A3e). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- el mismo límite que pide React.lazy
+export function lazyPagina<K extends string, C extends ComponentType<any>>(cargar: () => Promise<Record<K, C>>, nombre: K) {
   return lazy(async () => {
     try {
       const modulo = await cargar();
