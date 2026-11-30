@@ -8,7 +8,7 @@ Este documento define **cómo se organiza el código** de La Alameda, que ya no 
 - La reorganización se hace por fases (sección 8). Antes de cada fase se propone el plan de archivos y se espera aprobación.
 - **Toda fase nueva** (inventario, gastos, comandas…) empieza mirando la sección 6, «Dónde va cada cosa».
 
-Última actualización: 2026-11-30 · Estado: **A0–A3e publicadas en producción** (PR #53). **A4 (A4a, A4b, A4c) probada en PRUEBAS.** **A5a (documentos a `docs/`) programada** en `arq-a5a-docs`, pendiente de revisar. Siguiente: A5b (regla de ESLint).
+Última actualización: 2026-11-30 · Estado: **reorganización terminada (A0–A5).** A0–A3e en producción (PR #53); A4 probada en PRUEBAS; **A5a (documentos a `docs/`) y A5b (regla de ESLint) programadas**, pendientes de revisar. Siguiente: publicar A4 + A5 en `main` con el bar cerrado.
 
 ---
 
@@ -96,6 +96,8 @@ El club queda por debajo de las otras tres áreas (A-D13): web, operación y ges
    - **La puerta es ligera:** `index.ts` exporta llamadas a Supabase, tipos, cálculos y piezas pequeñas. **Nunca** una pestaña del panel ni una página entera, porque arrastraría código pesado a quien solo quiere un tipo y rompería la carga diferida.
    - **Única excepción:** el router (`plataforma/app`) y el panel (`panel/`) cargan las páginas (`pages/`) y las pestañas (`admin/`) de cada módulo directamente, siempre con `lazy()`.
 5. **Todas las áreas pueden usar el marco de la web** (`areas/web/marco`: `Navbar`, `Footer` y `PageShell`, el header y el footer de cada página), y **nada más de la web** (A-D12). Lo usan el club, el TPV, la mesa, el panel y canjear.
+**Las vigila ESLint (A5b):** `eslint.config.js` tiene un bloque `no-restricted-imports` por módulo, con estas reglas. `npm run lint` (y las «Comprobaciones» de cada PR) falla si alguien importa lo que no debe, con un mensaje que cita esta sección. Los módulos se leen de las carpetas: uno nuevo queda vigilado sin tocar la configuración. No vigila los `import()` dinámicos (solo los usan el router y el panel).
+
 6. **`plataforma/app` es el cableado:** `main.tsx`, `App.tsx` y el router pueden importar de todas las áreas para montarlas (proveedor de sesión, rutas protegidas, páginas con `lazy()`). Es la única pieza de plataforma con esa excepción.
 
 ---
@@ -216,7 +218,7 @@ docs/
 | **A2** 🟡 | Núcleo: `nucleo/catalogo` con los datos y cálculos de carta, promos, ajustes, y **ingredientes y recetas sacados de Rentabilidad**. Sin pantallas (A-D11). `ticketErrors.ts` a `plataforma/lib` | A1 · **antes de empezar Inventario** |
 | **A3** | Un área por PR, de menos a más riesgo: **A3a** ✅ web → **A3b** ✅ club → **A3c** ✅ gestión → **A3d** ✅ operación → **A3e** ✅ panel (`panel/` y cada pestaña con `lazy()`, en su propio PR porque cambia la carga) | A2 |
 | **A4** ✅ | **A4a** ✅ Carta → **A4b** ✅ Promos → **A4c** ✅ Mesas. Partir los archivos gigantes (`PromosSection`, `MesasPanel`, `CartaSection`) dentro de su módulo. **Nunca en el mismo PR que un movimiento** | A3 |
-| **A5** 🟡 | **A5a** 🟡 `docs/` → **A5b** regla de ESLint. `docs/` con la estructura de la sección 7, y regla de ESLint (`no-restricted-imports`) en «Comprobaciones» para que nadie se salte la sección 4 | A3 |
+| **A5** 🟡 | **A5a** 🟡 `docs/` → **A5b** 🟡 regla de ESLint. `docs/` con la estructura de la sección 7, y regla de ESLint (`no-restricted-imports`) en «Comprobaciones» para que nadie se salte la sección 4 | A3 |
 
 Las fases nuevas del negocio (caja, inventario, gastos, comandas) **se empiezan ya en su carpeta**, aunque la reorganización no haya terminado.
 
@@ -284,7 +286,7 @@ El reparto exacto de cada archivo (sobre todo `auth/` y `lib/pos.ts`) se confirm
 - **Decisión:** se sacan de Rentabilidad a `nucleo/catalogo` en A2, antes de empezar Inventario.
 
 #### A-D6 — Regla de ESLint para las dependencias
-- **Estado:** 🟢 Decidida (2026-11-30)
+- **Estado:** 🟢 Decidida (2026-11-30) · ✅ Hecha en A5b
 - **Decisión:** `no-restricted-imports` en A5, dentro de `npm run lint`, que ya corre en «Comprobaciones»: el PR falla si alguien se salta la sección 4.
 
 #### A-D7 — Eventos en operación
@@ -341,3 +343,4 @@ El reparto exacto de cada archivo (sobre todo `auth/` y `lib/pos.ts`) se confirm
 - **2026-11-30** — A4a mezclada (PR #54) y **probada en PRUEBAS sin problemas**. **A4b programada** en `arq-a4b-promos`: `admin/PromosSection.tsx` (1.129 líneas) se parte en `components/` (`AjustesJornada`, `Franjas`, `NuevaPromo`, `PromoEditor` con su margen, `promosComun.ts`); cada pieza se mueve tal cual, solo se añade `export`. La pestaña queda en 275 líneas; `PromoEditor.tsx` sigue en 569 porque es una sola función grande (partirla por dentro sería cambiar código). `typecheck`, `lint` y `build` pasan; el total de JavaScript es igual. Pendiente de probar en PRUEBAS.
 - **2026-11-30** — A4b mezclada (PR #55) y **probada en PRUEBAS sin problemas**. **A4c programada** en `arq-a4c-mesas`, en dos commits: (1) `MesasPanel.tsx` (1.114 líneas) se parte en `components/` (`CuentaView`, `PagoSeparadoModal`, `AddLinesModal`, `MotivoModal`, `DetallePromo`, `comun.ts`), tal cual con `export`; la cuadrícula queda en 193 líneas; (2) Mesas deja de usar código de Eventos: `DatosEventoTPV` pasa a `eventos/pos` y `CuentaView` lo recibe como `cabecera`. `typecheck`, `lint` (sin avisos) y `build` pasan; el total de JavaScript es igual. Pendiente de probar en PRUEBAS.
 - **2026-11-30** — A4c mezclada (PR #56) y **probada en PRUEBAS sin problemas**: A4 cerrada. Plan de A5 aprobado (A5a documentos, A5b regla de ESLint; ensayo previo de las reglas contra el código: sin infracciones). **A5a programada** en `arq-a5a-docs`: `POS.md` y `EVENTOS.md` a `docs/operacion/`, `RENTABILIDAD.md` a `docs/gestion/`, `TICKETS.md` a `docs/club/`, `ENTORNOS.md`, `COPIAS.md` y `GUIA-EDICION.md` a `docs/equipo/` (con `git mv`); `docs/web/WEB.md` nuevo con los cambios pequeños ya hechos (Café gratis, barra de anuncio); tabla «Documentos» en `README.md` y sección en `CONTEXT.MD`.
+- **2026-11-30** — **A5b programada** en `arq-a5b-eslint`: `eslint.config.js` con un bloque `no-restricted-imports` por módulo (plataforma, núcleo y cada módulo de cada área) que vigila la sección 4: qué área puede usar a cuál, solo el marco de la web, nada del panel y solo la puerta de otro módulo. El código actual cumple todas las reglas. Probado metiendo 7 imports prohibidos a propósito (uno por regla): `lint` los marca todos con su mensaje y el uso permitido del marco no salta; se quitaron. Con A5b termina la reorganización.
