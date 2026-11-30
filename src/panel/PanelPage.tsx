@@ -2,18 +2,22 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 're
 import { BarChart3, BookOpen, Calculator, CalendarDays, LayoutGrid, Megaphone, Receipt, Ticket as TicketIcon, Users } from 'lucide-react';
 import { PageShell } from '@/areas/web/marco';
 import { focusRing } from '@/plataforma/ui/FormControls';
-import { SociosSection } from '@/areas/club/socios/admin/SociosSection';
-import { PromosSection } from '@/areas/gestion/carta/admin/PromosSection';
-import { AnuncioAjustes } from '@/areas/web/anuncio/admin/AnuncioAjustes';
-import { CartaSection } from '@/areas/gestion/carta/admin/CartaSection';
-import { VentasSection } from '@/areas/gestion/informes/admin/VentasSection';
-import { MesasSection } from '@/areas/operacion/mesas/admin/MesasSection';
-import { TicketsSection } from '@/areas/club/tickets/admin/TicketsSection';
-import { StatsSection } from '@/areas/club/tickets/admin/StatsSection';
-import { RentabilidadSection } from '@/areas/gestion/rentabilidad/admin/RentabilidadSection';
-import { EventosSection } from '@/areas/operacion/eventos/admin/EventosSection';
 import { fetchAdminUsers, type AdminUser } from '@/areas/club/socios';
 import { getHashParams } from '@/plataforma/app/router';
+import { lazyPagina } from '@/plataforma/app/lazyPagina';
+import { PaginaDiferida } from '@/plataforma/app/PaginaDiferida';
+
+// Cada pestaña se descarga al abrirla (ARQUITECTURA.md, A3e): quien solo mira Socios no descarga Rentabilidad.
+const SociosSection = lazyPagina(() => import('@/areas/club/socios/admin/SociosSection'), 'SociosSection');
+const PromosSection = lazyPagina(() => import('@/areas/gestion/carta/admin/PromosSection'), 'PromosSection');
+const AnuncioAjustes = lazyPagina(() => import('@/areas/web/anuncio/admin/AnuncioAjustes'), 'AnuncioAjustes');
+const CartaSection = lazyPagina(() => import('@/areas/gestion/carta/admin/CartaSection'), 'CartaSection');
+const VentasSection = lazyPagina(() => import('@/areas/gestion/informes/admin/VentasSection'), 'VentasSection');
+const MesasSection = lazyPagina(() => import('@/areas/operacion/mesas/admin/MesasSection'), 'MesasSection');
+const TicketsSection = lazyPagina(() => import('@/areas/club/tickets/admin/TicketsSection'), 'TicketsSection');
+const StatsSection = lazyPagina(() => import('@/areas/club/tickets/admin/StatsSection'), 'StatsSection');
+const RentabilidadSection = lazyPagina(() => import('@/areas/gestion/rentabilidad/admin/RentabilidadSection'), 'RentabilidadSection');
+const EventosSection = lazyPagina(() => import('@/areas/operacion/eventos/admin/EventosSection'), 'EventosSection');
 
 type Seccion = 'socios' | 'carta' | 'promos' | 'mesas' | 'tickets' | 'ventas' | 'eventos' | 'estadisticas' | 'rentabilidad';
 
@@ -133,28 +137,31 @@ export function PanelPage() {
         </div>
 
         <div id={`panel-admin-${seccion}`} role="tabpanel" aria-labelledby={`tab-admin-${seccion}`} className="mt-6">
-          {seccion === 'socios' && (
-            <SociosSection
-              users={users}
-              setUsers={setUsers}
-              loading={loadingUsers}
-              error={usersError}
-              onReload={loadUsers}
-            />
-          )}
-          {seccion === 'carta' && <CartaSection />}
-          {seccion === 'promos' && (
-            <>
-              <AnuncioAjustes />
-              <PromosSection />
-            </>
-          )}
-          {seccion === 'mesas' && <MesasSection />}
-          {seccion === 'tickets' && <TicketsSection users={users} />}
-          {seccion === 'ventas' && <VentasSection users={users} />}
-          {seccion === 'eventos' && <EventosSection users={users} />}
-          {seccion === 'estadisticas' && <StatsSection />}
-          {seccion === 'rentabilidad' && <RentabilidadSection />}
+          {/* key: cada pestaña con su propio «Cargando…» y su propio aviso si falla. */}
+          <PaginaDiferida key={seccion}>
+            {seccion === 'socios' && (
+              <SociosSection
+                users={users}
+                setUsers={setUsers}
+                loading={loadingUsers}
+                error={usersError}
+                onReload={loadUsers}
+              />
+            )}
+            {seccion === 'carta' && <CartaSection />}
+            {seccion === 'promos' && (
+              <>
+                <AnuncioAjustes />
+                <PromosSection />
+              </>
+            )}
+            {seccion === 'mesas' && <MesasSection />}
+            {seccion === 'tickets' && <TicketsSection users={users} />}
+            {seccion === 'ventas' && <VentasSection users={users} />}
+            {seccion === 'eventos' && <EventosSection users={users} />}
+            {seccion === 'estadisticas' && <StatsSection />}
+            {seccion === 'rentabilidad' && <RentabilidadSection />}
+          </PaginaDiferida>
         </div>
       </div>
     </PageShell>
