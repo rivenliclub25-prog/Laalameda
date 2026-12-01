@@ -24,7 +24,7 @@ import { EventosPanel } from '@/areas/operacion/eventos';
 import { VentaHecha } from '@/areas/operacion/tpv/VentaHecha';
 import { JustificanteModal } from '@/areas/operacion/tpv/Justificante';
 import { justificanteDeVenta, lugarDeVenta } from '@/areas/operacion/tpv/justificanteDatos';
-import { CierreJornadaModal } from '@/areas/operacion/caja';
+import { CajaProvider, CierreJornadaModal, EstadoCajaTpv, useAsegurarCaja } from '@/areas/operacion/caja';
 import { TicketPromoModal, type TicketElegido } from '@/areas/operacion/tpv/TicketPromoModal';
 import {
   useCatalog,
@@ -215,24 +215,29 @@ export function PosPage() {
 
   if (completa) {
     return (
+      <CajaProvider>
       <main className="min-h-[100dvh] bg-marfil px-3 pb-4 pt-3 sm:px-5">
         <header className="mb-4 flex flex-wrap items-center gap-3 border-b border-piedra/50 pb-3">
           <h1 className="font-display text-2xl font-semibold text-vino">TPV</h1>
           {pestanas}
+          <EstadoCajaTpv />
           <div className="ml-auto">{botones}</div>
         </header>
         {contenido}
       </main>
+      </CajaProvider>
     );
   }
 
   return (
+    <CajaProvider>
     <PageShell>
       <div className="mx-auto max-w-container">
         <header className="flex items-start justify-between gap-4">
           <div>
             <div className="eyebrow text-vino">Personal del bar</div>
             <h1 className="mt-2 font-display text-[2.2rem] font-semibold leading-[1.05] text-vino sm:text-[2.6rem]">TPV</h1>
+            <EstadoCajaTpv className="mt-2" />
           </div>
           <div className="mt-1">{botones}</div>
         </header>
@@ -241,6 +246,7 @@ export function PosPage() {
         {contenido}
       </div>
     </PageShell>
+    </CajaProvider>
   );
 }
 
@@ -272,6 +278,7 @@ function VentaRapidaPanel({
   const [sheetOpen, setSheetOpen] = useState(false);
   const [recargaUltimas, setRecargaUltimas] = useState(0);
   const chargingRef = useRef(false);
+  const asegurarCaja = useAsegurarCaja();
 
   useScrollLock(sheetOpen);
   const closeDone = useCallback(() => setDone(null), []);
@@ -329,6 +336,11 @@ function VentaRapidaPanel({
   const charge = async () => {
     if (chargingRef.current || cart.length === 0 || !metodo) return;
     chargingRef.current = true;
+    // Caja C1: la primera venta del día pide iniciar la caja.
+    if (!(await asegurarCaja())) {
+      chargingRef.current = false;
+      return;
+    }
     setCharging(true);
     setError(null);
     const clientTotal = total;

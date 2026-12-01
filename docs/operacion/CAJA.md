@@ -8,7 +8,7 @@ Especificación viva del módulo **Caja** (área **operación**, `src/areas/oper
 - No se programa ninguna fase hasta que estén 🟢 las decisiones de las que depende.
 - Cada fase: plan de archivos → aprobación → código → prueba en PRUEBAS → producción con aprobación (con el bar cerrado: después hay que recargar el TPV).
 
-Última actualización: 2026-12-01 · Estado: **C0 (decisiones) en curso.** Nada programado.
+Última actualización: 2026-12-01 · Estado: **C0 cerrada; C1 (apertura) programada**, pendiente de probar en PRUEBAS. C2 y C3 sin empezar.
 
 ---
 
@@ -36,14 +36,14 @@ descuadre = efectivo contado − (efectivo cobrado − efectivo devuelto)
 
 ## 2. Cómo funcionará (propuesta)
 
-### Al entrar al TPV por la mañana
+### Antes de la primera venta del día
 
-1. El camarero entra con su usuario y abre el TPV (`#/pos`).
-2. Si la **jornada de hoy no tiene la caja abierta**, sale una ventana a pantalla completa, **«Abrir caja»**, antes que nada:
+1. El camarero entra con su usuario y abre el TPV (`#/pos`). La cabecera dice «Caja sin iniciar · Iniciar caja».
+2. Si la **jornada de hoy no tiene la caja abierta**, al intentar la primera venta (abrir una mesa o un puesto de barra, aceptar un pedido de la mesa, cobrar o cobrar una venta rápida) sale la ventana **«Iniciar caja»**; al abrirla, la venta sigue sola. También se puede abrir antes desde el botón de la cabecera o desde **Panel → Ventas → Cierres → «Iniciar caja»** (junto a «Cerrar jornada»):
    - «¿Cuánto efectivo hay en la caja?» con el importe propuesto: **lo que se dejó de fondo en el último cierre** (C-D7).
    - Opcional: **contar por billetes y monedas** (50 €, 20 €, 10 €, 5 €, 2 €, 1 €, 0,50 €…), que suma solo.
    - Si el importe no coincide con el fondo que se dejó, la ventana lo dice («Ayer se dejaron 150 €; hoy cuentas 140 €») y pide una nota.
-   - Botón **«Abrir caja con X €»**.
+   - Botón **«Iniciar caja con X €»**.
 3. Hasta que no se abre, **el TPV no deja vender ni cobrar**. Lo comprueba también la base de datos, no solo la pantalla (C-D1).
 
 ### Durante el día
@@ -109,11 +109,11 @@ Migraciones con el área en el nombre: `…_operacion_caja_apertura.sql`.
 
 ## 5. Decisiones
 
-### Pendientes (C0)
+### 🟢 Decididas (2026-12-01, aprobadas por el dueño)
 
-| Id | Decisión | Recomendación |
+| Id | Decisión | Qué se hace |
 |---|---|---|
-| C-D1 | **Qué se bloquea sin caja abierta** | Todo cobro y la venta rápida, comprobado en la base de datos. En pantalla, el TPV entero muestra la ventana de apertura. Los socios pueden seguir mandando pedidos desde la mesa, pero no se aceptan ni se cobran hasta abrir |
+| C-D1 | **Qué se bloquea sin caja abierta** | En la base de datos: todo cobro (cualquier insert en `sales`), abrir una cuenta de mesa o de barra desde el TPV y aceptar una ronda pedida desde la mesa (`CAJA_NO_ABIERTA`). En pantalla, la ventana sale **al intentar la primera venta** (mesa, barra o venta rápida), no al entrar al TPV; el dueño lo pidió así. Los socios pueden seguir mandando pedidos desde la mesa |
 | C-D2 | **Quién abre la caja** | Cualquier camarero o admin |
 | C-D3 | **Desglose por billetes y monedas** | Opcional: una calculadora que ayuda a contar; lo que se guarda es el total (y el desglose, si se usó) |
 | C-D4 | **Corregir una apertura mal hecha** | Solo un admin, con motivo; queda la versión anterior |
@@ -140,7 +140,7 @@ Migraciones con el área en el nombre: `…_operacion_caja_apertura.sql`.
 | Fase | Contenido | Depende de | Hecha cuando… |
 |---|---|---|---|
 | **C0** Decisiones | Este documento | — | Todas las de §5 en 🟢 |
-| **C1** Apertura | `caja_aperturas`, `pos_abrir_caja`, `pos_estado_caja`, bloqueo del cobro, ventana «Abrir caja» en el TPV, cabecera «Caja abierta», el cierre suma la apertura y guarda el fondo de mañana, efectivo contado obligatorio | C-D1, D2, D3, D4, D6, D7, D8, D9, D10 | En PRUEBAS: sin abrir no se puede cobrar (ni desde la consola); con 150 € de apertura y 620 € en efectivo, el cierre espera 770 € y cuadra al contar 770 € |
+| **C1** Apertura · 🟡 programada | `caja_aperturas`, `pos_abrir_caja`, `pos_estado_caja`, bloqueo del cobro, ventana «Abrir caja» en el TPV, cabecera «Caja abierta», el cierre suma la apertura y guarda el fondo de mañana, efectivo contado obligatorio | C-D1, D2, D3, D4, D6, D7, D8, D9, D10 | En PRUEBAS: sin abrir no se puede cobrar (ni desde la consola); con 150 € de apertura y 620 € en efectivo, el cierre espera 770 € y cuadra al contar 770 € |
 | **C2** Movimientos | `caja_movimientos`, «Meter / Sacar efectivo» en el TPV, el cierre los suma | C1, C-D5 | Un pago de 40 € al proveedor no sale como descuadre |
 | **C3** Arqueo | Panel → Cierres: apertura, movimientos, esperado, contado, descuadre; informe de descuadres por día y por persona, CSV | C1 | El admin ve en una pantalla qué días no cuadraron y por cuánto |
 
@@ -150,4 +150,5 @@ Migraciones con el área en el nombre: `…_operacion_caja_apertura.sql`.
 
 ## Historial
 
+- **2026-12-01** — **C1 programada** (rama `caja-apertura`). El dueño aprobó las decisiones y pidió que la ventana salga en la primera venta (no al entrar al TPV) y un botón «Iniciar caja» junto a «Cerrar jornada». Migración `20261201120000_operacion_caja_apertura.sql`: tabla `caja_aperturas` (inmutable, con versión), `pos_estado_caja`, `pos_abrir_caja`, `admin_corregir_apertura`, bloqueo con disparadores en `sales`, `orders` y `order_items` (no se reescriben las funciones de cobro de Eventos), `pos_cerrar_jornada` con el fondo para mañana y el efectivo contado obligatorio, y `pos_estado_jornada` con la apertura. Pantalla: `operacion/caja` (`apertura.ts`, `AbrirCaja.tsx`, `CajaGuard.tsx`), aviso en `CuentaView` y en la venta rápida, cabecera del TPV, cierre con apertura y fondo, CSV de cierres con dos columnas nuevas. `supabase/pruebas/reiniciar.sql` también vacía las aperturas.
 - **2026-12-01** — Creado el documento con el problema (el cierre no conoce el fondo inicial), la propuesta (abrir caja al entrar al TPV, movimientos, fondo para mañana), el modelo de datos, las decisiones C-D1 a C-D10 con recomendación y las fases C0–C3. Rama `caja-apertura` desde `staging`. Nada programado.

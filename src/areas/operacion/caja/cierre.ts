@@ -66,6 +66,9 @@ export interface Cierre {
   descuadre_centimos: number | null;
   notas: string | null;
   resumen: ResumenCaja;
+  /** Caja C1: con cuánto se abrió (null en jornadas sin apertura) y cuánto se dejó para mañana. */
+  apertura_centimos?: number | null;
+  fondo_siguiente_centimos?: number | null;
 }
 
 export interface EstadoJornada {
@@ -76,6 +79,8 @@ export interface EstadoJornada {
   ultimo_cierre: Cierre | null;
   ventas_despues_del_cierre: number;
   neto_despues_del_cierre_centimos: number;
+  /** Caja C1: efectivo de apertura de la jornada (null si no se abrió). */
+  apertura_centimos?: number | null;
 }
 
 export interface JornadaSinCerrar {
@@ -96,12 +101,17 @@ export const fetchJornadasSinCerrar = () => rpc<JornadaSinCerrar[]>('pos_jornada
 
 export const fetchEstadoJornada = (jornada: string) => rpc<EstadoJornada>('pos_estado_jornada', { p_jornada: jornada });
 
-export const cerrarJornada = (jornada: string, efectivoContado: number | null, notas: string | null) =>
+export const cerrarJornada = (jornada: string, efectivoContado: number, notas: string | null, fondoSiguiente: number | null) =>
   rpc<Cierre>('pos_cerrar_jornada', {
     p_jornada: jornada,
     p_efectivo_contado_centimos: efectivoContado,
     p_notas: notas,
+    p_fondo_siguiente_centimos: fondoSiguiente,
   });
+
+/** Efectivo que debería haber en la caja: apertura + efectivo cobrado − devuelto (CAJA.md). */
+export const efectivoEsperado = (resumen: ResumenCaja, aperturaCentimos: number | null | undefined) =>
+  (aperturaCentimos ?? 0) + resumen.por_metodo.efectivo.neto_centimos;
 
 export async function fetchCierres(limit = 60): Promise<{ cierres: Cierre[]; error: string | null }> {
   const { data, error } = await supabase
