@@ -6,6 +6,7 @@ import { METODOS, type Metodo } from '@/areas/operacion/tpv';
 import { formatEuros, parseEurosToCents, formatJornada } from '@/plataforma/lib/formato';
 import {
   cerrarJornada,
+  efectivoEsperado,
   fetchEstadoJornada,
   fetchJornadasSinCerrar,
   textoDescuadre,
@@ -22,19 +23,23 @@ function hora(iso: string) {
 
 /**
  * Hoja del cierre (o del estado de una jornada aún sin cerrar): lo que se imprime y se guarda.
- * Las devoluciones son las hechas ese día; el efectivo esperado es el neto en efectivo.
+ * Las devoluciones son las hechas ese día; el efectivo esperado es la apertura más el neto en efectivo.
  */
 export function HojaCierre({
   jornada,
   resumen,
   cierre,
   cerradoPor,
+  aperturaCentimos,
 }: {
   jornada: string;
   resumen: ResumenCaja;
   cierre?: Cierre | null;
   cerradoPor?: string | null;
+  /** Sin cierre (vista previa): la apertura de la jornada. Con cierre se usa la guardada. */
+  aperturaCentimos?: number | null;
 }) {
+  const apertura = cierre ? (cierre.apertura_centimos ?? null) : (aperturaCentimos ?? null);
   const descuadre = textoDescuadre(cierre?.descuadre_centimos ?? null);
   const fila = (label: string, value: string, strong = false) => (
     <div className={`flex justify-between gap-3 py-1 ${strong ? 'font-semibold text-carbon' : ''}`}>
@@ -93,7 +98,9 @@ export function HojaCierre({
         {resumen.anuladas > 0 && fila(`Líneas anuladas (${resumen.anuladas})`, formatEuros(resumen.anuladas_centimos))}
       </dl>
       <dl className="mt-3 rounded-r-sm bg-piedra-suave/60 px-3 py-2">
-        {fila('Efectivo que debería haber', formatEuros(resumen.por_metodo.efectivo.neto_centimos), true)}
+        {apertura !== null && fila('Fondo de apertura', formatEuros(apertura))}
+        {apertura !== null && fila('+ Efectivo cobrado − devuelto', formatEuros(resumen.por_metodo.efectivo.neto_centimos))}
+        {fila('Efectivo que debería haber', formatEuros(efectivoEsperado(resumen, apertura)), true)}
         {cierre?.efectivo_contado_centimos !== null && cierre?.efectivo_contado_centimos !== undefined && (
           <>
             {fila('Efectivo contado', formatEuros(cierre.efectivo_contado_centimos))}
@@ -103,6 +110,13 @@ export function HojaCierre({
                 <dd>{descuadre.text}</dd>
               </div>
             )}
+          </>
+        )}
+        {cierre?.fondo_siguiente_centimos !== null && cierre?.fondo_siguiente_centimos !== undefined && (
+          <>
+            {fila('Se deja de fondo para mañana', formatEuros(cierre.fondo_siguiente_centimos))}
+            {cierre.efectivo_contado_centimos !== null &&
+              fila('Se retira', formatEuros(cierre.efectivo_contado_centimos - cierre.fondo_siguiente_centimos))}
           </>
         )}
       </dl>
@@ -120,6 +134,7 @@ export function CierreJornadaModal({ onClose, onClosed }: { onClose: () => void;
   const [error, setError] = useState<string | null>(null);
   const [efectivo, setEfectivo] = useState('');
   const [notas, setNotas] = useState('');
+  const [fondo, setFondo] = useState('');
   const [saving, setSaving] = useState(false);
   const [hecho, setHecho] = useState<Cierre | null>(null);
 
@@ -142,6 +157,10 @@ export function CierreJornadaModal({ onClose, onClosed }: { onClose: () => void;
     setError(null);
     const { data, error: err } = await fetchEstadoJornada(j);
     setEstado(data);
+    // El fondo para mañana propone lo mismo con lo que se abrió.
+    if (data?.apertura_centimos !== null && data?.apertura_centimos !== undefined) {
+      setFondo(formatEuros(data.apertura_centimos).replace(/\s?€/, ''));
+    }
     setError(err);
     setLoading(false);
   }, []);
@@ -151,20 +170,25 @@ export function CierreJornadaModal({ onClose, onClosed }: { onClose: () => void;
   }, [jornada, loadEstado]);
 
   const contado = parseEurosToCents(efectivo);
-  const esperado = estado?.resumen.por_metodo.efectivo.neto_centimos ?? 0;
+  const esperado = estado ? efectivoEsperado(estado.resumen, estado.apertura_centimos) : 0;
+  const fondoCents = parseEurosToCents(fondo);
   const preview = typeof contado === 'number' ? textoDescuadre(contado - esperado) : null;
   const bloqueada = (estado?.mesas_abiertas.length ?? 0) > 0;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!jornada || !estado || bloqueada) return;
-    if (contado === undefined) {
-      setError('Escribe el efectivo como 120,50 o déjalo vacío.');
+    if (typeof contado !== 'number') {
+      setError('Cuenta el efectivo de la caja y escríbelo, por ejemplo 120,50 (0 si está vacía).');
+      return;
+    }
+    if (fondoCents === undefined || (typeof fondoCents === 'number' && fondoCents > contado)) {
+      setError('El fondo para mañana tiene que ser un importe que no supere el efectivo contado.');
       return;
     }
     setSaving(true);
     setError(null);
-    const { data, error: err } = await cerrarJornada(jornada, contado, notas.trim() || null);
+    const { data, error: err } = await cerrarJornada(jornada, contado, notas.trim() || null, fondoCents);
     setSaving(false);
     if (!data) {
       setError(err);
@@ -234,7 +258,7 @@ export function CierreJornadaModal({ onClose, onClosed }: { onClose: () => void;
       ) : (
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="print-area">
-            <HojaCierre jornada={estado.jornada} resumen={estado.resumen} />
+            <HojaCierre jornada={estado.jornada} resumen={estado.resumen} aperturaCentimos={estado.apertura_centimos} />
           </div>
 
           {bloqueada && (
@@ -258,7 +282,7 @@ export function CierreJornadaModal({ onClose, onClosed }: { onClose: () => void;
             <>
               <div>
                 <label htmlFor="cierre-efectivo" className="mb-1 block text-sm font-semibold text-carbon/85">
-                  Efectivo contado en la caja (opcional)
+                  Efectivo contado en la caja
                 </label>
                 <div className="flex items-center overflow-hidden rounded-r-sm border border-carbon/25 bg-white focus-within:border-vino">
                   <input
@@ -272,6 +296,29 @@ export function CierreJornadaModal({ onClose, onClosed }: { onClose: () => void;
                   <span className="px-3 text-carbon/60" aria-hidden="true">€</span>
                 </div>
                 {preview && <p className={`mt-1 text-sm font-semibold ${preview.className}`}>{preview.text}</p>}
+              </div>
+              <div>
+                <label htmlFor="cierre-fondo" className="mb-1 block text-sm font-semibold text-carbon/85">
+                  Se deja de fondo para mañana
+                </label>
+                <div className="flex items-center overflow-hidden rounded-r-sm border border-carbon/25 bg-white focus-within:border-vino">
+                  <input
+                    id="cierre-fondo"
+                    value={fondo}
+                    onChange={(e) => setFondo(e.target.value)}
+                    inputMode="decimal"
+                    placeholder="0,00"
+                    aria-describedby="cierre-fondo-ayuda"
+                    className="min-w-0 flex-1 px-3 py-2.5 text-base outline-none"
+                  />
+                  <span className="px-3 text-carbon/60" aria-hidden="true">€</span>
+                </div>
+                <p id="cierre-fondo-ayuda" className="mt-1 text-xs text-carbon/55">
+                  {typeof contado === 'number' && typeof fondoCents === 'number' && fondoCents <= contado
+                    ? `Se retiran ${formatEuros(contado - fondoCents)}. `
+                    : ''}
+                  Mañana, al iniciar la caja, se propondrá este importe.
+                </p>
               </div>
               <div>
                 <label htmlFor="cierre-notas" className="mb-1 block text-sm font-semibold text-carbon/85">Notas (opcional)</label>

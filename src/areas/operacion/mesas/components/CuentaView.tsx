@@ -14,6 +14,7 @@ import {
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
 import { VentaHecha } from '@/areas/operacion/tpv';
+import { useAsegurarCaja } from '@/areas/operacion/caja';
 import { PrecuentaModal } from '@/areas/operacion/mesas/Precuenta';
 import { precuentaDeCuenta, type DatosPrecuenta } from '@/areas/operacion/mesas/precuentaDatos';
 import { playFeedback } from '@/plataforma/lib/feedback';
@@ -98,6 +99,8 @@ export function CuentaView({
   const [done, setDone] = useState<{ venta: VentaResultado; clientTotal: number } | null>(null);
   const [rechazando, setRechazando] = useState<string | null>(null);
   const busyRef = useRef(false);
+  // Caja C1: la primera venta del día pide iniciar la caja.
+  const asegurarCaja = useAsegurarCaja();
 
   // Las líneas pendientes (rondas de socios sin aceptar) van aparte, arriba.
   const rondas = cuenta ? rondasPendientes(cuenta) : [];
@@ -149,6 +152,7 @@ export function CuentaView({
 
   const cobrar = async () => {
     if (!cuenta || !metodo || busyRef.current) return;
+    if (!(await asegurarCaja())) return;
     busyRef.current = true;
     setBusy(true);
     setError(null);
@@ -236,6 +240,7 @@ export function CuentaView({
                     type="button"
                     disabled={busy}
                     onClick={async () => {
+                      if (!(await asegurarCaja())) return;
                       const ok = await run(() => aceptarRonda(cuenta.id, r.ronda));
                       if (ok) playFeedback('ok', soundOn);
                     }}
@@ -380,6 +385,7 @@ export function CuentaView({
           mesaNombre={mesa.nombre}
           onClose={() => setAdding(false)}
           onConfirm={async (items, requestId) => {
+            if (!cuenta?.id && !(await asegurarCaja())) return false;
             const ok = await run(async () => {
               let orderId = cuenta?.id;
               if (!orderId) {
@@ -489,7 +495,9 @@ export function CuentaView({
             playFeedback('error', soundOn);
             return onChanged();
           }}
-          cobrar={(items, metodoParte, requestId) => cobrarParte(cuenta.id, items, metodoParte, requestId)}
+          cobrar={async (items, metodoParte, requestId) =>
+            (await asegurarCaja()) ? cobrarParte(cuenta.id, items, metodoParte, requestId) : { data: null, error: 'Inicia la caja para poder cobrar.' }
+          }
         />
       )}
 
@@ -509,7 +517,9 @@ export function CuentaView({
             playFeedback('error', soundOn);
             return onChanged();
           }}
-          cobrar={(items, metodoParte, requestId) => cobrarParte(cuenta.id, items, metodoParte, requestId)}
+          cobrar={async (items, metodoParte, requestId) =>
+            (await asegurarCaja()) ? cobrarParte(cuenta.id, items, metodoParte, requestId) : { data: null, error: 'Inicia la caja para poder cobrar.' }
+          }
         />
       )}
 
