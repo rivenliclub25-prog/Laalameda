@@ -92,6 +92,14 @@ const messages: Record<string, string> = {
   JORNADA_INVALIDA: 'Esa jornada no se puede cerrar todavía.',
   RANGO_INVALIDO: 'Revisa las fechas: «desde» debe ir antes que «hasta» (máximo 400 días).',
   CIERRE_INMUTABLE: 'Los cierres de jornada no se pueden modificar.',
+  // Caja (20261201120000_operacion_caja_apertura.sql, docs/operacion/CAJA.md)
+  CAJA_NO_ABIERTA: 'La caja de hoy no está abierta: inicia la caja con el efectivo que hay antes de vender.',
+  CAJA_YA_ABIERTA: 'La caja de hoy ya está abierta.',
+  CAJA_NOTA_OBLIGATORIA: 'El efectivo no coincide con el fondo que se dejó en el último cierre: explica la diferencia en la nota.',
+  CAJA_DESGLOSE_INVALIDO: 'El recuento por billetes y monedas no es válido. Vuelve a contarlo.',
+  CAJA_FONDO_INVALIDO: 'El fondo para mañana no puede ser mayor que el efectivo contado.',
+  CAJA_INMUTABLE: 'Las aperturas de caja no se pueden modificar: un admin puede corregirlas.',
+  EFECTIVO_CONTADO_OBLIGATORIO: 'Cuenta el efectivo de la caja y escríbelo para cerrar.',
   TICKET_EN_VENTA: 'Este ticket se usó en el TPV: anula su línea en la cuenta (vuelve solo a disponible) o, si ya se cobró, haz una devolución.',
 };
 

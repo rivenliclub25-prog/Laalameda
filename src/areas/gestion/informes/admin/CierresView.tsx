@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ClipboardCheck, Download, Loader2, Printer, RefreshCw } from 'lucide-react';
+import { ChevronDown, ClipboardCheck, Download, Loader2, Pencil, Printer, RefreshCw, Wallet } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
-import { CierreJornadaModal, HojaCierre, fetchCierres, textoDescuadre, type Cierre } from '@/areas/operacion/caja';
+import {
+  AbrirCajaModal,
+  CierreJornadaModal,
+  HojaCierre,
+  fetchCierres,
+  fetchEstadoCaja,
+  textoDescuadre,
+  type Cierre,
+  type EstadoCaja,
+} from '@/areas/operacion/caja';
 import type { AdminUser } from '@/areas/club/socios';
 import { formatEuros, formatJornada } from '@/plataforma/lib/formato';
 import { downloadCierresCsv } from '@/areas/gestion/informes/informes';
@@ -14,6 +23,9 @@ export function CierresView({ users }: { users: AdminUser[] }) {
   const [error, setError] = useState<string | null>(null);
   const [abierto, setAbierto] = useState<string | null>(null);
   const [cerrando, setCerrando] = useState(false);
+  // Caja C1: la apertura de la jornada actual se puede hacer también desde aquí, antes de vender.
+  const [caja, setCaja] = useState<EstadoCaja | null>(null);
+  const [abriendo, setAbriendo] = useState<null | 'abrir' | 'corregir'>(null);
 
   const nombre = useMemo(() => {
     const map = new Map(users.map((u) => [u.id, u.nombre || u.email]));
@@ -22,6 +34,7 @@ export function CierresView({ users }: { users: AdminUser[] }) {
 
   const load = useCallback(async () => {
     setLoading(true);
+    fetchEstadoCaja().then(({ data }) => setCaja(data));
     const { cierres: rows, error: err } = await fetchCierres();
     setCierres(rows);
     setError(err);
@@ -43,7 +56,12 @@ export function CierresView({ users }: { users: AdminUser[] }) {
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-carbon/70">Cada cierre guarda el cuadre de caja de su jornada y no se puede modificar.</p>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {caja && !caja.abierta && (
+            <button type="button" onClick={() => setAbriendo('abrir')} className={`btn-outline-vino ${focusRing}`}>
+              <Wallet size={16} aria-hidden="true" /> Iniciar caja
+            </button>
+          )}
           <button type="button" onClick={() => setCerrando(true)} className={`btn-vino ${focusRing}`}>
             <ClipboardCheck size={16} aria-hidden="true" /> Cerrar jornada
           </button>
@@ -55,6 +73,21 @@ export function CierresView({ users }: { users: AdminUser[] }) {
           </button>
         </div>
       </div>
+
+      {caja?.abierta && caja.apertura && (
+        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-carbon/75">
+          <Wallet size={16} className="text-vino" aria-hidden="true" />
+          <span>
+            Caja de hoy abierta con <strong>{formatEuros(caja.apertura.efectivo_centimos)}</strong> a las{' '}
+            {new Date(caja.apertura.abierta_at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
+            {caja.apertura.abierta_por_nombre ? ` por ${caja.apertura.abierta_por_nombre}` : ''}
+            {caja.apertura.version > 1 ? ' (corregida)' : ''}.
+          </span>
+          <button type="button" onClick={() => setAbriendo('corregir')} className={`inline-flex items-center gap-1 rounded-r-sm text-xs font-semibold text-vino hover:underline ${focusRing}`}>
+            <Pencil size={13} aria-hidden="true" /> Corregir
+          </button>
+        </p>
+      )}
 
       {error && (
         <div className="mt-4">
@@ -116,6 +149,17 @@ export function CierresView({ users }: { users: AdminUser[] }) {
       )}
 
       {cerrando && <CierreJornadaModal onClose={() => setCerrando(false)} onClosed={() => load()} />}
+      {abriendo && caja && (
+        <AbrirCajaModal
+          estadoInicial={caja}
+          corregir={abriendo === 'corregir'}
+          onClose={() => setAbriendo(null)}
+          onHecho={(e) => {
+            setCaja(e);
+            setAbriendo(null);
+          }}
+        />
+      )}
     </>
   );
 }

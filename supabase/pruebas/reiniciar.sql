@@ -6,7 +6,7 @@
 --  producción. No pegar en el SQL Editor.
 --
 --  Vacía: ventas, cuentas y líneas, devoluciones, cierres, registro del
---  TPV, solicitudes, tickets y su registro. Reinicia la numeración.
+--  TPV, aperturas de caja, solicitudes, tickets y su registro. Reinicia la numeración.
 --  Rehace: las mesas 1–4 (con QR nuevos) y los ajustes (seed.sql, a
 --  continuación en la misma transacción).
 --  Conserva: la carta, las promos y los usuarios.
@@ -17,8 +17,10 @@
 alter table public.sales           disable trigger sales_inmutable;
 alter table public.sale_refunds    disable trigger sale_refunds_inmutable;
 alter table public.cierres_jornada disable trigger cierres_jornada_inmutable;
+alter table public.caja_aperturas  disable trigger caja_aperturas_inmutable;
 
 delete from public.cierres_jornada;
+delete from public.caja_aperturas;
 delete from public.pos_events;
 delete from public.sale_refunds;
 update public.tickets set sale_id = null, order_item_id = null
@@ -38,3 +40,4 @@ alter table public.ticket_events alter column id     restart with 1;
 alter table public.sales           enable trigger sales_inmutable;
 alter table public.sale_refunds    enable trigger sale_refunds_inmutable;
 alter table public.cierres_jornada enable trigger cierres_jornada_inmutable;
+alter table public.caja_aperturas  enable trigger caja_aperturas_inmutable;
