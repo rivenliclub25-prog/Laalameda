@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { BarChart3, BookOpen, Calculator, CalendarDays, LayoutGrid, Megaphone, Receipt, Ticket as TicketIcon, Users } from 'lucide-react';
+import { BarChart3, BookOpen, Calculator, CalendarDays, LayoutGrid, Megaphone, Receipt, Ticket as TicketIcon, Users, Wallet } from 'lucide-react';
 import { PageShell } from '@/areas/web/marco';
 import { focusRing } from '@/plataforma/ui/FormControls';
 import { fetchAdminUsers, type AdminUser } from '@/areas/club/socios';
@@ -18,8 +18,9 @@ const TicketsSection = lazyPagina(() => import('@/areas/club/tickets/admin/Ticke
 const StatsSection = lazyPagina(() => import('@/areas/club/tickets/admin/StatsSection'), 'StatsSection');
 const RentabilidadSection = lazyPagina(() => import('@/areas/gestion/rentabilidad/admin/RentabilidadSection'), 'RentabilidadSection');
 const EventosSection = lazyPagina(() => import('@/areas/operacion/eventos/admin/EventosSection'), 'EventosSection');
+const GastosSection = lazyPagina(() => import('@/areas/gestion/gastos/admin/GastosSection'), 'GastosSection');
 
-type Seccion = 'socios' | 'carta' | 'promos' | 'mesas' | 'tickets' | 'ventas' | 'eventos' | 'estadisticas' | 'rentabilidad';
+type Seccion = 'socios' | 'carta' | 'promos' | 'mesas' | 'tickets' | 'ventas' | 'eventos' | 'estadisticas' | 'rentabilidad' | 'gastos';
 
 const TABS: { id: Seccion; label: string; icon: typeof Users }[] = [
   { id: 'socios', label: 'Socios', icon: Users },
@@ -31,6 +32,7 @@ const TABS: { id: Seccion; label: string; icon: typeof Users }[] = [
   { id: 'eventos', label: 'Eventos', icon: CalendarDays },
   { id: 'estadisticas', label: 'Estadísticas', icon: BarChart3 },
   { id: 'rentabilidad', label: 'Rentabilidad', icon: Calculator },
+  { id: 'gastos', label: 'Gastos', icon: Wallet },
 ];
 
 function seccionFromUrl(): Seccion {
@@ -51,6 +53,7 @@ export function PanelPage() {
     eventos: null,
     estadisticas: null,
     rentabilidad: null,
+    gastos: null,
   });
 
   // Los socios se cargan una vez y los comparten las pestañas (Tickets los usa para poner nombres).
@@ -161,6 +164,7 @@ export function PanelPage() {
             {seccion === 'eventos' && <EventosSection users={users} />}
             {seccion === 'estadisticas' && <StatsSection />}
             {seccion === 'rentabilidad' && <RentabilidadSection />}
+            {seccion === 'gastos' && <GastosSection />}
           </PaginaDiferida>
         </div>
       </div>

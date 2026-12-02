@@ -24,7 +24,7 @@ import { EventosPanel } from '@/areas/operacion/eventos';
 import { VentaHecha } from '@/areas/operacion/tpv/VentaHecha';
 import { JustificanteModal } from '@/areas/operacion/tpv/Justificante';
 import { justificanteDeVenta, lugarDeVenta } from '@/areas/operacion/tpv/justificanteDatos';
-import { CajaProvider, CierreJornadaModal, EstadoCajaTpv, useAsegurarCaja } from '@/areas/operacion/caja';
+import { BotonEfectivoCaja, CajaProvider, CierreJornadaModal, EstadoCajaTpv, useAsegurarCaja } from '@/areas/operacion/caja';
 import { TicketPromoModal, type TicketElegido } from '@/areas/operacion/tpv/TicketPromoModal';
 import {
   useCatalog,
@@ -139,6 +139,7 @@ export function PosPage() {
 
   const botones = (
     <div className="flex shrink-0 items-center gap-2">
+      <BotonEfectivoCaja className={`${roundButton} px-4`} />
       <button type="button" onClick={() => setCerrando(true)} className={`${roundButton} px-4`}>
         <ClipboardCheck size={18} aria-hidden="true" />
         <span className="hidden sm:inline">Cerrar jornada</span>
