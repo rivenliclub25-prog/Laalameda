@@ -8,7 +8,7 @@ Este documento define **cómo se organiza el código** de La Alameda, que ya no 
 - La reorganización se hace por fases (sección 8). Antes de cada fase se propone el plan de archivos y se espera aprobación.
 - **Toda fase nueva** (inventario, gastos, comandas…) empieza mirando la sección 6, «Dónde va cada cosa».
 
-Última actualización: 2026-11-30 · Estado: **reorganización terminada (A0–A5).** A0–A3e en producción (PR #53); A4 probada en PRUEBAS; **A5a (documentos a `docs/`) y A5b (regla de ESLint) programadas**, pendientes de revisar. Siguiente: publicar A4 + A5 en `main` con el bar cerrado.
+Última actualización: 2026-12-02 · Estado: **reorganización terminada y en producción (A0–A5).** A0–A3e publicadas con el PR #53 y A4–A5 con el PR #62 (2026-11-30). Desde entonces, las fases nuevas ya nacen en su carpeta (Caja C1 en `areas/operacion/caja`, Informes en `areas/gestion/informes`) y `npm run lint` vigila las reglas de la sección 4.
 
 ---
 
@@ -218,7 +218,7 @@ docs/
 | **A2** 🟡 | Núcleo: `nucleo/catalogo` con los datos y cálculos de carta, promos, ajustes, y **ingredientes y recetas sacados de Rentabilidad**. Sin pantallas (A-D11). `ticketErrors.ts` a `plataforma/lib` | A1 · **antes de empezar Inventario** |
 | **A3** | Un área por PR, de menos a más riesgo: **A3a** ✅ web → **A3b** ✅ club → **A3c** ✅ gestión → **A3d** ✅ operación → **A3e** ✅ panel (`panel/` y cada pestaña con `lazy()`, en su propio PR porque cambia la carga) | A2 |
 | **A4** ✅ | **A4a** ✅ Carta → **A4b** ✅ Promos → **A4c** ✅ Mesas. Partir los archivos gigantes (`PromosSection`, `MesasPanel`, `CartaSection`) dentro de su módulo. **Nunca en el mismo PR que un movimiento** | A3 |
-| **A5** 🟡 | **A5a** 🟡 `docs/` → **A5b** 🟡 regla de ESLint. `docs/` con la estructura de la sección 7, y regla de ESLint (`no-restricted-imports`) en «Comprobaciones» para que nadie se salte la sección 4 | A3 |
+| **A5** ✅ | **A5a** ✅ `docs/` → **A5b** ✅ regla de ESLint. `docs/` con la estructura de la sección 7, y regla de ESLint (`no-restricted-imports`) en «Comprobaciones» para que nadie se salte la sección 4 | A3 |
 
 Las fases nuevas del negocio (caja, inventario, gastos, comandas) **se empiezan ya en su carpeta**, aunque la reorganización no haya terminado.
 
@@ -344,3 +344,4 @@ El reparto exacto de cada archivo (sobre todo `auth/` y `lib/pos.ts`) se confirm
 - **2026-11-30** — A4b mezclada (PR #55) y **probada en PRUEBAS sin problemas**. **A4c programada** en `arq-a4c-mesas`, en dos commits: (1) `MesasPanel.tsx` (1.114 líneas) se parte en `components/` (`CuentaView`, `PagoSeparadoModal`, `AddLinesModal`, `MotivoModal`, `DetallePromo`, `comun.ts`), tal cual con `export`; la cuadrícula queda en 193 líneas; (2) Mesas deja de usar código de Eventos: `DatosEventoTPV` pasa a `eventos/pos` y `CuentaView` lo recibe como `cabecera`. `typecheck`, `lint` (sin avisos) y `build` pasan; el total de JavaScript es igual. Pendiente de probar en PRUEBAS.
 - **2026-11-30** — A4c mezclada (PR #56) y **probada en PRUEBAS sin problemas**: A4 cerrada. Plan de A5 aprobado (A5a documentos, A5b regla de ESLint; ensayo previo de las reglas contra el código: sin infracciones). **A5a programada** en `arq-a5a-docs`: `POS.md` y `EVENTOS.md` a `docs/operacion/`, `RENTABILIDAD.md` a `docs/gestion/`, `TICKETS.md` a `docs/club/`, `ENTORNOS.md`, `COPIAS.md` y `GUIA-EDICION.md` a `docs/equipo/` (con `git mv`); `docs/web/WEB.md` nuevo con los cambios pequeños ya hechos (Café gratis, barra de anuncio); tabla «Documentos» en `README.md` y sección en `CONTEXT.MD`.
 - **2026-11-30** — **A5b programada** en `arq-a5b-eslint`: `eslint.config.js` con un bloque `no-restricted-imports` por módulo (plataforma, núcleo y cada módulo de cada área) que vigila la sección 4: qué área puede usar a cuál, solo el marco de la web, nada del panel y solo la puerta de otro módulo. El código actual cumple todas las reglas. Probado metiendo 7 imports prohibidos a propósito (uno por regla): `lint` los marca todos con su mensaje y el uso permitido del marco no salta; se quitaron. Con A5b termina la reorganización.
+- **2026-12-02** — A5a (#57), A5b (#58) y `CLAUDE.md` (#61) mezclados y **publicados en producción con A4** (PR #62, 2026-11-30). **Reorganización terminada.** Comprobado después: Caja C1 (#69) y los cambios de Informes (#59–#72), hechos desde otras sesiones, ya siguen la estructura nueva y pasan `lint`.
