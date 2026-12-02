@@ -137,7 +137,6 @@ export function InformesView() {
   const sufijo = range ? (range.desde === range.hasta ? range.desde : `${range.desde}_${range.hasta}`) : '';
   const caja = informe?.caja;
   const vendidoLineas = informe ? informe.comprobacion.suma_lineas_centimos : 0;
-  const maxHora = Math.max(1, ...(informe?.por_hora ?? []).map((h) => h.cobrado_centimos));
 
   return (
     <>
@@ -235,39 +234,6 @@ export function InformesView() {
                 { label: 'Neto', show: (r) => <strong>{formatEuros(r.neto_centimos)}</strong>, csv: (r) => csvEuros(r.neto_centimos), right: true },
               ]}
             />
-
-            <section className="rounded-r-lg border border-piedra/50 bg-white shadow-sm" aria-label="Por hora">
-              <header className="flex items-center justify-between gap-3 border-b border-carbon/10 px-4 py-3">
-                <h3 className="font-display text-xl font-semibold text-vino">Por hora</h3>
-                <button
-                  type="button"
-                  disabled={informe.por_hora.length === 0}
-                  onClick={() =>
-                    downloadTablaCsv(`informe-horas-${sufijo}`, ['Hora', 'Ventas', 'Cobrado (€)'], informe.por_hora.map((h) => [`${String(h.hora).padStart(2, '0')}:00`, h.ventas, csvEuros(h.cobrado_centimos)]))
-                  }
-                  className={`inline-flex items-center gap-1 rounded-r-sm text-xs font-semibold text-carbon/60 hover:text-vino disabled:opacity-40 ${focusRing}`}
-                >
-                  <Download size={14} aria-hidden="true" /> CSV
-                </button>
-              </header>
-              {informe.por_hora.length === 0 ? (
-                <p className="px-4 py-6 text-center text-sm text-carbon/55">Sin ventas.</p>
-              ) : (
-                <ul className="space-y-1.5 px-4 py-3 text-sm">
-                  {informe.por_hora.map((h) => (
-                    <li key={h.hora} className="grid grid-cols-[48px_1fr_88px] items-center gap-2">
-                      <span className="tabular-nums text-carbon/60">{String(h.hora).padStart(2, '0')}:00</span>
-                      <span className="h-4 rounded-sm bg-piedra-suave">
-                        <span className="block h-4 rounded-sm bg-vino" style={{ width: `${Math.max(2, (h.cobrado_centimos / maxHora) * 100)}%` }} />
-                      </span>
-                      <span className="text-right tabular-nums">
-                        {formatEuros(h.cobrado_centimos)} <span className="text-xs text-carbon/50">({h.ventas})</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
           </div>
 
           {informe.por_evento && informe.por_evento.length > 0 && (

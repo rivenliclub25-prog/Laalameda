@@ -46,6 +46,8 @@ export function informeTiempoDemo(desde: string, hasta: string): InformeTiempo {
     const rnd = azar(y1 * 10000 + d.getMonth() * 100 + d.getDate() + d.getFullYear());
     const info = dias.get(dia)!;
     info.jornadas++;
+    // Antes del 20 de octubre no hay ventas: sirve para probar «semana anterior a 0 €» (sale «nuevo»).
+    if (jornada < '2026-10-20') continue;
     if (dia === 1 && rnd() < 0.5) continue; // algún lunes flojo, casi cerrado
     for (const [h, base] of Object.entries(PERFIL_HORA)) {
       const hora = Number(h);
