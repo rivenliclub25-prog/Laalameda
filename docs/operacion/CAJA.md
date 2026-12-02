@@ -131,7 +131,7 @@ Migraciones con el área en el nombre: `…_operacion_caja_apertura.sql`.
 | C-P1 | Arqueos parciales (contar la caja a mitad del turno o en un cambio de turno) |
 | C-P2 | Varias cajas a la vez (barra y terraza con cajones distintos) |
 | C-P3 | Cajón portamonedas conectado a la impresora (se abre al cobrar en efectivo) |
-| C-P4 | Gastos pagados en efectivo enlazados con el futuro módulo Gastos (`gestion/gastos`) |
+| ~~C-P4~~ | ~~Gastos pagados en efectivo enlazados con el futuro módulo Gastos~~ — **ya no está pospuesta:** se hace en C2, junto con G1 de `docs/gestion/GASTOS.md` (G-D2): «Sacar efectivo → Pagar un gasto» crea el gasto y la salida de caja a la vez |
 
 ---
 
@@ -141,7 +141,7 @@ Migraciones con el área en el nombre: `…_operacion_caja_apertura.sql`.
 |---|---|---|---|
 | **C0** Decisiones | Este documento | — | Todas las de §5 en 🟢 |
 | **C1** Apertura · ✅ en producción (2026-12-01) | `caja_aperturas`, `pos_abrir_caja`, `pos_estado_caja`, bloqueo del cobro, ventana «Abrir caja» en el TPV, cabecera «Caja abierta», el cierre suma la apertura y guarda el fondo de mañana, efectivo contado obligatorio | C-D1, D2, D3, D4, D6, D7, D8, D9, D10 | En PRUEBAS: sin abrir no se puede cobrar (ni desde la consola); con 150 € de apertura y 620 € en efectivo, el cierre espera 770 € y cuadra al contar 770 € |
-| **C2** Movimientos | `caja_movimientos`, «Meter / Sacar efectivo» en el TPV, el cierre los suma | C1, C-D5 | Un pago de 40 € al proveedor no sale como descuadre |
+| **C2** Movimientos (junto con G1 de `GASTOS.md`) | `caja_movimientos`, «Meter / Sacar efectivo» en el TPV (con «Pagar un gasto», G-D2), el cierre los suma | C1, C-D5 | Un pago de 40 € al proveedor no sale como descuadre |
 | **C3** Arqueo | Panel → Cierres: apertura, movimientos, esperado, contado, descuadre; informe de descuadres por día y por persona, CSV | C1 | El admin ve en una pantalla qué días no cuadraron y por cuánto |
 
 **Coordinación:** toca el TPV y el cobro, que reescribió Eventos (EV-D13) y reorganizó la arquitectura (`operacion/tpv`, `operacion/caja`). Se avisa a Yeiner antes de C1, y las funciones de cobro se cambian partiendo de su última versión (`20261124120000_eventos.sql`). Por E-D21 (`ENTORNOS.md`), se pregunta antes de publicar si hay trabajo de otra persona en `staging`.
@@ -150,6 +150,7 @@ Migraciones con el área en el nombre: `…_operacion_caja_apertura.sql`.
 
 ## Historial
 
+- **2026-12-02** — C2 se hará junto con G1 de Gastos (`docs/gestion/GASTOS.md`, G-D2): «Sacar efectivo» tendrá «Pagar un gasto», que crea el gasto con su foto y la salida de caja a la vez. C-P4 deja de estar pospuesta.
 - **2026-12-02** — C1 probada en PRUEBAS y **publicada en producción el 2026-12-01** (PR #71, sin incidencias en la publicación). Guía del camarero (Claude Docs): «Iniciar caja (lo primero de cada día)» en el apartado 1; en «Cerrar la jornada», lo esperado incluye la apertura, el efectivo contado es obligatorio y se indica el fondo para mañana; fila nueva en «Problemas».
 - **2026-12-01** — **C1 programada** (rama `caja-apertura`). El dueño aprobó las decisiones y pidió que la ventana salga en la primera venta (no al entrar al TPV) y un botón «Iniciar caja» junto a «Cerrar jornada». Migración `20261201120000_operacion_caja_apertura.sql`: tabla `caja_aperturas` (inmutable, con versión), `pos_estado_caja`, `pos_abrir_caja`, `admin_corregir_apertura`, bloqueo con disparadores en `sales`, `orders` y `order_items` (no se reescriben las funciones de cobro de Eventos), `pos_cerrar_jornada` con el fondo para mañana y el efectivo contado obligatorio, y `pos_estado_jornada` con la apertura. Pantalla: `operacion/caja` (`apertura.ts`, `AbrirCaja.tsx`, `CajaGuard.tsx`), aviso en `CuentaView` y en la venta rápida, cabecera del TPV, cierre con apertura y fondo, CSV de cierres con dos columnas nuevas. `supabase/pruebas/reiniciar.sql` también vacía las aperturas.
 - **2026-12-01** — Creado el documento con el problema (el cierre no conoce el fondo inicial), la propuesta (abrir caja al entrar al TPV, movimientos, fondo para mañana), el modelo de datos, las decisiones C-D1 a C-D10 con recomendación y las fases C0–C3. Rama `caja-apertura` desde `staging`. Nada programado.
