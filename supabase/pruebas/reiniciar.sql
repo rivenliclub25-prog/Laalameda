@@ -6,10 +6,12 @@
 --  producción. No pegar en el SQL Editor.
 --
 --  Vacía: ventas, cuentas y líneas, devoluciones, cierres, registro del
---  TPV, aperturas de caja, solicitudes, tickets y su registro. Reinicia la numeración.
+--  TPV, aperturas y movimientos de caja, gastos y proveedores, solicitudes, tickets y su
+--  registro. Reinicia la numeración. Las fotos de los gastos se quedan en el bucket «facturas»
+--  (Supabase no deja borrarlas con SQL).
 --  Rehace: las mesas 1–4 (con QR nuevos) y los ajustes (seed.sql, a
 --  continuación en la misma transacción).
---  Conserva: la carta, las promos y los usuarios.
+--  Conserva: la carta, las promos, las categorías de gastos y los usuarios.
 -- =====================================================================
 
 -- Ventas, devoluciones y cierres están protegidos contra borrados: se quita
@@ -18,7 +20,13 @@ alter table public.sales           disable trigger sales_inmutable;
 alter table public.sale_refunds    disable trigger sale_refunds_inmutable;
 alter table public.cierres_jornada disable trigger cierres_jornada_inmutable;
 alter table public.caja_aperturas  disable trigger caja_aperturas_inmutable;
+alter table public.caja_movimientos disable trigger caja_movimientos_inmutable;
+alter table public.gastos          disable trigger gastos_no_se_borran;
 
+-- Gastos (GASTOS.md): líneas, archivos y registro se borran con su gasto.
+delete from public.gastos;
+delete from public.proveedores;
+delete from public.caja_movimientos;
 delete from public.cierres_jornada;
 delete from public.caja_aperturas;
 delete from public.pos_events;
@@ -41,3 +49,5 @@ alter table public.sales           enable trigger sales_inmutable;
 alter table public.sale_refunds    enable trigger sale_refunds_inmutable;
 alter table public.cierres_jornada enable trigger cierres_jornada_inmutable;
 alter table public.caja_aperturas  enable trigger caja_aperturas_inmutable;
+alter table public.caja_movimientos enable trigger caja_movimientos_inmutable;
+alter table public.gastos          enable trigger gastos_no_se_borran;
