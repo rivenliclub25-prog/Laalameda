@@ -14,6 +14,7 @@ import {
 import { faltaPorRepartir } from '@/areas/gestion/gastos/logica';
 import {
   DOCUMENTOS,
+  DOCUMENTOS_FORMULARIO,
   ESTADOS,
   METODOS_PAGO,
   ORIGENES,
@@ -103,6 +104,16 @@ export function DetalleGasto({
                 >
                   <FileText size={20} aria-hidden="true" /> Abrir el PDF {gasto.archivos.length > 1 ? i + 1 : ''} <ExternalLink size={14} aria-hidden="true" />
                 </a>
+              ) : gasto.documento === 'nomina' ? (
+                <a
+                  key={a.ruta}
+                  href={enlaces[a.ruta]}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`flex items-center gap-2 rounded-r-sm border border-carbon/20 bg-white p-3 text-sm font-semibold text-vino ${focusRing}`}
+                >
+                  <FileText size={20} aria-hidden="true" /> Ver el recibo {gasto.archivos.length > 1 ? i + 1 : ''} (datos personales) <ExternalLink size={14} aria-hidden="true" />
+                </a>
               ) : enlaces[a.ruta] ? (
                 <a key={a.ruta} href={enlaces[a.ruta]} target="_blank" rel="noreferrer" className={`block ${focusRing}`}>
                   <img src={enlaces[a.ruta]} alt={`Justificante ${i + 1} de ${gasto.proveedor}`} className="w-full rounded-r-sm border border-carbon/15 bg-white" />
@@ -121,6 +132,7 @@ export function DetalleGasto({
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-carbon/55">
                 {DOCUMENTOS[gasto.documento]} {gasto.numero ? `· nº ${gasto.numero}` : ''}
+                {gasto.nomina_mes ? `· ${new Date(`${gasto.nomina_mes}T12:00:00`).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}` : ''}
               </p>
               <h3 className="font-display text-2xl font-semibold text-vino">{gasto.proveedor}</h3>
               <p className="text-carbon/70">
@@ -146,6 +158,7 @@ export function DetalleGasto({
                     <span>
                       {l.categoria} · <span className="text-carbon/60">{ZONAS[l.zona]}</span>
                       {l.descripcion ? <span className="text-carbon/60"> · {l.descripcion}</span> : null}
+                      {l.horas && !l.descripcion ? <span className="text-carbon/60"> · {String(l.horas).replace('.', ',')} h</span> : null}
                     </span>
                     <span className="tabular-nums">{l.importe_centimos === null ? '—' : formatEuros(l.importe_centimos)}</span>
                   </li>
@@ -158,9 +171,11 @@ export function DetalleGasto({
 
             {gasto.estado !== 'anulado' && accion === null && (
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => setAccion('repartir')} className={`btn-vino px-4 py-2 text-sm ${focusRing}`}>
-                  {gasto.estado === 'por_repartir' ? 'Repartir' : 'Cambiar el reparto'}
-                </button>
+                {gasto.documento !== 'nomina' && (
+                  <button type="button" onClick={() => setAccion('repartir')} className={`btn-vino px-4 py-2 text-sm ${focusRing}`}>
+                    {gasto.estado === 'por_repartir' ? 'Repartir' : 'Cambiar el reparto'}
+                  </button>
+                )}
                 {gasto.metodo_pago === 'pendiente' && (
                   <button type="button" onClick={() => setAccion('pagar')} className={`btn-outline-vino px-4 py-2 text-sm ${focusRing}`}>
                     Marcar como pagado
@@ -428,6 +443,7 @@ function Corregir({
   const [notas, setNotas] = useState(gasto.notas ?? '');
   const [aviso, setAviso] = useState<string | null>(null);
   const caja = gasto.metodo_pago === 'efectivo_caja';
+  const nomina = gasto.documento === 'nomina';
 
   return (
     <form
@@ -438,36 +454,39 @@ function Corregir({
         const i = parseEurosToCents(iva);
         if (typeof t !== 'number' || t <= 0) return setAviso('El total no es válido.');
         if (i === undefined) return setAviso('El IVA no es válido.');
-        if (!proveedor.trim()) return setAviso('Escribe el proveedor.');
+        if (!nomina && !proveedor.trim()) return setAviso('Escribe el proveedor.');
         onGuardar({
           documento,
           fecha,
-          proveedor: proveedor.trim(),
-          proveedor_documento: proveedorDoc.trim() || null,
-          numero: numero.trim() || null,
+          ...(nomina ? {} : { proveedor: proveedor.trim(), proveedor_documento: proveedorDoc.trim() || null }),
+          numero: nomina ? null : numero.trim() || null,
           concepto: concepto.trim() || null,
           total_centimos: t,
           iva_centimos: i,
-          origen: respaldo ? 'respaldo' : 'bar',
+          origen: respaldo && !nomina ? 'respaldo' : 'bar',
           notas: notas.trim() || null,
         });
       }}
     >
       <div className="grid grid-cols-2 gap-2">
+        {!nomina && (
         <label className="text-xs font-semibold text-carbon/70">
           Documento
           <select value={documento} onChange={(e) => setDocumento(e.target.value as Documento)} className={`${inputClass} mt-1`}>
-            {(Object.keys(DOCUMENTOS) as Documento[]).map((d) => (
+            {DOCUMENTOS_FORMULARIO.map((d) => (
               <option key={d} value={d}>
                 {DOCUMENTOS[d]}
               </option>
             ))}
           </select>
         </label>
+        )}
         <label className="text-xs font-semibold text-carbon/70">
-          Fecha
+          {nomina ? 'Fecha del pago' : 'Fecha'}
           <input type="date" value={fecha} max={isoDate(new Date())} onChange={(e) => setFecha(e.target.value)} className={`${inputClass} mt-1`} />
         </label>
+        {!nomina && (
+        <>
         <label className="col-span-2 text-xs font-semibold text-carbon/70">
           Proveedor / quién cobra
           <input list="corregir-proveedores" value={proveedor} onChange={(e) => setProveedor(e.target.value)} maxLength={120} className={`${inputClass} mt-1`} />
@@ -485,6 +504,8 @@ function Corregir({
           Nº de factura
           <input value={numero} onChange={(e) => setNumero(e.target.value)} maxLength={60} className={`${inputClass} mt-1`} />
         </label>
+        </>
+        )}
         <label className="text-xs font-semibold text-carbon/70">
           Total
           <input value={total} onChange={(e) => setTotal(e.target.value)} inputMode="decimal" disabled={caja} className={`${inputClass} mt-1 disabled:bg-carbon/5`} />
@@ -502,7 +523,7 @@ function Corregir({
           <input value={notas} onChange={(e) => setNotas(e.target.value)} maxLength={500} className={`${inputClass} mt-1`} />
         </label>
       </div>
-      {!caja && (
+      {!caja && !nomina && (
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={respaldo} onChange={(e) => setRespaldo(e.target.checked)} className="h-4 w-4 accent-vino" /> Respaldo (dinero de fuera del bar)
         </label>
