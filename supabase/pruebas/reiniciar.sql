@@ -6,7 +6,7 @@
 --  producción. No pegar en el SQL Editor.
 --
 --  Vacía: ventas, cuentas y líneas, devoluciones, cierres, registro del
---  TPV, aperturas y movimientos de caja, gastos y proveedores, solicitudes, tickets y su
+--  TPV, aperturas y movimientos de caja, gastos, proveedores y personal, solicitudes, tickets y su
 --  registro. Reinicia la numeración. Las fotos de los gastos se quedan en el bucket «facturas»
 --  (Supabase no deja borrarlas con SQL).
 --  Rehace: las mesas 1–4 (con QR nuevos) y los ajustes (seed.sql, a
@@ -26,6 +26,7 @@ alter table public.gastos          disable trigger gastos_no_se_borran;
 -- Gastos (GASTOS.md): líneas, archivos y registro se borran con su gasto.
 delete from public.gastos;
 delete from public.proveedores;
+delete from public.personal;
 delete from public.caja_movimientos;
 delete from public.cierres_jornada;
 delete from public.caja_aperturas;

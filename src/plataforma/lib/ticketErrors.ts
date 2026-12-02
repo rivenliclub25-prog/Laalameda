@@ -132,6 +132,18 @@ const messages: Record<string, string> = {
   GASTO_YA_PAGADO: 'Ese gasto ya está pagado.',
   GASTO_CAJA_IMPORTE: 'El total de un gasto pagado con la caja no se cambia: anúlalo y, si hace falta, mete la diferencia en la caja desde el TPV.',
   GASTO_NO_SE_BORRA: 'Los gastos no se borran: se anulan con motivo.',
+  // Personal y nóminas (20261203120000_gestion_gastos_personal.sql)
+  PERSONAL_NOMBRE: 'Escribe el nombre (máximo 120 caracteres).',
+  PERSONAL_ZONA: 'Elige la zona: barra o cocina.',
+  PERSONAL_FORMA_PAGO: 'Elige si cobra al mes o por hora.',
+  PERSONAL_REPETIDO: 'Ya hay una persona con ese nombre en el personal.',
+  PERSONAL_NO_EXISTE: 'Esa persona no está en el personal. Recarga la página.',
+  PERSONAL_DE_BAJA: 'Esa persona está de baja: vuelve a darla de alta para registrar su nómina.',
+  NOMINA_MES: 'Elige el mes trabajado (no puede ser futuro ni de hace más de dos años).',
+  NOMINA_HORAS: 'Escribe las horas trabajadas (por ejemplo 42 o 42,5).',
+  NOMINA_NOTA_OBLIGATORIA: 'El importe no coincide con el calculado: explica el ajuste en la nota (extras, días sin trabajar…).',
+  NOMINA_REPETIDA: 'Ya hay una nómina de esa persona para ese mes.',
+  NOMINA_NO_SE_CONVIERTE: 'Un recibo de nómina no se puede cambiar a factura o cuenta de cobro.',
   TICKET_EN_VENTA: 'Este ticket se usó en el TPV: anula su línea en la cuenta (vuelve solo a disponible) o, si ya se cobró, haz una devolución.',
 };
 
