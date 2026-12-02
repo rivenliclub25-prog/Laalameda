@@ -21,6 +21,7 @@ const PosPage = lazyPagina(() => import('@/areas/operacion/tpv/pages/PosPage'), 
 const MesaPage = lazyPagina(() => import('@/areas/operacion/pedidos/pages/MesaPage'), 'MesaPage');
 const PedirPage = lazyPagina(() => import('@/areas/operacion/pedidos/pages/PedirPage'), 'PedirPage');
 const CafeGratisPage = lazyPagina(() => import('@/areas/club/cafe-gratis/pages/CafeGratisPage'), 'CafeGratisPage');
+const GastoPage = lazyPagina(() => import('@/areas/gestion/gastos/pages/GastoPage'), 'GastoPage');
 
 function App() {
   const { path, anchor } = useRoute();
@@ -99,6 +100,15 @@ function App() {
             <CafeGratisPage />
           </PaginaDiferida>
         </PrivacyGate>
+      );
+    case '/gasto':
+      // Gastos (GASTOS.md): camareros y admins; la base de datos lo comprueba igualmente.
+      return (
+        <CamareroRoute tambienAdmin volver="gasto">
+          <PaginaDiferida>
+            <GastoPage />
+          </PaginaDiferida>
+        </CamareroRoute>
       );
     case '/admin':
       return (

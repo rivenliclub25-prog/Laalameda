@@ -8,7 +8,7 @@ Especificación viva del módulo **Gastos** (área **gestión**, `src/areas/gest
 - No se programa ninguna fase hasta que estén 🟢 las decisiones de las que depende.
 - Cada fase: plan de archivos → aprobación → código → prueba en PRUEBAS → producción con aprobación.
 
-Última actualización: 2026-12-02 · Estado: **G0 cerrada** (todas las decisiones de G1 en 🟢). Siguiente: plan de archivos de G1. Nada programado.
+Última actualización: 2026-12-02 · Estado: **G1 programada (con C2 de `CAJA.md`), pendiente de probar en PRUEBAS** (rama `gastos-g1`). Siguientes: G1b (personal y nóminas) y G1c (copia de las fotos).
 
 > **Datos reales fuera del repositorio (R-D13).** El repositorio es público. Los documentos de gasto, los importes, el personal y las nóminas viven solo en Supabase (tablas solo para admin y un bucket privado). En este documento solo hay ejemplos inventados.
 
@@ -268,7 +268,7 @@ Lista de **personal**, solo para el admin:
 
 ---
 
-## 11. Modelo de datos (borrador; se concreta en el plan de G1)
+## 11. Modelo de datos (hecho en G1)
 
 | Tabla | Para qué | Campos clave |
 |---|---|---|
@@ -286,22 +286,25 @@ Lista de **personal**, solo para el admin:
 - **Dinero en céntimos**, como en todo el POS.
 - **`estado = completo`** solo si las líneas suman el total exacto (lo comprueba la base de datos).
 - **Reglas en la base de datos:** Mercancía no puede ir con `origen = respaldo` (G-D14); `respaldo` no puede pagarse con la caja; Personal y `respaldo` solo admins.
-- **Bucket privado `facturas`** en Supabase Storage. Ruta `AAAA/MM/<gasto_id>/<n>.jpg`. Subir: camarero y admin; leer: solo admin (y el usuario de copias), con enlaces temporales. Nada público.
-- **Foto obligatoria en el servidor:** la función que guarda comprueba que el archivo existe en el bucket y lo subió quien llama. Sin foto → `GASTO_SIN_FOTO`.
+- **Bucket privado `facturas`** en Supabase Storage (máximo 10 MB por archivo; JPEG, PNG, WebP o PDF). Ruta `AAAA/MM/<gasto_id>/<n>.<ext>`. **El id del gasto lo genera el navegador** antes de subir la foto: es la ruta y también el «doble toque = un gasto». Subir: camarero y admin, solo con esa ruta; leer: solo admin (y el usuario de copias, G1c), con enlaces temporales. Nadie modifica ni borra. Nada público.
+- **Foto obligatoria en el servidor:** la función que guarda comprueba que el archivo existe en el bucket, en la carpeta de ese gasto, y que lo subió quien llama (`storage.objects.owner_id`). Sin foto → `GASTO_SIN_FOTO`. Tipo y tamaño se leen de Storage.
+- **Aviso de repetido:** mismo proveedor, fecha y total que otro gasto sin anular → `GASTO_REPETIDO`; el formulario ofrece «No es el mismo: guardar igualmente».
+- **Las fotos de prueba no se borran:** Supabase no deja borrar archivos de Storage con SQL, así que el reinicio de PRUEBAS vacía las tablas pero no el bucket.
 - **Fotos comprimidas en el navegador** (unos 1.400 px, JPEG, ~150–250 kB) antes de subir.
 
 **Funciones** (todas `security definer`, `search_path` fijo, permisos explícitos):
 
-- `registrar_gasto(datos, archivos, client_request_id)`: camarero y admin; doble toque = un gasto; Personal y Respaldo solo admins.
-- `pos_pagar_gasto_caja(datos, archivos, client_request_id)`: crea el gasto y la salida de caja en una transacción. Exige caja abierta.
-- `admin_repartir_gasto`, `admin_corregir_gasto`, `admin_marcar_pagado`, `admin_anular_gasto` (con motivo; G-D10).
-- `admin_guardar_personal`, `admin_registrar_nomina(personal, mes, horas, importe, archivos)`.
-- `admin_gastos_resumen(desde, hasta)`: por tipo, categoría, zona, fijo o variable, proveedor, método y origen.
+- `registrar_gasto(id, datos, archivos)`: camarero y admin; doble toque = un gasto; Personal y Respaldo solo admins. `gastos_opciones()` (tipos, categorías y nombres de proveedores) y `mis_gastos_hoy()`.
+- `pos_pagar_gasto_caja(id, datos, archivos)`: crea la salida de caja con la función de caja `_caja_registrar_movimiento` y el gasto, en una transacción. Exige caja abierta.
+- `admin_gastos_listar(desde, hasta)` (más los que siguen por repartir o pendientes), `admin_gasto_detalle`, `admin_repartir_gasto`, `admin_corregir_gasto` (el total de uno pagado con la caja no se cambia), `admin_marcar_pagado`, `admin_anular_gasto` (con motivo; G-D10), `admin_proveedores`, `admin_guardar_proveedor`, `admin_guardar_categoria`, `admin_gastos_espacio`.
+- El resumen del periodo se calcula en el navegador con la lista (`logica.ts`), sin una función aparte.
+- **Reglas comprobadas por la base de datos** al terminar cada transacción (disparador diferido): al menos una línea, «completo» suma el total exacto, Mercancía nunca con Respaldo. Los gastos no se borran (`GASTO_NO_SE_BORRA`).
+- **G1b:** `admin_guardar_personal`, `admin_registrar_nomina(personal, mes, horas, importe, archivos)`.
 - **G2:** `admin_actualizar_precio_desde_linea(linea)`: nueva línea en el histórico del ingrediente (`insumo_precios`, origen `factura`).
 
-Migraciones con el área en el nombre: `…_gestion_gastos.sql` (y `…_operacion_caja_movimientos.sql` para C2).
+Migraciones de G1: `20261202150000_gestion_gastos.sql`, `20261202160000_operacion_caja_movimientos.sql` (C2) y `20261202170000_gestion_gastos_caja.sql` (pagar con la caja).
 
-**Dónde va el código** (`ARQUITECTURA.md` §4): todo en `gestion/gastos`. El TPV **no importa** nada de Gastos: su botón «Pagar un gasto» **navega** a la página del formulario (`#/gasto?origen=caja`), que carga el router con `lazy()`. Las dos escrituras (gasto + salida de caja) las hace la función de la base de datos (regla 2). «Meter / Sacar efectivo» (C2) va en `operacion/caja`.
+**Dónde va el código** (`ARQUITECTURA.md` §4): todo en `gestion/gastos` (`api.ts`, `types.ts`, `logica.ts`, `exportarGastos.ts`, `components/FormularioGasto.tsx`, `components/MisGastosHoy.tsx`, `pages/GastoPage.tsx`, `admin/GastosSection.tsx` con `DetalleGasto`, `ResumenGastosView`, `ProveedoresView` y `CategoriasView`). El TPV **no importa** nada de Gastos: su botón «Efectivo → Sacar → Pagar un gasto» **navega** a la página del formulario (`#/gasto?origen=caja`), que carga el router con `lazy()`. Las dos escrituras (gasto + salida de caja) las hace la función de la base de datos (regla 2). «Meter / Sacar efectivo» (C2) va en `operacion/caja` (`movimientos.ts`, `MovimientoCaja.tsx`, botón `BotonEfectivoCaja`). La ruta `#/gasto` la protege `CamareroRoute` con `tambienAdmin` (camareros y admins). Las fotos se reducen en el navegador con `plataforma/lib/imagen.ts`.
 
 ---
 
@@ -324,7 +327,7 @@ La copia nocturna (`COPIAS.md`) vuelca **solo la base de datos**: las fotos de S
 | Fase | Contenido | Depende de | Hecha cuando… |
 |---|---|---|---|
 | **G0** Decisiones ✅ | Este documento | — | §10 en 🟢 |
-| **G1** Registro y caja | Tablas, categorías y zonas de partida, bucket privado, `registrar_gasto`, formulario con foto (factura / cuenta de cobro), Panel → Gastos (lista, detalle, repartir, pagar, anular, resumen, Excel), proveedores, Respaldo. **C2:** `caja_movimientos`, «Meter / Sacar efectivo» en el TPV con «Pagar un gasto», el cierre los suma | G0 | En PRUEBAS: sin foto no se puede guardar (ni desde la consola); un camarero no ve Personal ni totales ni puede marcar Respaldo; Mercancía con Respaldo da error; un gasto de 40 € pagado de la caja no descuadra el cierre |
+| **G1** Registro y caja · 🟡 programada, en PRUEBAS | Tablas, categorías y zonas de partida, bucket privado, `registrar_gasto`, formulario con foto (factura / cuenta de cobro), Panel → Gastos (lista, detalle, repartir, pagar, anular, resumen, Excel), proveedores, Respaldo. **C2:** `caja_movimientos`, «Meter / Sacar efectivo» en el TPV con «Pagar un gasto», el cierre los suma | G0 | En PRUEBAS: sin foto no se puede guardar (ni desde la consola); un camarero no ve Personal ni totales ni puede marcar Respaldo; Mercancía con Respaldo da error; un gasto de 40 € pagado de la caja no descuadra el cierre |
 | **G1b** Personal y nóminas | Lista de personal, nómina al mes o por hora, recibo sin miniatura | G1 | Una nómina por horas calcula bien y un camarero no la ve |
 | **G1c** Copia de las fotos | Usuario de copias y workflow nocturno | G1 | Una foto nueva aparece cifrada en `Laalameda-facturas` a la mañana siguiente |
 | **G2** Artículos y precios | Catálogo ampliado (consumibles, menaje), artículo en las líneas, actualizar el precio de un ingrediente desde la línea | G1 | Subir el barril desde una factura cambia el margen de la Jarra en Rentabilidad |
@@ -337,5 +340,6 @@ La copia nocturna (`COPIAS.md`) vuelca **solo la base de datos**: las fotos de S
 
 ## Historial
 
+- **2026-12-02** — **G1 programada junto con C2** (rama `gastos-g1`, un PR a `staging`). El dueño aprobó el plan con las recomendaciones: el camarero no ve miniaturas (solo «✔ foto»), ve los nombres de los proveedores para autocompletar, y como mucho 5 fotos o PDF de 10 MB por gasto. Ajustes al modelo: el id del gasto lo genera el navegador (ruta de la foto y doble toque); la salida de caja la crea la función de caja `_caja_registrar_movimiento` (regla 3 de `ARQUITECTURA.md`); `gastos.caja_movimiento_id` se añade en la migración de pagar con la caja; Personal (`personal_id`, recibo de nómina) queda para G1b. Probado antes de subir con PGlite (Postgres en local) sobre un esqueleto de Supabase: foto obligatoria, Respaldo, Personal, reparto, doble toque, y un cierre con 150 € de apertura, 620 € en efectivo, +20 € de cambio, −100 € a la caja fuerte y un gasto de 40 € pagado con la caja, que cuadra al contar 650 €.
 - **2026-12-02** — Creado el documento (G0). El dueño decide G-D1 a G-D5: registran camarero y admin, pago con efectivo de la caja en un solo paso del TPV (C2 de `CAJA.md` junto con Gastos), foto obligatoria, copia de las fotos, y se registra todo, nóminas incluidas. Categoría por línea para facturas mezcladas.
 - **2026-12-02** — **G0 cerrada.** Aceptadas las recomendaciones G-D6 a G-D12. Clasificación en dos preguntas (qué es y para dónde) con categorías por tipo, fijo o variable según la categoría, y zonas Barra (con sala y terraza), Cocina, General y Personal (G-D15). Publicidad como tipo propio. Documento factura o cuenta de cobro (G-D16). **Respaldo** para el dinero de fuera del bar; la mercancía siempre sale del bar (G-D13, G-D14). Lista de personal con nómina al mes o por hora (G-D17). Inventario solo documentado (§8, G-D18). Siguiente: plan de archivos de G1.
