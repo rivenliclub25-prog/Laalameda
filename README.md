@@ -48,6 +48,7 @@ Quien entra con Google por primera vez ve «Un último paso» (aceptar la privac
 | `docs/operacion/POS.md` | TPV, mesas, pedidos desde la mesa, caja |
 | `docs/operacion/EVENTOS.md` | Eventos con precio cerrado |
 | `docs/gestion/RENTABILIDAD.md` | Costes, recetas y márgenes |
+| `docs/gestion/GASTOS.md` | Gastos con foto (facturas y cuentas de cobro), categorías, zonas, Respaldo y nóminas |
 | `docs/club/TICKETS.md` | Tickets de promos del club |
 | `docs/web/WEB.md` | Historial de cambios pequeños de la web y del club |
 | `docs/equipo/ENTORNOS.md` | PRUEBAS y PRODUCCIÓN, ramas, migraciones, publicar |

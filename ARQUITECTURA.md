@@ -189,7 +189,7 @@ docs/
   web/          WEB.md (cambios pequeños de la web y del club en un solo documento)
   club/         TICKETS.md
   operacion/    POS.md, EVENTOS.md, CAJA.md (🔜), COMANDAS.md (🔜)
-  gestion/      RENTABILIDAD.md, INVENTARIO.md (🔜), GASTOS.md (🔜)
+  gestion/      RENTABILIDAD.md, GASTOS.md, INVENTARIO.md (🔜)
   equipo/       ENTORNOS.md, COPIAS.md, GUIA-EDICION.md
 ```
 
