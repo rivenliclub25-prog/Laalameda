@@ -9,6 +9,7 @@ import {
   enlacesTemporales,
   fetchGasto,
   marcarPagado,
+  pagarPendienteConCaja,
   repartirGasto,
 } from '@/areas/gestion/gastos/api';
 import { faltaPorRepartir } from '@/areas/gestion/gastos/logica';
@@ -200,10 +201,11 @@ export function DetalleGasto({
               />
             )}
             {accion === 'pagar' && (
-              <Pagar saving={saving} onCancel={() => setAccion(null)}
+              <Pagar saving={saving} respaldo={gasto.origen === 'respaldo'} total={gasto.total_centimos} onCancel={() => setAccion(null)}
                 onGuardar={async (metodo, fecha) => {
                   setSaving(true);
-                  const r = await marcarPagado(gasto.id, metodo, fecha);
+                  // Con el efectivo de la caja: salida de caja en la jornada de hoy (GASTOS.md, G-D2).
+                  const r = metodo === 'efectivo_caja' ? await pagarPendienteConCaja(gasto.id) : await marcarPagado(gasto.id, metodo, fecha);
                   aplicar(r.data, r.error);
                 }}
               />
@@ -385,9 +387,26 @@ function Repartir({
   );
 }
 
-function Pagar({ saving, onCancel, onGuardar }: { saving: boolean; onCancel: () => void; onGuardar: (metodo: MetodoPago, fecha: string | null) => void }) {
+function Pagar({
+  saving,
+  respaldo,
+  total,
+  onCancel,
+  onGuardar,
+}: {
+  saving: boolean;
+  /** El Respaldo no sale de la caja del bar (G-D13). */
+  respaldo: boolean;
+  total: number;
+  onCancel: () => void;
+  onGuardar: (metodo: MetodoPago, fecha: string | null) => void;
+}) {
   const [metodo, setMetodo] = useState<MetodoPago>('transferencia');
   const [fecha, setFecha] = useState(isoDate(new Date()));
+  const conCaja = metodo === 'efectivo_caja';
+  const metodos: MetodoPago[] = respaldo
+    ? ['tarjeta', 'transferencia', 'domiciliacion', 'efectivo_fuera']
+    : ['efectivo_caja', 'tarjeta', 'transferencia', 'domiciliacion', 'efectivo_fuera'];
   return (
     <form
       className="space-y-2 rounded-r-sm border border-piedra/60 bg-piedra-suave/40 p-3"
@@ -400,7 +419,7 @@ function Pagar({ saving, onCancel, onGuardar }: { saving: boolean; onCancel: () 
         <label className="text-xs font-semibold text-carbon/70">
           Cómo se pagó
           <select value={metodo} onChange={(e) => setMetodo(e.target.value as MetodoPago)} className={`${inputClass} mt-1`}>
-            {(['tarjeta', 'transferencia', 'domiciliacion', 'efectivo_fuera'] as MetodoPago[]).map((m) => (
+            {metodos.map((m) => (
               <option key={m} value={m}>
                 {METODOS_PAGO[m]}
               </option>
@@ -409,11 +428,22 @@ function Pagar({ saving, onCancel, onGuardar }: { saving: boolean; onCancel: () 
         </label>
         <label className="text-xs font-semibold text-carbon/70">
           Fecha de pago
-          <input type="date" value={fecha} max={isoDate(new Date())} onChange={(e) => setFecha(e.target.value)} className={`${inputClass} mt-1`} />
+          <input
+            type="date"
+            value={conCaja ? isoDate(new Date()) : fecha}
+            max={isoDate(new Date())}
+            disabled={conCaja}
+            onChange={(e) => setFecha(e.target.value)}
+            className={`${inputClass} mt-1 disabled:bg-carbon/5`}
+          />
         </label>
       </div>
-      <p className="text-xs text-carbon/60">¿Pagado con el efectivo de la caja? Anula este y regístralo desde el TPV (Efectivo → Sacar → Pagar un gasto).</p>
-      <Botones saving={saving} onCancel={onCancel} texto="Marcar como pagado" />
+      {conCaja && (
+        <p className="text-xs text-carbon/70">
+          Sale hoy de la caja: se apunta una salida de {formatEuros(total)} en la jornada abierta y el cierre la descontará. La caja tiene que estar iniciada.
+        </p>
+      )}
+      <Botones saving={saving} onCancel={onCancel} texto={conCaja ? 'Pagar con la caja' : 'Marcar como pagado'} />
     </form>
   );
 }
