@@ -390,7 +390,7 @@ export function ImportarProductos({ onTerminado }: { onTerminado: () => void }) 
                           {p.producto_excel !== p.nombre && <span className="text-carbon/50"> ← {p.producto_excel}</span>}
                           <span className="block text-xs text-carbon/55">
                             {RECETA[p.estado_receta]}
-                            {p.lineas.length > 0 && ` · ${p.lineas.map((l) => `${l.cantidad.toLocaleString('es-ES')} ${l.unidad} ${l.insumo}`).join(' · ')}`}
+                            {p.lineas && p.lineas.length > 0 && ` · ${p.lineas.map((l) => `${l.cantidad.toLocaleString('es-ES')} ${l.unidad} ${l.insumo}`).join(' · ')}`}
                           </span>
                         </span>
                         <span className="w-48 text-right text-xs text-carbon/65">

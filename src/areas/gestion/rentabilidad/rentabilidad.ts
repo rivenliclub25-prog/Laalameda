@@ -181,7 +181,8 @@ export interface InformeProductos {
     margen_pct: number | null;
     ganancia: number | null;
     etiqueta: Etiqueta;
-    lineas: { insumo_id: number; insumo: string; cantidad: number; unidad: UnidadBase }[];
+    /** null si el producto no trae receta en el Excel (estado_receta = 'no_viene'). */
+    lineas: { insumo_id: number; insumo: string; cantidad: number; unidad: UnidadBase }[] | null;
   }[];
   sin_carta: string[];
   errores: { fila: number | null; hoja?: string; producto: string | null; motivo: string }[];
