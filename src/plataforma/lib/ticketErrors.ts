@@ -146,6 +146,19 @@ const messages: Record<string, string> = {
   NOMINA_REPETIDA: 'Ya hay una nómina de esa persona para ese mes.',
   NOMINA_NO_SE_CONVIERTE: 'Un recibo de nómina no se puede cambiar a factura o cuenta de cobro.',
   TICKET_EN_VENTA: 'Este ticket se usó en el TPV: anula su línea en la cuenta (vuelve solo a disponible) o, si ya se cobró, haz una devolución.',
+  // Membresías (20261204120000_club_membresias.sql, docs/club/MEMBRESIAS.md)
+  SIN_MEMBRESIA: 'No tienes una membresía activa. Puedes hacerte socio en la barra.',
+  MEMBRESIA_CADUCADA: 'Tu membresía ya no está vigente: renuévala en la barra. Terminó el',
+  BONO_AGOTADO: 'Ya has gastado todas las consumiciones de tu bono.',
+  FUERA_DE_DIA: 'El café de socio es de lunes a viernes.',
+  FUERA_DE_HORA: 'Ahora no es horario del café de socio',
+  YA_CANJEADO_HOY: 'Ya has tomado tu café de socio hoy. ¡Te esperamos mañana!',
+  MEMBRESIA_SIN_SOCIO: 'Asigna antes el socio a la cuenta (botón «Socio») para cobrar la membresía.',
+  MEMBRESIA_SOLAPADA: 'Este socio ya tiene una membresía en esas fechas, vigente hasta',
+  MEMBRESIA_NO_EXISTE: 'Esa membresía no existe o ya está cancelada.',
+  PLAN_NO_EXISTE: 'Ese plan de membresía no existe o está desactivado.',
+  SOCIO_NO_EXISTE: 'Ese socio no existe.',
+  FECHA_INVALIDA: 'La fecha no es válida.',
 };
 
 /** Errores donde el detalle es la promo o el ticket: se pone delante («Pack Partido»: …). */
@@ -166,6 +179,7 @@ const detailFirst = new Set([
   'TICKET_PROPIO',
   'TICKET_NO_VALIDO',
   'TICKET_EN_PEDIDO',
+  'MEMBRESIA_SIN_SOCIO',
 ]);
 
 const fallback = 'Algo ha salido mal. Inténtalo de nuevo en unos minutos.';

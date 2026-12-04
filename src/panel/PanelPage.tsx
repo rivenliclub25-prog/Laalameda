@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { BarChart3, BookOpen, Calculator, CalendarDays, LayoutGrid, Megaphone, Receipt, Ticket as TicketIcon, Users, Wallet } from 'lucide-react';
+import { BarChart3, BookOpen, Calculator, CalendarCheck, CalendarDays, LayoutGrid, Megaphone, Receipt, Ticket as TicketIcon, Users, Wallet } from 'lucide-react';
 import { PageShell } from '@/areas/web/marco';
 import { focusRing } from '@/plataforma/ui/FormControls';
 import { fetchAdminUsers, type AdminUser } from '@/areas/club/socios';
@@ -19,11 +19,13 @@ const StatsSection = lazyPagina(() => import('@/areas/club/tickets/admin/StatsSe
 const RentabilidadSection = lazyPagina(() => import('@/areas/gestion/rentabilidad/admin/RentabilidadSection'), 'RentabilidadSection');
 const EventosSection = lazyPagina(() => import('@/areas/operacion/eventos/admin/EventosSection'), 'EventosSection');
 const GastosSection = lazyPagina(() => import('@/areas/gestion/gastos/admin/GastosSection'), 'GastosSection');
+const MembresiasSection = lazyPagina(() => import('@/areas/club/membresias/admin/MembresiasSection'), 'MembresiasSection');
 
-type Seccion = 'socios' | 'carta' | 'promos' | 'mesas' | 'tickets' | 'ventas' | 'eventos' | 'estadisticas' | 'rentabilidad' | 'gastos';
+type Seccion = 'socios' | 'membresias' | 'carta' | 'promos' | 'mesas' | 'tickets' | 'ventas' | 'eventos' | 'estadisticas' | 'rentabilidad' | 'gastos';
 
 const TABS: { id: Seccion; label: string; icon: typeof Users }[] = [
   { id: 'socios', label: 'Socios', icon: Users },
+  { id: 'membresias', label: 'Membresías', icon: CalendarCheck },
   { id: 'carta', label: 'Carta', icon: BookOpen },
   { id: 'promos', label: 'Promos', icon: Megaphone },
   { id: 'mesas', label: 'Mesas', icon: LayoutGrid },
@@ -45,6 +47,7 @@ export function PanelPage() {
   const [seccion, setSeccion] = useState<Seccion>(seccionFromUrl);
   const tabRefs = useRef<Record<Seccion, HTMLButtonElement | null>>({
     socios: null,
+    membresias: null,
     carta: null,
     promos: null,
     mesas: null,
@@ -151,6 +154,7 @@ export function PanelPage() {
                 onReload={loadUsers}
               />
             )}
+            {seccion === 'membresias' && <MembresiasSection users={users} />}
             {seccion === 'carta' && <CartaSection />}
             {seccion === 'promos' && (
               <>

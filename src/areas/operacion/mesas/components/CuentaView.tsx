@@ -32,6 +32,7 @@ import {
   cobrarParte,
   registrarCuentaImpresa,
   lineaPorCobrar,
+  newRequestId,
   servirLineas,
   aceptarRonda,
   rechazarRonda,
@@ -40,6 +41,7 @@ import {
   type CuentaMesa,
   type LineaCuenta,
   type Mesa,
+  type ItemPedido,
   type Metodo,
   type PromoVenta,
   type VentaResultado,
@@ -50,6 +52,7 @@ import { DetallePromo } from '@/areas/operacion/mesas/components/DetallePromo';
 import { PagoSeparadoModal } from '@/areas/operacion/mesas/components/PagoSeparadoModal';
 import { AddLinesModal } from '@/areas/operacion/mesas/components/AddLinesModal';
 import { MotivoModal } from '@/areas/operacion/mesas/components/MotivoModal';
+import { SocioCuenta } from '@/areas/operacion/mesas/components/SocioCuenta';
 
 // TPV, Mesas (ARQUITECTURA.md, A4c; antes dentro de MesasPanel.tsx).
 
@@ -150,6 +153,31 @@ export function CuentaView({
     return true;
   };
 
+  // Membresías: abrir la cuenta desde la barra «Socio» (si la mesa está libre) y añadir sus líneas.
+  const abrirCuenta = async (): Promise<string | null> => {
+    if (cuenta?.id) return cuenta.id;
+    if (!(await asegurarCaja())) return null;
+    const opened = await abrirMesa(mesa.id);
+    if (!opened.data) setError(opened.error);
+    return opened.data;
+  };
+  const anadirSocio = async (items: ItemPedido[]): Promise<string | null> => {
+    if (!cuenta?.id && !(await asegurarCaja())) return 'Inicia la caja para poder vender.';
+    let fallo: string | null = null;
+    await run(async () => {
+      let orderId = cuenta?.id;
+      if (!orderId) {
+        const opened = await abrirMesa(mesa.id);
+        if (!opened.data) return { error: (fallo = opened.error) };
+        orderId = opened.data;
+      }
+      const r = await anadirLineas(orderId, items, newRequestId());
+      fallo = r.error;
+      return r;
+    });
+    return fallo;
+  };
+
   const cobrar = async () => {
     if (!cuenta || !metodo || busyRef.current) return;
     if (!(await asegurarCaja())) return;
@@ -204,6 +232,17 @@ export function CuentaView({
             <span className="font-display text-3xl font-bold text-vino tabular-nums">{formatEuros(total)}</span>
           </span>
         </header>
+        {!evento && (cuenta || mesa.activa) && (
+          <SocioCuenta
+            orderId={cuenta?.id ?? null}
+            socioId={cuenta?.socio_id ?? null}
+            busy={busy}
+            soundOn={soundOn}
+            abrir={abrirCuenta}
+            anadir={anadirSocio}
+            onChanged={onChanged}
+          />
+        )}
         {pagadas.length > 0 && (
           <p className="border-b border-carbon/10 bg-[#2f6b3f]/5 px-4 py-2 text-sm text-[#1f4a2b]">
             Ya pagado: <strong className="tabular-nums">{formatEuros(yaPagado)}</strong> en {pagos === 1 ? '1 pago' : `${pagos} pagos`}

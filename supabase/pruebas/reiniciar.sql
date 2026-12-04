@@ -34,6 +34,7 @@ delete from public.pos_events;
 delete from public.sale_refunds;
 update public.tickets set sale_id = null, order_item_id = null
   where sale_id is not null or order_item_id is not null;
+delete from public.membresias;
 delete from public.sales;
 delete from public.order_items;
 delete from public.orders;
