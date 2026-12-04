@@ -8,6 +8,7 @@ import { useCatalog, usePromoStates } from '@/nucleo/catalogo';
 import { TIPOS_PROMO, newRequestId, promosParaVender, type PromoVenta } from '@/areas/operacion/tpv';
 import { formatEuros } from '@/plataforma/lib/formato';
 import { fetchMisPedidos, mesaInfo, mesasParaPedir, pedirRonda, pedirRondaMesa, type MesaInfo, type MiPedido } from '@/areas/operacion/pedidos/mesaPedido';
+import { fetchMiMembresia, type ResumenMembresia } from '@/areas/club/membresias';
 import { subscribeChanges } from '@/plataforma/lib/realtime';
 import { useScrollLock } from '@/plataforma/lib/useScrollLock';
 import { storageKey } from '@/plataforma/lib/entorno';
@@ -111,6 +112,25 @@ export function MesaPage() {
 
   const [pedidos, setPedidos] = useState<MiPedido[]>([]);
 
+  // Membresías: si hoy puede tomar su café de socio, los cafés salen con las promos (0 €, uno por ronda).
+  const [miMembresia, setMiMembresia] = useState<ResumenMembresia | null>(null);
+  useEffect(() => {
+    if (!uidActual) {
+      setMiMembresia(null);
+      return;
+    }
+    let active = true;
+    fetchMiMembresia().then((r) => active && setMiMembresia(r.data));
+    return () => {
+      active = false;
+    };
+  }, [uidActual, enviada]);
+  const cafesSocio = useMemo<PromoVenta[]>(() => {
+    const m = miMembresia;
+    if (!m?.membresia || !m.hoy || m.hoy.motivo !== null) return [];
+    return m.cafes.map((c) => ({ id: c.promo_id, nombre: c.nombre, tipo: 'obsequio', priceCents: 0, soloClub: true, activa: true, enHorario: true }));
+  }, [miMembresia]);
+
   const loadMesa = useCallback(async () => {
     if (!origen) return;
     if (origen.kind === 'mano') {
@@ -195,8 +215,13 @@ export function MesaPage() {
   }, [tabs]);
   // Promos que el socio puede pedir: encendidas y con precio (fuera de horario se ven, pero no se piden).
   const promos = useMemo(
-    () => promosParaVender(catalog?.promotions ?? [], states).filter((p) => p.activa && p.priceCents !== undefined),
-    [catalog, states]
+    () => [
+      ...cafesSocio,
+      ...promosParaVender(catalog?.promotions ?? [], states).filter(
+        (p) => p.activa && p.priceCents !== undefined && !cafesSocio.some((c) => c.id === p.id)
+      ),
+    ],
+    [catalog, states, cafesSocio]
   );
   const promoPorId = useMemo(() => new Map(promos.map((p) => [p.id, p])), [promos]);
   const activeCategory = category ?? tabs[0]?.id ?? null;
@@ -224,6 +249,11 @@ export function MesaPage() {
       const totalOthers = Object.entries(prev).reduce((s, [k, q]) => (k === id ? s : s + q), 0);
       const next = Math.max(0, Math.min(current + delta, max, MAX_UNIDADES_RONDA - totalOthers));
       const copy = { ...prev };
+      // Un solo café de socio por día: elegir otro quita el anterior del carrito.
+      const cafe = id.match(PROMO_KEY)?.[1];
+      if (delta > 0 && cafe && cafesSocio.some((c) => c.id === cafe)) {
+        for (const c of cafesSocio) if (c.id !== cafe) delete copy[`promo:${c.id}`];
+      }
       if (next === 0) delete copy[id];
       else copy[id] = next;
       return copy;

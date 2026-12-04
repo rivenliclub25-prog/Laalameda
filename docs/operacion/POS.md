@@ -639,3 +639,4 @@ P6 se divide en dos partes, con pausa para probar entre ellas:
 - **2026-11-12** — El usuario confirma que las mejoras del TPV funcionan en producción. Documentos y guía del camarero actualizados.
 - **2026-11-23** — Entrega C del TPV (imprimir la cuenta antes de cobrar) aprobada con bloqueo por rondas pendientes y evento `cuenta_impresa`. Programada en `tpv-precuenta`, pendiente de prueba.
 - **2026-11-23** — Cambio pedido por el usuario: el papel dice solo «Pendiente de pago». Entrega C probada por el usuario y **publicada en producción** (PR #27 a `staging`, PR #28 a `main`). Guía del camarero actualizada.
+- **2026-12-04** — Membresías (`docs/club/MEMBRESIAS.md`): la cuenta de mesa puede llevar un socio (`orders.socio_id`, barra «Socio» con «Café socio» y «Vender membresía»). La membresía se crea al cobrar su producto con el socio asignado; el café de socio entra como línea `obsequio` de 0 € con su ticket. `create_ticket` añade la comprobación de la membresía.

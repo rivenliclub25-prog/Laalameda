@@ -234,6 +234,8 @@ export interface CuentaMesa {
   estado: 'abierta' | 'pagada' | 'cancelada';
   created_at: string;
   order_items: LineaCuenta[];
+  /** Socio de la cuenta (membresías: docs/club/MEMBRESIAS.md), o null. */
+  socio_id: string | null;
   /** Última vez que se imprimió la cuenta (entrega C), o null. */
   cuenta_impresa_at: string | null;
 }
@@ -263,7 +265,7 @@ export async function fetchMesas(): Promise<{ mesas: Mesa[]; error: string | nul
 }
 
 const CUENTA_COLS =
-  'id, mesa_id, estado, created_at, order_items!order_items_order_id_fkey(id, product_id, promo_id, tipo_linea, ticket_codigo, descuento_centimos, nombre, precio_unitario_centimos, cantidad, notas, estado, created_at, ronda, pedido_por_nombre, mesa_a_mano, sale_id)';
+  'id, mesa_id, estado, created_at, socio_id, order_items!order_items_order_id_fkey(id, product_id, promo_id, tipo_linea, ticket_codigo, descuento_centimos, nombre, precio_unitario_centimos, cantidad, notas, estado, created_at, ronda, pedido_por_nombre, mesa_a_mano, sale_id)';
 
 export async function fetchCuentasAbiertas(): Promise<{ cuentas: CuentaMesa[]; error: string | null }> {
   const { data, error } = await supabase.from('orders').select(CUENTA_COLS).eq('origen', 'mesa').eq('estado', 'abierta');

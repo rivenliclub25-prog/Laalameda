@@ -565,6 +565,22 @@ begin
 end;
 $$;
 
+-- TPV: los planes que se pueden vender (botón «Vender membresía»; el producto está en una categoría oculta).
+CREATE OR REPLACE FUNCTION "public"."pos_membresia_planes"() RETURNS "jsonb"
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  perform public._pos_exigir_personal();
+  return coalesce((
+    select jsonb_agg(jsonb_build_object('id', pl.id, 'nombre', pl.nombre, 'dias', pl.dias,
+                                        'product_id', pl.product_id, 'precio_centimos', p.precio_centimos)
+                     order by pl.nombre)
+    from public.membresia_planes pl join public.products p on p.id = pl.product_id
+    where pl.activo and p.activo), '[]'::jsonb);
+end;
+$$;
+
 -- TPV: los socios con la membresía vigente hoy, con su café de hoy.
 CREATE OR REPLACE FUNCTION "public"."pos_membresias"() RETURNS "jsonb"
     LANGUAGE "plpgsql" STABLE SECURITY DEFINER
@@ -683,6 +699,7 @@ $$;
 REVOKE ALL ON FUNCTION "public"."pos_buscar_socio"("p_q" "text") FROM PUBLIC, "anon", "authenticated";
 REVOKE ALL ON FUNCTION "public"."pos_asignar_socio"("p_order_id" "uuid", "p_socio_id" "uuid") FROM PUBLIC, "anon", "authenticated";
 REVOKE ALL ON FUNCTION "public"."pos_membresia_estado"("p_socio_id" "uuid") FROM PUBLIC, "anon", "authenticated";
+REVOKE ALL ON FUNCTION "public"."pos_membresia_planes"() FROM PUBLIC, "anon", "authenticated";
 REVOKE ALL ON FUNCTION "public"."pos_membresias"() FROM PUBLIC, "anon", "authenticated";
 REVOKE ALL ON FUNCTION "public"."socio_mi_membresia"() FROM PUBLIC, "anon", "authenticated";
 REVOKE ALL ON FUNCTION "public"."admin_membresias"() FROM PUBLIC, "anon", "authenticated";
@@ -692,6 +709,7 @@ REVOKE ALL ON FUNCTION "public"."admin_membresia_cancelar"("p_id" "uuid", "p_mot
 GRANT EXECUTE ON FUNCTION "public"."pos_buscar_socio"("p_q" "text") TO "authenticated", "service_role";
 GRANT EXECUTE ON FUNCTION "public"."pos_asignar_socio"("p_order_id" "uuid", "p_socio_id" "uuid") TO "authenticated", "service_role";
 GRANT EXECUTE ON FUNCTION "public"."pos_membresia_estado"("p_socio_id" "uuid") TO "authenticated", "service_role";
+GRANT EXECUTE ON FUNCTION "public"."pos_membresia_planes"() TO "authenticated", "service_role";
 GRANT EXECUTE ON FUNCTION "public"."pos_membresias"() TO "authenticated", "service_role";
 GRANT EXECUTE ON FUNCTION "public"."socio_mi_membresia"() TO "authenticated", "service_role";
 GRANT EXECUTE ON FUNCTION "public"."admin_membresias"() TO "authenticated", "service_role";
