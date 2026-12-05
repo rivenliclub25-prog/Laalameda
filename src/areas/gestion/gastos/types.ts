@@ -1,7 +1,7 @@
 // Tipos del módulo Gastos (docs/gestion/GASTOS.md). Funciones de 20261202150000_gestion_gastos.sql.
 
 export type Zona = 'barra' | 'cocina' | 'general' | 'personal';
-export type Documento = 'factura' | 'cuenta_cobro' | 'nomina';
+export type Documento = 'factura' | 'cuenta_cobro';
 export type MetodoPago = 'tarjeta' | 'transferencia' | 'domiciliacion' | 'efectivo_fuera' | 'efectivo_caja' | 'pendiente';
 export type Origen = 'bar' | 'respaldo';
 export type EstadoGasto = 'por_repartir' | 'completo' | 'anulado';
@@ -16,11 +16,7 @@ export const ZONAS: Record<Zona, string> = {
 export const DOCUMENTOS: Record<Documento, string> = {
   factura: 'Factura',
   cuenta_cobro: 'Cuenta de cobro',
-  nomina: 'Recibo de nómina',
 };
-
-/** Lo que se elige en el formulario de gasto (la nómina va por su propio formulario, G1b). */
-export const DOCUMENTOS_FORMULARIO: Documento[] = ['factura', 'cuenta_cobro'];
 
 export const METODOS_PAGO: Record<MetodoPago, string> = {
   tarjeta: 'Tarjeta',
@@ -111,8 +107,6 @@ export interface LineaGasto {
   descripcion: string | null;
   /** null mientras está por repartir */
   importe_centimos: number | null;
-  /** Nóminas por hora (G1b) */
-  horas?: number | null;
 }
 
 export interface ArchivoGasto {
@@ -132,9 +126,7 @@ export interface Gasto {
   id: string;
   documento: Documento;
   fecha: string;
-  /** null en las nóminas */
-  proveedor_id: string | null;
-  /** En una nómina, el nombre de la persona */
+  proveedor_id: string;
   proveedor: string;
   proveedor_documento: string | null;
   numero: string | null;
@@ -152,11 +144,6 @@ export interface Gasto {
   anulado_at: string | null;
   motivo_anulacion: string | null;
   caja_movimiento_id?: string | null;
-  /** Nóminas (G1b) */
-  personal_id?: string | null;
-  personal_nombre?: string | null;
-  /** Primer día del mes trabajado */
-  nomina_mes?: string | null;
   caja_jornada?: string | null;
   lineas: LineaGasto[];
   archivos: ArchivoGasto[];
@@ -171,41 +158,3 @@ export interface Proveedor {
   activo: boolean;
   gastos: number;
 }
-
-// ---------------------------------------------------------------------
-// Personal y nóminas (GASTOS.md §9, G1b)
-// ---------------------------------------------------------------------
-
-export type ZonaPersonal = 'barra' | 'cocina';
-export type FormaPago = 'mes' | 'hora';
-
-export const FORMAS_PAGO: Record<FormaPago, string> = { mes: 'Al mes', hora: 'Por hora' };
-
-export interface Persona {
-  id: string;
-  nombre: string;
-  zona: ZonaPersonal;
-  forma_pago: FormaPago;
-  /** Al mes: el importe mensual · por hora: la tarifa */
-  importe_centimos: number;
-  activo: boolean;
-  notas: string | null;
-  /** Mes de la última nómina registrada (AAAA-MM-01) */
-  ultima_nomina: string | null;
-}
-
-export interface DatosNomina {
-  personal_id: string;
-  /** AAAA-MM */
-  mes: string;
-  horas?: number | null;
-  importe_centimos: number;
-  fecha: string;
-  metodo_pago: MetodoPago;
-  notas?: string | null;
-  confirmar_repetido?: boolean;
-}
-
-/** Lo que propone el sistema: el importe al mes, o horas × tarifa (redondeado al céntimo). */
-export const importePropuesto = (p: Pick<Persona, 'forma_pago' | 'importe_centimos'>, horas: number | null) =>
-  p.forma_pago === 'mes' ? p.importe_centimos : horas && horas > 0 ? Math.round(horas * p.importe_centimos) : null;

@@ -107,7 +107,7 @@ export function resumir(gastos: Gasto[], nombresTipo: Record<string, string>, no
       continue;
     }
     r.bar_centimos += g.total_centimos;
-    sumar(prov, g.proveedor_id ?? `personal:${g.personal_id ?? ''}`, g.proveedor, g.total_centimos, g.id, vp);
+    sumar(prov, g.proveedor_id, g.proveedor, g.total_centimos, g.id, vp);
     sumar(met, g.metodo_pago, nombresMetodo[g.metodo_pago], g.total_centimos, g.id, vm);
     for (const l of g.lineas) {
       if (l.importe_centimos === null) continue;

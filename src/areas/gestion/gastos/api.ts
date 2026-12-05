@@ -1,6 +1,6 @@
 import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError, ticketErrorCode } from '@/plataforma/lib/ticketErrors';
-import type { DatosGasto, DatosNomina, FormaPago, Gasto, GastoDeHoy, OpcionesGasto, Persona, Proveedor, Zona, ZonaPersonal } from '@/areas/gestion/gastos/types';
+import type { DatosGasto, Gasto, GastoDeHoy, OpcionesGasto, Proveedor, Zona } from '@/areas/gestion/gastos/types';
 
 // Llamadas de Gastos (docs/gestion/GASTOS.md). Funciones de 20261202150000_gestion_gastos.sql y
 // 20261202170000_gestion_gastos_caja.sql. Las fotos van al bucket privado «facturas».
@@ -132,32 +132,6 @@ export const guardarCategoria = (c: { id: string | null; nombre: string; tipo_id
     p_zona_defecto: c.zona_defecto,
     p_activa: c.activa,
   });
-
-// Personal y nóminas (G1b, 20261203120000_gestion_gastos_personal.sql)
-
-export const fetchPersonal = () => rpc<Persona[]>('admin_personal');
-
-export const guardarPersona = (p: {
-  id: string | null;
-  nombre: string;
-  zona: ZonaPersonal;
-  forma_pago: FormaPago;
-  importe_centimos: number;
-  activo: boolean;
-  notas: string | null;
-}) =>
-  rpc<Persona[]>('admin_guardar_personal', {
-    p_id: p.id,
-    p_nombre: p.nombre,
-    p_zona: p.zona,
-    p_forma_pago: p.forma_pago,
-    p_importe_centimos: p.importe_centimos,
-    p_activo: p.activo,
-    p_notas: p.notas,
-  });
-
-export const registrarNomina = (id: string, datos: DatosNomina, rutas: string[]) =>
-  rpc<Gasto>('admin_registrar_nomina', { p_id: id, p_datos: datos, p_archivos: rutas.map((ruta) => ({ ruta })) });
 
 export const fetchEspacio = () => rpc<{ archivos: number; bytes: number }>('admin_gastos_espacio');
 

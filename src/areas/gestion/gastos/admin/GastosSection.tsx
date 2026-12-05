@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BarChart3, FileSignature, FileText, List, Loader2, Plus, Store, Tags, Users } from 'lucide-react';
+import { BarChart3, FileText, List, Loader2, Plus, Store, Tags } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { formatEuros } from '@/plataforma/lib/formato';
 import { routeHref } from '@/plataforma/app/router';
@@ -9,7 +9,6 @@ import { DetalleGasto } from '@/areas/gestion/gastos/admin/DetalleGasto';
 import { ResumenGastosView } from '@/areas/gestion/gastos/admin/ResumenGastosView';
 import { ProveedoresView } from '@/areas/gestion/gastos/admin/ProveedoresView';
 import { CategoriasView } from '@/areas/gestion/gastos/admin/CategoriasView';
-import { PersonalView } from '@/areas/gestion/gastos/admin/PersonalView';
 import {
   DOCUMENTOS,
   ESTADOS,
@@ -24,13 +23,12 @@ import {
   type Zona,
 } from '@/areas/gestion/gastos/types';
 
-type Vista = 'lista' | 'resumen' | 'proveedores' | 'personal' | 'categorias';
+type Vista = 'lista' | 'resumen' | 'proveedores' | 'categorias';
 
 const VISTAS: { id: Vista; label: string; icon: typeof List }[] = [
   { id: 'lista', label: 'Lista', icon: List },
   { id: 'resumen', label: 'Resumen y Excel', icon: BarChart3 },
   { id: 'proveedores', label: 'Proveedores', icon: Store },
-  { id: 'personal', label: 'Personal y nóminas', icon: Users },
   { id: 'categorias', label: 'Categorías', icon: Tags },
 ];
 
@@ -80,9 +78,6 @@ export function GastosSection() {
         <a href={routeHref('/gasto')} className={`btn-vino inline-flex items-center gap-1.5 px-4 py-2 text-sm ${focusRing}`}>
           <Plus size={16} aria-hidden="true" /> Registrar un gasto
         </a>
-        <button type="button" onClick={() => setVista('personal')} className={`btn-outline-vino inline-flex items-center gap-1.5 px-4 py-2 text-sm ${focusRing}`}>
-          <FileSignature size={16} aria-hidden="true" /> Registrar nómina
-        </button>
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Apartados de gastos">
@@ -133,8 +128,6 @@ export function GastosSection() {
           <ResumenGastosView gastos={gastos.filter((g) => enPeriodo(g, desde, hasta))} desde={desde} hasta={hasta} nombresTipo={nombresTipo} />
         ) : vista === 'proveedores' ? (
           <ProveedoresView />
-        ) : vista === 'personal' ? (
-          <PersonalView onNomina={cargar} />
         ) : (
           <CategoriasView opciones={opciones} onCambiadas={setOpciones} />
         )}
@@ -234,7 +227,7 @@ function ListaGastos({
     () =>
       visibles
         .slice(0, 60)
-        .map((g) => (g.documento === 'nomina' ? undefined : g.archivos.find((a) => a.tipo.startsWith('image/'))?.ruta))
+        .map((g) => g.archivos.find((a) => a.tipo.startsWith('image/'))?.ruta)
         .filter((r): r is string => !!r),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- basta con la lista filtrada
     [filtrados]
@@ -344,8 +337,7 @@ function ListaGastos({
       ) : (
         <ul className="mt-4 divide-y divide-carbon/10 rounded-r-sm border border-carbon/15 bg-white">
           {visibles.map((g) => {
-            // Recibos de nómina: sin miniatura (datos personales, GASTOS.md §9).
-            const foto = g.documento === 'nomina' ? undefined : g.archivos.find((a) => a.tipo.startsWith('image/'));
+            const foto = g.archivos.find((a) => a.tipo.startsWith('image/'));
             const mini = foto ? miniaturas[foto.ruta] : undefined;
             return (
               <li key={g.id}>

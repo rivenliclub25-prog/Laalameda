@@ -1,12 +1,17 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Camera, CheckCircle2, FileText, Loader2, Paperclip, X } from 'lucide-react';
 import { Notice, SubmitButton, focusRing } from '@/plataforma/ui/FormControls';
 import { formatEuros, isoDate, parseEurosToCents } from '@/plataforma/lib/formato';
-import { nuevoIdGasto, pagarGastoConCaja, registrarGasto, subirArchivos } from '@/areas/gestion/gastos/api';
-import { SelectorArchivos, type Adjunto } from '@/areas/gestion/gastos/components/SelectorArchivos';
+import { reducirFoto } from '@/plataforma/lib/imagen';
+import {
+  nuevoIdGasto,
+  pagarGastoConCaja,
+  registrarGasto,
+  subirArchivos,
+  type ArchivoParaSubir,
+} from '@/areas/gestion/gastos/api';
 import {
   DOCUMENTOS,
-  DOCUMENTOS_FORMULARIO,
   METODOS_FORMULARIO,
   METODOS_PAGO,
   ZONAS,
@@ -17,6 +22,16 @@ import {
   type OpcionesGasto,
   type Zona,
 } from '@/areas/gestion/gastos/types';
+
+const MAX_ARCHIVOS = 5;
+const MAX_BYTES = 10 * 1024 * 1024;
+
+interface Adjunto extends ArchivoParaSubir {
+  clave: string;
+  nombre: string;
+  /** Vista previa (solo fotos). */
+  url: string | null;
+}
 
 const inputClass =
   'w-full rounded-r-sm border border-carbon/25 bg-white px-3 py-2.5 text-base outline-none focus:border-vino sm:text-sm';
@@ -58,6 +73,8 @@ export function FormularioGasto({
   const [paso, setPaso] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [repetido, setRepetido] = useState(false);
+  const camara = useRef<HTMLInputElement>(null);
+  const archivo = useRef<HTMLInputElement>(null);
   /** Rutas ya subidas con este id (si falla el guardado, el reintento no vuelve a subir). */
   const subidas = useRef<string[] | null>(null);
 
@@ -71,11 +88,49 @@ export function FormularioGasto({
     [opciones, categorias]
   );
 
+  // Liberar las vistas previas al salir.
+  const adjuntosRef = useRef(adjuntos);
+  adjuntosRef.current = adjuntos;
+  useEffect(() => () => adjuntosRef.current.forEach((a) => a.url && URL.revokeObjectURL(a.url)), []);
+
   /** Cambiar las fotos invalida lo ya subido: id nuevo. */
   const cambiarAdjuntos = (nuevos: Adjunto[]) => {
     setAdjuntos(nuevos);
     subidas.current = null;
     setGastoId(nuevoIdGasto());
+  };
+
+  const anadirArchivos = async (lista: FileList | null) => {
+    if (!lista || lista.length === 0) return;
+    setError(null);
+    const hueco = MAX_ARCHIVOS - adjuntos.length;
+    if (hueco <= 0) {
+      setError(`Como mucho ${MAX_ARCHIVOS} fotos o PDF por gasto.`);
+      return;
+    }
+    setPreparando(true);
+    const nuevos: Adjunto[] = [];
+    try {
+      for (const f of Array.from(lista).slice(0, hueco)) {
+        if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
+          if (f.size > MAX_BYTES) throw new Error(`«${f.name}» pesa más de 10 MB.`);
+          nuevos.push({ clave: nuevoIdGasto(), nombre: f.name, blob: f, extension: 'pdf', tipo: 'application/pdf', url: null });
+        } else {
+          const blob = await reducirFoto(f);
+          nuevos.push({ clave: nuevoIdGasto(), nombre: f.name || 'Foto', blob, extension: 'jpg', tipo: 'image/jpeg', url: URL.createObjectURL(blob) });
+        }
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'No se ha podido leer el archivo.');
+    }
+    setPreparando(false);
+    if (nuevos.length) cambiarAdjuntos([...adjuntos, ...nuevos]);
+  };
+
+  const quitarAdjunto = (clave: string) => {
+    const a = adjuntos.find((x) => x.clave === clave);
+    if (a?.url) URL.revokeObjectURL(a.url);
+    cambiarAdjuntos(adjuntos.filter((x) => x.clave !== clave));
   };
 
   const alternarCategoria = (c: CategoriaGasto) => {
@@ -168,10 +223,79 @@ export function FormularioGasto({
         <h2 id="g-foto" className="mb-2 text-sm font-semibold text-carbon/85">
           1. Foto del justificante <span className="font-normal text-carbon/55">(obligatoria)</span>
         </h2>
-        <SelectorArchivos adjuntos={adjuntos} onChange={cambiarAdjuntos} onError={setError} onPreparando={setPreparando} disabled={saving} />
+        <div className="flex flex-wrap gap-2">
+          {adjuntos.map((a) => (
+            <div key={a.clave} className="relative h-24 w-20 overflow-hidden rounded-r-sm border border-carbon/20 bg-white">
+              {a.url ? (
+                <img src={a.url} alt={`Foto ${a.nombre}`} className="h-full w-full object-cover" />
+              ) : (
+                <div className="flex h-full flex-col items-center justify-center p-1 text-center text-[10px] text-carbon/70">
+                  <FileText size={22} className="text-vino" aria-hidden="true" />
+                  <span className="mt-1 line-clamp-2 break-all">{a.nombre}</span>
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => quitarAdjunto(a.clave)}
+                disabled={saving}
+                className={`absolute right-0.5 top-0.5 rounded-full bg-carbon/70 p-0.5 text-white ${focusRing}`}
+                aria-label={`Quitar ${a.nombre}`}
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            </div>
+          ))}
+          {adjuntos.length < MAX_ARCHIVOS && (
+            <>
+              <button
+                type="button"
+                onClick={() => camara.current?.click()}
+                disabled={preparando || saving}
+                className={`flex h-24 w-28 flex-col items-center justify-center gap-1 rounded-r-sm border-2 border-dashed border-vino/50 bg-vino/5 text-sm font-semibold text-vino hover:bg-vino/10 ${focusRing}`}
+              >
+                {preparando ? <Loader2 size={22} className="animate-spin" aria-hidden="true" /> : <Camera size={24} aria-hidden="true" />}
+                {adjuntos.length ? 'Otra foto' : 'Hacer foto'}
+              </button>
+              <button
+                type="button"
+                onClick={() => archivo.current?.click()}
+                disabled={preparando || saving}
+                className={`flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-r-sm border border-carbon/25 bg-white text-xs font-semibold text-carbon/70 hover:border-vino hover:text-vino ${focusRing}`}
+              >
+                <Paperclip size={20} aria-hidden="true" /> Foto o PDF guardado
+              </button>
+            </>
+          )}
+        </div>
+        <input
+          ref={camara}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(e) => {
+            anadirArchivos(e.target.files);
+            e.target.value = '';
+          }}
+        />
+        <input
+          ref={archivo}
+          type="file"
+          accept="image/*,application/pdf"
+          multiple
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(e) => {
+            anadirArchivos(e.target.files);
+            e.target.value = '';
+          }}
+        />
 
         <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="¿Qué documento es?">
-          {DOCUMENTOS_FORMULARIO.map((d) => (
+          {(Object.keys(DOCUMENTOS) as Documento[]).map((d) => (
             <button key={d} type="button" aria-pressed={documento === d} onClick={() => setDocumento(d)} className={chip(documento === d)}>
               {DOCUMENTOS[d]}
             </button>

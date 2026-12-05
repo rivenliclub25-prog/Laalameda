@@ -8,7 +8,7 @@ Especificación viva del módulo **Gastos** (área **gestión**, `src/areas/gest
 - No se programa ninguna fase hasta que estén 🟢 las decisiones de las que depende.
 - Cada fase: plan de archivos → aprobación → código → prueba en PRUEBAS → producción con aprobación.
 
-Última actualización: 2026-12-03 · Estado: **G1 (con C2 de `CAJA.md`) en `staging` (PR #77), pendiente de probar en PRUEBAS; G1b (personal y nóminas) programada** (rama `gastos-g1b`). Siguiente: G1c (copia de las fotos).
+Última actualización: 2026-12-02 · Estado: **G1 programada (con C2 de `CAJA.md`), pendiente de probar en PRUEBAS** (rama `gastos-g1`). Siguientes: G1b (personal y nóminas) y G1c (copia de las fotos).
 
 > **Datos reales fuera del repositorio (R-D13).** El repositorio es público. Los documentos de gasto, los importes, el personal y las nóminas viven solo en Supabase (tablas solo para admin y un bucket privado). En este documento solo hay ejemplos inventados.
 
@@ -275,7 +275,7 @@ Lista de **personal**, solo para el admin:
 | `proveedores` | A quién se compra o quién cobra | `id`, `nombre` (único sin mayúsculas), `documento_identidad` (CIF/NIF, opc.), `notas`, `activo` |
 | `gasto_tipos` | Los tipos de §3 (fijos) | `id` (`mercancia`, `consumibles`, …), `nombre`, `orden` |
 | `gasto_categorias` | Las categorías de §3 | `id` (texto), `nombre`, `tipo_id`, `fijo` (bool), `zona_defecto`, `solo_admin`, `orden`, `activa` |
-| `personal` | §9 (G1b) | `id`, `nombre` (único sin mayúsculas), `zona` (`barra` / `cocina`), `forma_pago` (`mes` / `hora`), `importe_centimos` (al mes o la tarifa por hora), `activo`, `notas` |
+| `personal` | §9 | `id`, `nombre`, `zona`, `forma_pago` (`mes` / `hora`), `importe_centimos`, `activo` |
 | `gastos` | El documento | `id`, `documento` (`factura` / `cuenta_cobro` / `nomina`), `fecha`, `proveedor_id`, `personal_id` (nóminas), `numero` (opc.), `concepto`, `total_centimos`, `iva_centimos` (opc.), `metodo_pago`, `origen` (`bar` / `respaldo`), `pagado_at` (nulo = pendiente), `caja_movimiento_id`, `estado` (`por_repartir` / `completo` / `anulado`), `notas`, `creado_por`, `creado_at`, `anulado_por`, `anulado_at`, `motivo_anulacion` |
 | `gasto_lineas` | En qué se gastó | `gasto_id`, `categoria_id`, `zona`, `descripcion`, `importe_centimos`, `horas` (nóminas por hora); **G2:** `insumo_id`, `cantidad`, `unidad` |
 | `gasto_archivos` | Fotos o PDF | `gasto_id`, `ruta`, `tipo`, `bytes`, `orden` |
@@ -299,7 +299,7 @@ Lista de **personal**, solo para el admin:
 - `admin_gastos_listar(desde, hasta)` (más los que siguen por repartir o pendientes), `admin_gasto_detalle`, `admin_repartir_gasto`, `admin_corregir_gasto` (el total de uno pagado con la caja no se cambia), `admin_marcar_pagado`, `admin_anular_gasto` (con motivo; G-D10), `admin_proveedores`, `admin_guardar_proveedor`, `admin_guardar_categoria`, `admin_gastos_espacio`.
 - El resumen del periodo se calcula en el navegador con la lista (`logica.ts`), sin una función aparte.
 - **Reglas comprobadas por la base de datos** al terminar cada transacción (disparador diferido): al menos una línea, «completo» suma el total exacto, Mercancía nunca con Respaldo. Los gastos no se borran (`GASTO_NO_SE_BORRA`).
-- **G1b** (`20261203120000_gestion_gastos_personal.sql`): `admin_personal`, `admin_guardar_personal`, `admin_registrar_nomina(id, datos, archivos)`. Una nómina es un gasto con documento `nomina`, **sin proveedor** (los nombres del personal no van a `proveedores`, que el camarero ve al autocompletar), con `personal_id` y `nomina_mes`, y una línea «Nóminas» con la zona de la persona y las `horas`. Siempre del bar (sin Respaldo). Al corregirla no se convierte en factura (`NOMINA_NO_SE_CONVIERTE`).
+- **G1b:** `admin_guardar_personal`, `admin_registrar_nomina(personal, mes, horas, importe, archivos)`.
 - **G2:** `admin_actualizar_precio_desde_linea(linea)`: nueva línea en el histórico del ingrediente (`insumo_precios`, origen `factura`).
 
 Migraciones de G1: `20261202150000_gestion_gastos.sql`, `20261202160000_operacion_caja_movimientos.sql` (C2) y `20261202170000_gestion_gastos_caja.sql` (pagar con la caja).
@@ -328,7 +328,7 @@ La copia nocturna (`COPIAS.md`) vuelca **solo la base de datos**: las fotos de S
 |---|---|---|---|
 | **G0** Decisiones ✅ | Este documento | — | §10 en 🟢 |
 | **G1** Registro y caja · 🟡 programada, en PRUEBAS | Tablas, categorías y zonas de partida, bucket privado, `registrar_gasto`, formulario con foto (factura / cuenta de cobro), Panel → Gastos (lista, detalle, repartir, pagar, anular, resumen, Excel), proveedores, Respaldo. **C2:** `caja_movimientos`, «Meter / Sacar efectivo» en el TPV con «Pagar un gasto», el cierre los suma | G0 | En PRUEBAS: sin foto no se puede guardar (ni desde la consola); un camarero no ve Personal ni totales ni puede marcar Respaldo; Mercancía con Respaldo da error; un gasto de 40 € pagado de la caja no descuadra el cierre |
-| **G1b** Personal y nóminas · 🟡 programada | Lista de personal, nómina al mes o por hora, recibo sin miniatura | G1 | Una nómina por horas calcula bien y un camarero no la ve |
+| **G1b** Personal y nóminas | Lista de personal, nómina al mes o por hora, recibo sin miniatura | G1 | Una nómina por horas calcula bien y un camarero no la ve |
 | **G1c** Copia de las fotos | Usuario de copias y workflow nocturno | G1 | Una foto nueva aparece cifrada en `Laalameda-facturas` a la mañana siguiente |
 | **G2** Artículos y precios | Catálogo ampliado (consumibles, menaje), artículo en las líneas, actualizar el precio de un ingrediente desde la línea | G1 | Subir el barril desde una factura cambia el margen de la Jarra en Rentabilidad |
 | **G3** Fijos | «Repetir del mes pasado» y aviso de los fijos que faltan este mes | G1 | — |
@@ -340,7 +340,6 @@ La copia nocturna (`COPIAS.md`) vuelca **solo la base de datos**: las fotos de S
 
 ## Historial
 
-- **2026-12-03** — **G1b programada** (rama `gastos-g1b`). El dueño aprobó: nota obligatoria si el importe no coincide con el calculado; una segunda nómina de la misma persona y mes avisa y se puede guardar igualmente (anticipo y resto); el «mes» es el trabajado y la «fecha», la del pago. Panel → Gastos → «Personal y nóminas»: alta, edición y baja, y «Registrar nómina» con la foto del recibo (sin miniatura en la lista ni vista previa; en la ficha, solo el enlace). El selector de fotos pasa a `components/SelectorArchivos.tsx`, compartido por los dos formularios. Probado en local con PGlite: 42 h × 9,50 € = 399,00 €, ajuste sin nota, nómina repetida, sin foto, camarero sin acceso, de baja, y que los nombres del personal no salen en el autocompletado del camarero.
 - **2026-12-02** — **G1 programada junto con C2** (rama `gastos-g1`, un PR a `staging`). El dueño aprobó el plan con las recomendaciones: el camarero no ve miniaturas (solo «✔ foto»), ve los nombres de los proveedores para autocompletar, y como mucho 5 fotos o PDF de 10 MB por gasto. Ajustes al modelo: el id del gasto lo genera el navegador (ruta de la foto y doble toque); la salida de caja la crea la función de caja `_caja_registrar_movimiento` (regla 3 de `ARQUITECTURA.md`); `gastos.caja_movimiento_id` se añade en la migración de pagar con la caja; Personal (`personal_id`, recibo de nómina) queda para G1b. Probado antes de subir con PGlite (Postgres en local) sobre un esqueleto de Supabase: foto obligatoria, Respaldo, Personal, reparto, doble toque, y un cierre con 150 € de apertura, 620 € en efectivo, +20 € de cambio, −100 € a la caja fuerte y un gasto de 40 € pagado con la caja, que cuadra al contar 650 €.
 - **2026-12-02** — Creado el documento (G0). El dueño decide G-D1 a G-D5: registran camarero y admin, pago con efectivo de la caja en un solo paso del TPV (C2 de `CAJA.md` junto con Gastos), foto obligatoria, copia de las fotos, y se registra todo, nóminas incluidas. Categoría por línea para facturas mezcladas.
 - **2026-12-02** — **G0 cerrada.** Aceptadas las recomendaciones G-D6 a G-D12. Clasificación en dos preguntas (qué es y para dónde) con categorías por tipo, fijo o variable según la categoría, y zonas Barra (con sala y terraza), Cocina, General y Personal (G-D15). Publicidad como tipo propio. Documento factura o cuenta de cobro (G-D16). **Respaldo** para el dinero de fuera del bar; la mercancía siempre sale del bar (G-D13, G-D14). Lista de personal con nómina al mes o por hora (G-D17). Inventario solo documentado (§8, G-D18). Siguiente: plan de archivos de G1.
