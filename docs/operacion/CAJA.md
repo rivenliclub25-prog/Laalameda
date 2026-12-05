@@ -8,7 +8,7 @@ Especificación viva del módulo **Caja** (área **operación**, `src/areas/oper
 - No se programa ninguna fase hasta que estén 🟢 las decisiones de las que depende.
 - Cada fase: plan de archivos → aprobación → código → prueba en PRUEBAS → producción con aprobación (con el bar cerrado: después hay que recargar el TPV).
 
-Última actualización: 2026-12-02 · Estado: **C1 en producción desde el 2026-12-01; C2 (movimientos) programada junto con G1 de Gastos, pendiente de probar en PRUEBAS** (rama `gastos-g1`). C3 sin empezar.
+Última actualización: 2026-12-02 · Estado: **C0 cerrada; C1 (apertura) en producción desde el 2026-12-01** (PR #69 a `staging`, PR #71 a `main`). Guía del camarero actualizada («Iniciar caja» y el cierre). C2 y C3 sin empezar.
 
 ---
 
@@ -141,7 +141,7 @@ Migraciones con el área en el nombre: `…_operacion_caja_apertura.sql`.
 |---|---|---|---|
 | **C0** Decisiones | Este documento | — | Todas las de §5 en 🟢 |
 | **C1** Apertura · ✅ en producción (2026-12-01) | `caja_aperturas`, `pos_abrir_caja`, `pos_estado_caja`, bloqueo del cobro, ventana «Abrir caja» en el TPV, cabecera «Caja abierta», el cierre suma la apertura y guarda el fondo de mañana, efectivo contado obligatorio | C-D1, D2, D3, D4, D6, D7, D8, D9, D10 | En PRUEBAS: sin abrir no se puede cobrar (ni desde la consola); con 150 € de apertura y 620 € en efectivo, el cierre espera 770 € y cuadra al contar 770 € |
-| **C2** Movimientos (junto con G1 de `GASTOS.md`) · 🟡 programada, en PRUEBAS | `caja_movimientos`, «Meter / Sacar efectivo» en el TPV (con «Pagar un gasto», G-D2), el cierre los suma | C1, C-D5 | Un pago de 40 € al proveedor no sale como descuadre |
+| **C2** Movimientos (junto con G1 de `GASTOS.md`) | `caja_movimientos`, «Meter / Sacar efectivo» en el TPV (con «Pagar un gasto», G-D2), el cierre los suma | C1, C-D5 | Un pago de 40 € al proveedor no sale como descuadre |
 | **C3** Arqueo | Panel → Cierres: apertura, movimientos, esperado, contado, descuadre; informe de descuadres por día y por persona, CSV | C1 | El admin ve en una pantalla qué días no cuadraron y por cuánto |
 
 **Coordinación:** toca el TPV y el cobro, que reescribió Eventos (EV-D13) y reorganizó la arquitectura (`operacion/tpv`, `operacion/caja`). Se avisa a Yeiner antes de C1, y las funciones de cobro se cambian partiendo de su última versión (`20261124120000_eventos.sql`). Por E-D21 (`ENTORNOS.md`), se pregunta antes de publicar si hay trabajo de otra persona en `staging`.
@@ -150,7 +150,6 @@ Migraciones con el área en el nombre: `…_operacion_caja_apertura.sql`.
 
 ## Historial
 
-- **2026-12-02** — **C2 programada** con G1 de Gastos (rama `gastos-g1`). Migración `20261202160000_operacion_caja_movimientos.sql`: tabla `caja_movimientos` (inmutable; entrada o salida, y para qué: cambio, gasto, caja fuerte u otro; doble toque = un movimiento), `_caja_registrar_movimiento` (la única forma de crear uno; exige la caja abierta), `pos_movimiento_caja` y `pos_movimientos_caja`, columna `cierres_jornada.movimientos_centimos`, y `pos_cerrar_jornada` y `pos_estado_jornada` con los movimientos (mismos parámetros). Pagar un gasto con la caja: `pos_pagar_gasto_caja` en `20261202170000_gestion_gastos_caja.sql`. Pantalla: botón «Efectivo» en la cabecera del TPV (`BotonEfectivoCaja`, pide iniciar la caja si hace falta) con «Meter efectivo» (más cambio u otro), «Sacar efectivo» (pagar un gasto, a la caja fuerte u otro) y los movimientos del día; el cierre y su hoja muestran «± Movimientos de caja» y avisan si hubo movimientos después de cerrar; el CSV de cierres lleva la columna nueva.
 - **2026-12-02** — C2 se hará junto con G1 de Gastos (`docs/gestion/GASTOS.md`, G-D2): «Sacar efectivo» tendrá «Pagar un gasto», que crea el gasto con su foto y la salida de caja a la vez. C-P4 deja de estar pospuesta.
 - **2026-12-02** — C1 probada en PRUEBAS y **publicada en producción el 2026-12-01** (PR #71, sin incidencias en la publicación). Guía del camarero (Claude Docs): «Iniciar caja (lo primero de cada día)» en el apartado 1; en «Cerrar la jornada», lo esperado incluye la apertura, el efectivo contado es obligatorio y se indica el fondo para mañana; fila nueva en «Problemas».
 - **2026-12-01** — **C1 programada** (rama `caja-apertura`). El dueño aprobó las decisiones y pidió que la ventana salga en la primera venta (no al entrar al TPV) y un botón «Iniciar caja» junto a «Cerrar jornada». Migración `20261201120000_operacion_caja_apertura.sql`: tabla `caja_aperturas` (inmutable, con versión), `pos_estado_caja`, `pos_abrir_caja`, `admin_corregir_apertura`, bloqueo con disparadores en `sales`, `orders` y `order_items` (no se reescriben las funciones de cobro de Eventos), `pos_cerrar_jornada` con el fondo para mañana y el efectivo contado obligatorio, y `pos_estado_jornada` con la apertura. Pantalla: `operacion/caja` (`apertura.ts`, `AbrirCaja.tsx`, `CajaGuard.tsx`), aviso en `CuentaView` y en la venta rápida, cabecera del TPV, cierre con apertura y fondo, CSV de cierres con dos columnas nuevas. `supabase/pruebas/reiniciar.sql` también vacía las aperturas.

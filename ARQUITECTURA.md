@@ -54,7 +54,7 @@ Así una fase grande (Inventario, Comandas) es un módulo nuevo con su carpeta y
 | **web** | Cualquier visitante | ✅ portada, navbar, footer, anuncio, carta pública, reservas, QR · lo pequeño de la web |
 | **club** | El cliente con cuenta | ✅ cuenta (login, perfil, privacidad), tickets, café gratis, socios (lista del panel) |
 | **operación** (el POS) | El personal durante el servicio | ✅ TPV, mesas y barra, pedidos desde la mesa, caja (cierre), eventos · 🔜 caja (apertura y arqueo), **comandas de cocina** |
-| **gestión** | El dueño o el admin, fuera del servicio | ✅ ventas e informes, rentabilidad · 🟡 **gastos** (G1 en PRUEBAS) · 🔜 **inventario**, compras |
+| **gestión** | El dueño o el admin, fuera del servicio | ✅ ventas e informes, rentabilidad · 🔜 **inventario**, **gastos**, compras y proveedores |
 | **catálogo** (núcleo) | Todas las áreas | ✅ productos, categorías, promos, ingredientes y recetas, ajustes de la jornada: **datos y cálculos, sin pantallas del panel** (A-D11) |
 | **plataforma** | Base técnica | ✅ arranque, router, Supabase, **sesión** (quién ha iniciado sesión y su rol), entornos, formatos, piezas de interfaz comunes |
 
@@ -121,7 +121,7 @@ src/
     operacion/
       tpv/  mesas/  pedidos/  caja/  eventos/  comandas/ (🔜)
     gestion/
-      carta/  informes/  rentabilidad/  inventario/ (🔜)  gastos/
+      carta/  informes/  rentabilidad/  inventario/ (🔜)  gastos/ (🔜)
   panel/
     PanelPage.tsx   solo el menú del panel; carga con lazy() la pestaña admin/ de cada módulo
 ```
@@ -174,7 +174,7 @@ El router carga cada área con `lazy()`. Quien abre la web desde el móvil solo 
 |---|---|
 | **Comandas de cocina** | El TPV crea la comanda al aceptar la ronda (`operacion/tpv`); la pantalla de cocina la lee en tiempo real (`operacion/comandas`). Todo en la misma área |
 | **Inventario** | Las existencias y sus pantallas en `gestion/inventario`; el descuento por venta, en una migración de inventario (trigger sobre las ventas). El TPV no cambia |
-| **Gastos** | `gestion/gastos`. El TPV no importa nada de gastos: «Sacar efectivo → Pagar un gasto» **navega** a `#/gasto?origen=caja`, y la función `pos_pagar_gasto_caja` crea el gasto y la salida de caja llamando a la función de caja `_caja_registrar_movimiento` (regla 2). El cierre (operación) solo suma los movimientos de caja, que son suyos |
+| **Gastos** | `gestion/gastos`. El cierre de caja (operación) puede mostrar los gastos pagados en efectivo leyéndolos de la base de datos con su propia consulta, sin importar código de gestión (operación → gestión no está permitido) |
 | **Apertura de caja** | `operacion/caja`, junto al cierre que ya existe |
 
 ---
