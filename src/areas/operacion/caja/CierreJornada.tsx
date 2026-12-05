@@ -16,6 +16,7 @@ import {
   type ResumenCaja,
 } from '@/areas/operacion/caja/cierre';
 import { printArea } from '@/plataforma/lib/imprimir';
+import type { MovimientoCaja } from '@/areas/operacion/caja/movimientos';
 
 function hora(iso: string) {
   return new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
@@ -23,7 +24,8 @@ function hora(iso: string) {
 
 /**
  * Hoja del cierre (o del estado de una jornada aún sin cerrar): lo que se imprime y se guarda.
- * Las devoluciones son las hechas ese día; el efectivo esperado es la apertura más el neto en efectivo.
+ * Las devoluciones son las hechas ese día; el efectivo esperado es la apertura más el neto en efectivo
+ * más los movimientos de caja (C2: entradas − salidas, p. ej. un gasto pagado con la caja).
  */
 export function HojaCierre({
   jornada,
@@ -31,6 +33,8 @@ export function HojaCierre({
   cierre,
   cerradoPor,
   aperturaCentimos,
+  movimientosCentimos,
+  movimientos,
 }: {
   jornada: string;
   resumen: ResumenCaja;
@@ -38,8 +42,13 @@ export function HojaCierre({
   cerradoPor?: string | null;
   /** Sin cierre (vista previa): la apertura de la jornada. Con cierre se usa la guardada. */
   aperturaCentimos?: number | null;
+  /** Sin cierre (vista previa): el neto de los movimientos. Con cierre se usa el guardado. */
+  movimientosCentimos?: number | null;
+  /** La lista de movimientos, si se tiene (vista previa en el TPV). */
+  movimientos?: MovimientoCaja[];
 }) {
   const apertura = cierre ? (cierre.apertura_centimos ?? null) : (aperturaCentimos ?? null);
+  const mov = cierre ? (cierre.movimientos_centimos ?? 0) : (movimientosCentimos ?? 0);
   const descuadre = textoDescuadre(cierre?.descuadre_centimos ?? null);
   const fila = (label: string, value: string, strong = false) => (
     <div className={`flex justify-between gap-3 py-1 ${strong ? 'font-semibold text-carbon' : ''}`}>
@@ -99,8 +108,23 @@ export function HojaCierre({
       </dl>
       <dl className="mt-3 rounded-r-sm bg-piedra-suave/60 px-3 py-2">
         {apertura !== null && fila('Fondo de apertura', formatEuros(apertura))}
-        {apertura !== null && fila('+ Efectivo cobrado − devuelto', formatEuros(resumen.por_metodo.efectivo.neto_centimos))}
-        {fila('Efectivo que debería haber', formatEuros(efectivoEsperado(resumen, apertura)), true)}
+        {(apertura !== null || mov !== 0) && fila('+ Efectivo cobrado − devuelto', formatEuros(resumen.por_metodo.efectivo.neto_centimos))}
+        {mov !== 0 && fila('± Movimientos de caja', `${mov > 0 ? '+' : '−'} ${formatEuros(Math.abs(mov))}`)}
+        {movimientos && movimientos.length > 0 && (
+          <ul className="pb-1 pl-3 text-xs text-carbon/60">
+            {movimientos.map((m) => (
+              <li key={m.id} className="flex justify-between gap-3">
+                <span>
+                  {hora(m.at)} · {m.motivo}
+                </span>
+                <span className="tabular-nums">
+                  {m.tipo === 'entrada' ? '+' : '−'} {formatEuros(m.importe_centimos)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {fila('Efectivo que debería haber', formatEuros(efectivoEsperado(resumen, apertura, mov)), true)}
         {cierre?.efectivo_contado_centimos !== null && cierre?.efectivo_contado_centimos !== undefined && (
           <>
             {fila('Efectivo contado', formatEuros(cierre.efectivo_contado_centimos))}
@@ -170,7 +194,7 @@ export function CierreJornadaModal({ onClose, onClosed }: { onClose: () => void;
   }, [jornada, loadEstado]);
 
   const contado = parseEurosToCents(efectivo);
-  const esperado = estado ? efectivoEsperado(estado.resumen, estado.apertura_centimos) : 0;
+  const esperado = estado ? efectivoEsperado(estado.resumen, estado.apertura_centimos, estado.movimientos_centimos) : 0;
   const fondoCents = parseEurosToCents(fondo);
   const preview = typeof contado === 'number' ? textoDescuadre(contado - esperado) : null;
   const bloqueada = (estado?.mesas_abiertas.length ?? 0) > 0;
@@ -221,7 +245,11 @@ export function CierreJornadaModal({ onClose, onClosed }: { onClose: () => void;
   }
 
   const ultimo = estado?.ultimo_cierre ?? null;
-  const cambios = !!ultimo && (estado!.ventas_despues_del_cierre !== 0 || estado!.neto_despues_del_cierre_centimos !== 0);
+  const cambios =
+    !!ultimo &&
+    (estado!.ventas_despues_del_cierre !== 0 ||
+      estado!.neto_despues_del_cierre_centimos !== 0 ||
+      (estado!.movimientos_despues_del_cierre_centimos ?? 0) !== 0);
 
   return (
     <Modal open title="Cerrar jornada" onClose={onClose} busy={saving} maxWidth="560px">
@@ -258,7 +286,13 @@ export function CierreJornadaModal({ onClose, onClosed }: { onClose: () => void;
       ) : (
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="print-area">
-            <HojaCierre jornada={estado.jornada} resumen={estado.resumen} aperturaCentimos={estado.apertura_centimos} />
+            <HojaCierre
+              jornada={estado.jornada}
+              resumen={estado.resumen}
+              aperturaCentimos={estado.apertura_centimos}
+              movimientosCentimos={estado.movimientos_centimos}
+              movimientos={estado.movimientos}
+            />
           </div>
 
           {bloqueada && (
@@ -274,7 +308,8 @@ export function CierreJornadaModal({ onClose, onClosed }: { onClose: () => void;
             <Notice kind="info">
               Se cerró a las {hora(ultimo!.cerrado_at)}, pero después ha habido {estado.ventas_despues_del_cierre} venta(s) más (
               {estado.neto_despues_del_cierre_centimos >= 0 ? '+' : '−'}
-              {formatEuros(Math.abs(estado.neto_despues_del_cierre_centimos))}). Vuelve a cerrar para actualizarlo: la versión anterior se conserva.
+              {formatEuros(Math.abs(estado.neto_despues_del_cierre_centimos))})
+              {(estado.movimientos_despues_del_cierre_centimos ?? 0) !== 0 ? ' o movimientos de caja' : ''}. Vuelve a cerrar para actualizarlo: la versión anterior se conserva.
             </Notice>
           )}
 

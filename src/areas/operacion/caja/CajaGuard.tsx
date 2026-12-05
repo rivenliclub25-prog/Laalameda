@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Wallet } from 'lucide-react';
+import { Banknote, Wallet } from 'lucide-react';
 import { focusRing } from '@/plataforma/ui/FormControls';
 import { formatEuros } from '@/plataforma/lib/formato';
 import { AbrirCajaModal } from '@/areas/operacion/caja/AbrirCaja';
 import { fetchEstadoCaja, type EstadoCaja } from '@/areas/operacion/caja/apertura';
+import { MovimientoCajaModal } from '@/areas/operacion/caja/MovimientoCaja';
 
 // Caja C1 (CAJA.md, C-D1): antes de la primera venta de la jornada se pide iniciar la caja. La base de datos
 // lo exige igualmente (CAJA_NO_ABIERTA); esto solo evita que el camarero se encuentre el error.
@@ -110,5 +111,27 @@ export function EstadoCajaTpv({ className = '' }: { className?: string }) {
     >
       <Wallet size={14} aria-hidden="true" /> Caja sin iniciar · Iniciar caja
     </button>
+  );
+}
+
+/** Botón «Efectivo» del TPV (C2): meter o sacar efectivo y pagar un gasto. Pide iniciar la caja si no lo está. */
+export function BotonEfectivoCaja({ className = '' }: { className?: string }) {
+  const asegurar = useAsegurarCaja();
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={async () => {
+          if (await asegurar()) setAbierto(true);
+        }}
+        className={className}
+      >
+        <Banknote size={18} aria-hidden="true" />
+        <span className="hidden sm:inline">Efectivo</span>
+        <span className="sr-only sm:hidden">Efectivo: meter, sacar o pagar un gasto</span>
+      </button>
+      {abierto && <MovimientoCajaModal onClose={() => setAbierto(false)} />}
+    </>
   );
 }
