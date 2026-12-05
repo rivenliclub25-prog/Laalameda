@@ -103,7 +103,7 @@ export function downloadVentasCsv(ventas: Venta[], nombre: (id: string | null) =
 export function downloadCierresCsv(cierres: Cierre[], nombre: (id: string | null) => string) {
   const header = [
     'Jornada', 'Versión', 'Cerrado', 'Por', 'Ventas', 'Cobrado (€)', 'Devuelto (€)', 'Neto (€)',
-    'Efectivo neto (€)', 'Tarjeta neto (€)', 'Otro neto (€)', 'De ello, eventos neto (€)', 'Apertura de caja (€)', 'Movimientos de caja (€)', 'Efectivo contado (€)', 'Descuadre (€)', 'Fondo para mañana (€)',
+    'Efectivo neto (€)', 'Tarjeta neto (€)', 'Otro neto (€)', 'De ello, eventos neto (€)', 'Apertura de caja (€)', 'Efectivo contado (€)', 'Descuadre (€)', 'Fondo para mañana (€)',
     'Ahorro en promos (€)', 'Anulaciones', 'Anulado (€)', 'Notas',
   ];
   const rows = cierres.map((c) => [
@@ -120,7 +120,6 @@ export function downloadCierresCsv(cierres: Cierre[], nombre: (id: string | null
     csvEuros(c.resumen.por_metodo.otro.neto_centimos),
     c.resumen.eventos ? csvEuros(c.resumen.eventos.neto_centimos) : '',
     csvEuros(c.apertura_centimos ?? null),
-    csvEuros(c.movimientos_centimos ?? null),
     csvEuros(c.efectivo_contado_centimos),
     csvEuros(c.descuadre_centimos),
     csvEuros(c.fondo_siguiente_centimos ?? null),
