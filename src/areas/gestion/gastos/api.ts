@@ -110,9 +110,6 @@ export const corregirGasto = (id: string, datos: Partial<DatosGasto>) => rpc<Gas
 export const marcarPagado = (id: string, metodo: string, fecha: string | null) =>
   rpc<Gasto>('admin_marcar_pagado', { p_id: id, p_metodo: metodo, p_fecha: fecha });
 
-/** Un gasto pendiente que se paga hoy con el efectivo de la caja: crea la salida de caja (admins). */
-export const pagarPendienteConCaja = (id: string) => rpc<Gasto>('admin_pagar_gasto_caja', { p_id: id });
-
 export const anularGasto = (id: string, motivo: string) => rpc<Gasto>('admin_anular_gasto', { p_id: id, p_motivo: motivo });
 
 export const fetchProveedores = () => rpc<Proveedor[]>('admin_proveedores');

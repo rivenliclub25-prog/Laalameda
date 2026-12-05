@@ -16,7 +16,7 @@ import {
   type ResumenCaja,
 } from '@/areas/operacion/caja/cierre';
 import { printArea } from '@/plataforma/lib/imprimir';
-import { fetchMovimientos, type MovimientoCaja } from '@/areas/operacion/caja/movimientos';
+import type { MovimientoCaja } from '@/areas/operacion/caja/movimientos';
 
 function hora(iso: string) {
   return new Date(iso).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
@@ -49,21 +49,6 @@ export function HojaCierre({
 }) {
   const apertura = cierre ? (cierre.apertura_centimos ?? null) : (aperturaCentimos ?? null);
   const mov = cierre ? (cierre.movimientos_centimos ?? 0) : (movimientosCentimos ?? 0);
-  // Un cierre guardado solo tiene el total: se cargan los movimientos de esa jornada hechos hasta el cierre.
-  const [cargados, setCargados] = useState<MovimientoCaja[] | null>(null);
-  const jornadaCierre = cierre?.jornada;
-  const cerradoAt = cierre?.cerrado_at;
-  useEffect(() => {
-    if (movimientos || !jornadaCierre || !cerradoAt || mov === 0) return;
-    let vivo = true;
-    fetchMovimientos(jornadaCierre).then(({ data }) => {
-      if (vivo && data) setCargados(data.movimientos.filter((m) => Date.parse(m.at) <= Date.parse(cerradoAt)));
-    });
-    return () => {
-      vivo = false;
-    };
-  }, [movimientos, jornadaCierre, cerradoAt, mov]);
-  const lista = movimientos ?? cargados;
   const descuadre = textoDescuadre(cierre?.descuadre_centimos ?? null);
   const fila = (label: string, value: string, strong = false) => (
     <div className={`flex justify-between gap-3 py-1 ${strong ? 'font-semibold text-carbon' : ''}`}>
@@ -125,13 +110,12 @@ export function HojaCierre({
         {apertura !== null && fila('Fondo de apertura', formatEuros(apertura))}
         {(apertura !== null || mov !== 0) && fila('+ Efectivo cobrado − devuelto', formatEuros(resumen.por_metodo.efectivo.neto_centimos))}
         {mov !== 0 && fila('± Movimientos de caja', `${mov > 0 ? '+' : '−'} ${formatEuros(Math.abs(mov))}`)}
-        {lista && lista.length > 0 && (
+        {movimientos && movimientos.length > 0 && (
           <ul className="pb-1 pl-3 text-xs text-carbon/60">
-            {lista.map((m) => (
+            {movimientos.map((m) => (
               <li key={m.id} className="flex justify-between gap-3">
                 <span>
                   {hora(m.at)} · {m.motivo}
-                  {m.hecho_por_nombre ? ` · ${m.hecho_por_nombre}` : ''}
                 </span>
                 <span className="tabular-nums">
                   {m.tipo === 'entrada' ? '+' : '−'} {formatEuros(m.importe_centimos)}

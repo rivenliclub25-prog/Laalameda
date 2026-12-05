@@ -26,9 +26,8 @@ const chip = (activo: boolean) =>
   }`;
 
 /**
- * Registrar un gasto con la foto de su justificante (GASTOS.md §6). Con «Efectivo de la caja» (elegido aquí o
- * fijado con `desdeCaja`, desde el TPV) al guardar se crea también la salida de caja (G-D2); solo con la fecha de
- * hoy, porque la salida se apunta en la jornada abierta.
+ * Registrar un gasto con la foto de su justificante (GASTOS.md §6). Con `desdeCaja`, el método queda
+ * fijado en «Efectivo de la caja» y al guardar se crea también la salida de caja (G-D2).
  */
 export function FormularioGasto({
   opciones,
@@ -37,7 +36,7 @@ export function FormularioGasto({
 }: {
   opciones: OpcionesGasto;
   desdeCaja: boolean;
-  onGuardado: (info: { total: number; proveedor: string; porRepartir: boolean; conCaja: boolean }) => void;
+  onGuardado: (info: { total: number; proveedor: string; porRepartir: boolean }) => void;
 }) {
   const [gastoId, setGastoId] = useState(nuevoIdGasto);
   const [adjuntos, setAdjuntos] = useState<Adjunto[]>([]);
@@ -53,8 +52,6 @@ export function FormularioGasto({
   const [concepto, setConcepto] = useState('');
   const [metodo, setMetodo] = useState<MetodoPago | null>(desdeCaja ? 'efectivo_caja' : null);
   const [respaldo, setRespaldo] = useState(false);
-  const conCaja = metodo === 'efectivo_caja';
-  const hoy = isoDate(new Date());
   const [notas, setNotas] = useState('');
   const [verMas, setVerMas] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -103,7 +100,6 @@ export function FormularioGasto({
     if (ivaCents === undefined || (typeof ivaCents === 'number' && ivaCents > totalCents)) return 'El IVA no es válido (no puede ser mayor que el total).';
     if (!metodo) return 'Elige cómo se pagó.';
     if (respaldo && hayMercancia) return 'La mercancía (comida y bebida) siempre la paga el bar: quita el Respaldo.';
-    if (conCaja && fecha !== hoy) return 'Con el efectivo de la caja, la fecha tiene que ser la de hoy (sale de la caja abierta).';
     return null;
   };
 
@@ -142,12 +138,12 @@ export function FormularioGasto({
       total_centimos: totalCents as number,
       iva_centimos: typeof ivaCents === 'number' ? ivaCents : null,
       metodo_pago: metodo as MetodoPago,
-      origen: respaldo && !conCaja ? 'respaldo' : 'bar',
+      origen: respaldo ? 'respaldo' : 'bar',
       notas: notas.trim() || null,
       lineas: elegidas.map((e) => ({ categoria_id: e.categoria_id, zona: e.zona })),
       confirmar_repetido: confirmarRepetido,
     };
-    const { data, error: err, codigo } = conCaja
+    const { data, error: err, codigo } = desdeCaja
       ? await pagarGastoConCaja(gastoId, datos, rutas)
       : await registrarGasto(gastoId, datos, rutas);
     setSaving(false);
@@ -157,7 +153,7 @@ export function FormularioGasto({
       setError(err);
       return;
     }
-    onGuardado({ total: totalCents as number, proveedor: proveedor.trim(), porRepartir: data.estado === 'por_repartir', conCaja });
+    onGuardado({ total: totalCents as number, proveedor: proveedor.trim(), porRepartir: data.estado === 'por_repartir' });
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -266,15 +262,7 @@ export function FormularioGasto({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label htmlFor="g-fecha" className="mb-1 block text-xs font-semibold text-carbon/80">Fecha del documento</label>
-            <input
-              id="g-fecha"
-              type="date"
-              value={fecha}
-              max={hoy}
-              disabled={conCaja}
-              onChange={(e) => setFecha(e.target.value)}
-              className={`${inputClass} disabled:bg-carbon/5`}
-            />
+            <input id="g-fecha" type="date" value={fecha} max={isoDate(new Date())} onChange={(e) => setFecha(e.target.value)} className={inputClass} />
           </div>
           <div>
             <label htmlFor="g-total" className="mb-1 block text-xs font-semibold text-carbon/80">Total (con IVA)</label>
@@ -324,37 +312,25 @@ export function FormularioGasto({
       {/* 4. Cómo se pagó */}
       <section aria-labelledby="g-pago">
         <h2 id="g-pago" className="mb-2 text-sm font-semibold text-carbon/85">4. ¿Cómo se pagó?</h2>
-        {!desdeCaja && (
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Cómo se pagó">
-            {(['efectivo_caja', ...METODOS_FORMULARIO] as MetodoPago[]).map((m) => (
-              <button
-                key={m}
-                type="button"
-                aria-pressed={metodo === m}
-                onClick={() => {
-                  setMetodo(m);
-                  if (m === 'efectivo_caja') {
-                    // Sale hoy de la caja abierta (y la caja del bar no paga el Respaldo).
-                    setFecha(hoy);
-                    setRespaldo(false);
-                  }
-                }}
-                className={chip(metodo === m)}
-              >
-                {METODOS_PAGO[m]}
-              </button>
-            ))}
-          </div>
-        )}
-        {conCaja && (
-          <p className={`rounded-r-sm bg-piedra-suave/60 px-3 py-2 text-sm text-carbon/80 ${desdeCaja ? '' : 'mt-2'}`}>
+        {desdeCaja ? (
+          <p className="rounded-r-sm bg-piedra-suave/60 px-3 py-2 text-sm text-carbon/80">
             <strong>Efectivo de la caja.</strong> Al guardar, se apunta también la salida de caja
-            {typeof totalCents === 'number' && totalCents > 0 ? ` de ${formatEuros(totalCents)}` : ''} en la jornada de hoy: el cierre la
-            descontará. La caja tiene que estar iniciada.
+            {typeof totalCents === 'number' && totalCents > 0 ? ` de ${formatEuros(totalCents)}` : ''}: el cierre cuadrará.
           </p>
+        ) : (
+          <>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Cómo se pagó">
+              {METODOS_FORMULARIO.map((m) => (
+                <button key={m} type="button" aria-pressed={metodo === m} onClick={() => setMetodo(m)} className={chip(metodo === m)}>
+                  {METODOS_PAGO[m]}
+                </button>
+              ))}
+            </div>
+            <p className="mt-1 text-xs text-carbon/60">¿Pagado con el efectivo de la caja? Regístralo desde el TPV: Efectivo → Sacar → Pagar un gasto.</p>
+          </>
         )}
 
-        {opciones.es_admin && !conCaja && (
+        {opciones.es_admin && !desdeCaja && (
           <label className="mt-3 flex items-start gap-2 text-sm text-carbon/85">
             <input type="checkbox" checked={respaldo} onChange={(e) => setRespaldo(e.target.checked)} className="mt-1 h-4 w-4 accent-vino" />
             <span>
@@ -377,7 +353,7 @@ export function FormularioGasto({
         </button>
       )}
       <SubmitButton loading={saving} loadingText={paso ?? 'Guardando…'} disabled={preparando}>
-        {conCaja ? 'Pagar con la caja y guardar' : 'Guardar gasto'}
+        {desdeCaja ? 'Pagar con la caja y guardar' : 'Guardar gasto'}
         {typeof totalCents === 'number' && totalCents > 0 ? ` · ${formatEuros(totalCents)}` : ''}
       </SubmitButton>
     </form>

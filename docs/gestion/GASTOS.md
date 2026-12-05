@@ -121,7 +121,7 @@ Las zonas son **donde se produce o se usa**, no donde se sienta el cliente. La t
 1. **📷 Foto** (obligatoria; abre la cámara trasera) y **¿qué es?**: Factura · Cuenta de cobro.
 2. **¿En qué se ha gastado?** Botones grandes con las categorías, una o varias. La zona sale sola.
 3. **Proveedor o quién cobra** (se autocompleta), **fecha** (hoy por defecto) y **total**.
-4. **¿Cómo se pagó?** Efectivo de la caja · Tarjeta · Transferencia · Domiciliación · Efectivo (fuera de la caja) · Pendiente de pagar. *«Efectivo de la caja» crea también la salida de caja (como desde el TPV, abajo) y solo vale con la fecha de hoy: la salida se apunta en la jornada abierta.*
+4. **¿Cómo se pagó?** Tarjeta · Transferencia · Domiciliación · Efectivo (fuera de la caja) · Pendiente de pagar. *(El efectivo de la caja va por el TPV, abajo.)*
 5. **Guardar.** Aviso si parece repetido (mismo proveedor, fecha y total).
 
 El admin, además, puede marcar **Respaldo** (§7) y registrar Personal (§9).
@@ -236,7 +236,7 @@ Lista de **personal**, solo para el admin:
 | Id | Decisión |
 |---|---|
 | G-D1 | **Registran gastos el camarero y el admin** |
-| G-D2 | **Un solo paso en el TPV para pagar con efectivo de la caja:** «Sacar efectivo → Pagar un gasto» crea el gasto y la salida de caja a la vez. **C2 de `CAJA.md` se hace junto con Gastos** (sustituye a C-P4). **Ampliada el 2026-12-03:** también desde el formulario (`#/gasto`, camarero y admin) eligiendo «Efectivo de la caja», solo con la fecha de hoy (`GASTO_CAJA_FECHA`), y al marcar como pagado un gasto pendiente (`admin_pagar_gasto_caja`). La hoja del cierre lista cada movimiento |
+| G-D2 | **Un solo paso en el TPV para pagar con efectivo de la caja:** «Sacar efectivo → Pagar un gasto» crea el gasto y la salida de caja a la vez. **C2 de `CAJA.md` se hace junto con Gastos** (sustituye a C-P4) |
 | G-D3 | **Foto obligatoria** en todos los gastos (varias fotos o PDF si hace falta) |
 | G-D4 | **Copia de seguridad de las fotos** (cómo, en G-D11) |
 | G-D5 | **Se registra todo:** fijos, variables, publicidad y Personal. Personal, solo admin |
@@ -340,7 +340,6 @@ La copia nocturna (`COPIAS.md`) vuelca **solo la base de datos**: las fotos de S
 
 ## Historial
 
-- **2026-12-03** — **Pagar con el efectivo de la caja desde el formulario y desde el panel** (rama `gastos-caja-formulario`, pedido por el dueño). Ejemplo: se inicia la caja con 120 €, se paga Mercadona con 20 € de la caja desde `#/gasto` y el cierre espera 100 € y muestra «Gasto: Mercadona −20,00 €». Migración `20261203150000_gestion_gastos_caja_fecha.sql`: `pos_pagar_gasto_caja` exige la fecha de la jornada (o la de hoy) y `admin_pagar_gasto_caja` paga un pendiente con la caja. La hoja de un cierre guardado (impresa y Panel → Ventas → Cierres) lista los movimientos hasta la hora del cierre, con quién los hizo.
 - **2026-12-03** — **G1b programada** (rama `gastos-g1b`). El dueño aprobó: nota obligatoria si el importe no coincide con el calculado; una segunda nómina de la misma persona y mes avisa y se puede guardar igualmente (anticipo y resto); el «mes» es el trabajado y la «fecha», la del pago. Panel → Gastos → «Personal y nóminas»: alta, edición y baja, y «Registrar nómina» con la foto del recibo (sin miniatura en la lista ni vista previa; en la ficha, solo el enlace). El selector de fotos pasa a `components/SelectorArchivos.tsx`, compartido por los dos formularios. Probado en local con PGlite: 42 h × 9,50 € = 399,00 €, ajuste sin nota, nómina repetida, sin foto, camarero sin acceso, de baja, y que los nombres del personal no salen en el autocompletado del camarero.
 - **2026-12-02** — **G1 programada junto con C2** (rama `gastos-g1`, un PR a `staging`). El dueño aprobó el plan con las recomendaciones: el camarero no ve miniaturas (solo «✔ foto»), ve los nombres de los proveedores para autocompletar, y como mucho 5 fotos o PDF de 10 MB por gasto. Ajustes al modelo: el id del gasto lo genera el navegador (ruta de la foto y doble toque); la salida de caja la crea la función de caja `_caja_registrar_movimiento` (regla 3 de `ARQUITECTURA.md`); `gastos.caja_movimiento_id` se añade en la migración de pagar con la caja; Personal (`personal_id`, recibo de nómina) queda para G1b. Probado antes de subir con PGlite (Postgres en local) sobre un esqueleto de Supabase: foto obligatoria, Respaldo, Personal, reparto, doble toque, y un cierre con 150 € de apertura, 620 € en efectivo, +20 € de cambio, −100 € a la caja fuerte y un gasto de 40 € pagado con la caja, que cuadra al contar 650 €.
 - **2026-12-02** — Creado el documento (G0). El dueño decide G-D1 a G-D5: registran camarero y admin, pago con efectivo de la caja en un solo paso del TPV (C2 de `CAJA.md` junto con Gastos), foto obligatoria, copia de las fotos, y se registra todo, nóminas incluidas. Categoría por línea para facturas mezcladas.
