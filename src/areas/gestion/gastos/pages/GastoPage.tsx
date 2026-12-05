@@ -21,7 +21,7 @@ export function GastoPage() {
   const [opciones, setOpciones] = useState<OpcionesGasto | null>(null);
   const [hoy, setHoy] = useState<GastoDeHoy[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [hecho, setHecho] = useState<{ total: number; proveedor: string; porRepartir: boolean } | null>(null);
+  const [hecho, setHecho] = useState<{ total: number; proveedor: string; porRepartir: boolean; conCaja: boolean } | null>(null);
   const [vuelta, setVuelta] = useState(0);
 
   const cargarHoy = useCallback(async () => {
@@ -68,7 +68,7 @@ export function GastoPage() {
               <span className="inline-flex items-center gap-1.5 font-semibold">
                 <CheckCircle2 size={18} aria-hidden="true" /> Gasto guardado: {hecho.proveedor} · {formatEuros(hecho.total)}
               </span>
-              {desdeCaja && <span className="block">Salida de caja apuntada: el cierre la tendrá en cuenta.</span>}
+              {hecho.conCaja && <span className="block">Salida de caja apuntada: el cierre la tendrá en cuenta.</span>}
               {hecho.porRepartir && <span className="block">Tiene varias categorías: el admin repartirá los importes.</span>}
             </Notice>
             <div className="flex flex-wrap gap-2">
