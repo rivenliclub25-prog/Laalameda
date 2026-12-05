@@ -27,7 +27,8 @@ export function ClubPage() {
   // "#/club?modo=login&volver=mesa&m=<token>": un cliente que quiere pedir desde el QR de su mesa.
   // "#/club?modo=login&volver=pedir": un cliente que quiere pedir desde la carta (elige la mesa después).
   // "#/club?volver=cafe-gratis": viene del cartel del café gratis (se abre en «Crear cuenta»).
-  const [{ initialMode, promoId, volverCanjear, codigo, mesaToken, volverPedir, volverCafe }] = useState(() => {
+  // "#/club?modo=login&volver=gasto": el personal que abre #/gasto sin haber iniciado sesión.
+  const [{ initialMode, promoId, volverCanjear, codigo, mesaToken, volverPedir, volverCafe, volverGasto }] = useState(() => {
     const params = getHashParams();
     return {
       initialMode: (params.get('modo') === 'login' ? 'login' : 'registro') as Mode,
@@ -37,6 +38,7 @@ export function ClubPage() {
       codigo: parseScannedCode(params.get('c') ?? ''),
       volverPedir: params.get('volver') === 'pedir',
       volverCafe: params.get('volver') === 'cafe-gratis',
+      volverGasto: params.get('volver') === 'gasto',
       mesaToken:
         params.get('volver') === 'mesa' && /^[A-Za-z0-9_-]{8,64}$/.test(params.get('m') ?? '') ? params.get('m') : null,
     };
@@ -52,9 +54,10 @@ export function ClubPage() {
     else if (mesaToken) navigate('/mesa', { replace: true, params: { m: mesaToken } });
     else if (volverPedir) navigate('/pedir', { replace: true });
     else if (volverCafe) window.location.replace(CAFE_GRATIS_VOLVER);
+    else if (volverGasto) navigate('/gasto', { replace: true });
     else if (promoId) window.location.replace(`#promo-${promoId}`);
     else navigate('/perfil', { replace: true });
-  }, [session, promoId, volverCanjear, codigo, mesaToken, volverPedir, volverCafe]);
+  }, [session, promoId, volverCanjear, codigo, mesaToken, volverPedir, volverCafe, volverGasto]);
 
   const changeMode = (next: Mode) => {
     setMode(next);
