@@ -4,6 +4,4 @@ export { CierreJornadaModal, HojaCierre } from '@/areas/operacion/caja/CierreJor
 // Apertura de caja (CAJA.md, C1)
 export * from '@/areas/operacion/caja/apertura';
 export { AbrirCajaModal } from '@/areas/operacion/caja/AbrirCaja';
-export { BotonEfectivoCaja, CajaProvider, EstadoCajaTpv, useAsegurarCaja } from '@/areas/operacion/caja/CajaGuard';
-// Movimientos de caja (CAJA.md, C2)
-export * from '@/areas/operacion/caja/movimientos';
+export { CajaProvider, EstadoCajaTpv, useAsegurarCaja } from '@/areas/operacion/caja/CajaGuard';

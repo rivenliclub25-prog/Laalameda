@@ -2,7 +2,6 @@ import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError } from '@/plataforma/lib/ticketErrors';
 import { type Metodo } from '@/areas/operacion/tpv';
 import { formatEuros } from '@/plataforma/lib/formato';
-import type { MovimientoCaja } from '@/areas/operacion/caja/movimientos';
 
 // Cierre de jornada (ARQUITECTURA.md, A3c; antes en lib/informes.ts). Lo usan el TPV y el panel.
 
@@ -70,8 +69,6 @@ export interface Cierre {
   /** Caja C1: con cuánto se abrió (null en jornadas sin apertura) y cuánto se dejó para mañana. */
   apertura_centimos?: number | null;
   fondo_siguiente_centimos?: number | null;
-  /** Caja C2: entradas − salidas de efectivo que no son ventas (null en cierres anteriores a C2). */
-  movimientos_centimos?: number | null;
 }
 
 export interface EstadoJornada {
@@ -84,10 +81,6 @@ export interface EstadoJornada {
   neto_despues_del_cierre_centimos: number;
   /** Caja C1: efectivo de apertura de la jornada (null si no se abrió). */
   apertura_centimos?: number | null;
-  /** Caja C2: neto de los movimientos de caja y su lista. */
-  movimientos_centimos?: number;
-  movimientos?: MovimientoCaja[];
-  movimientos_despues_del_cierre_centimos?: number;
 }
 
 export interface JornadaSinCerrar {
@@ -116,12 +109,9 @@ export const cerrarJornada = (jornada: string, efectivoContado: number, notas: s
     p_fondo_siguiente_centimos: fondoSiguiente,
   });
 
-/** Efectivo que debería haber en la caja: apertura + efectivo cobrado − devuelto ± movimientos (CAJA.md). */
-export const efectivoEsperado = (
-  resumen: ResumenCaja,
-  aperturaCentimos: number | null | undefined,
-  movimientosCentimos: number | null | undefined = 0
-) => (aperturaCentimos ?? 0) + resumen.por_metodo.efectivo.neto_centimos + (movimientosCentimos ?? 0);
+/** Efectivo que debería haber en la caja: apertura + efectivo cobrado − devuelto (CAJA.md). */
+export const efectivoEsperado = (resumen: ResumenCaja, aperturaCentimos: number | null | undefined) =>
+  (aperturaCentimos ?? 0) + resumen.por_metodo.efectivo.neto_centimos;
 
 export async function fetchCierres(limit = 60): Promise<{ cierres: Cierre[]; error: string | null }> {
   const { data, error } = await supabase
