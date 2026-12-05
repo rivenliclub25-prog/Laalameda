@@ -27,6 +27,7 @@ import {
   type Profile,
 } from '@/areas/club/cuenta/profile';
 import { navigate, routeHref } from '@/plataforma/app/router';
+import { MiMembresiaCard } from '@/areas/club/membresias';
 
 interface FormState {
   nombre: string;
@@ -207,6 +208,8 @@ export function PerfilPage() {
             </div>
           </div>
         )}
+
+        <MiMembresiaCard />
 
         {notice && (
           <div className="mt-6">
