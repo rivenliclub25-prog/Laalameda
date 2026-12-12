@@ -10,32 +10,32 @@ const hora = (iso: string) => new Date(iso).toLocaleTimeString('es-ES', { hour: 
 
 /**
  * Cuenta provisional para la ticketera de 80 mm, mismo estilo que el justificante. Al imprimir sale solo
- * este bloque (`.print-area`) en una página de 80 mm (`.ticket-80`, ver index.css). Sin nº de venta ni
+ * este bloque (`.print-area`) en una página de 80 mm × su alto (`.ticket-80` en index.css y printArea()). Sin nº de venta ni
  * forma de pago: la cuenta sigue abierta.
  */
 export function Precuenta({ datos }: { datos: DatosPrecuenta }) {
   const impresa = new Date(datos.impresa_at);
   const hayPagos = datos.pagos > 0;
   return (
-    <div className="print-area ticket-80 mx-auto w-full max-w-[300px] bg-white px-3 py-4 font-mono text-[12px] leading-snug text-black">
+    <div className="print-area ticket-80">
       <div className="text-center">
-        <p className="text-[15px] font-bold uppercase tracking-wide">{siteConfig.name}</p>
+        <p className="t-titulo">{siteConfig.name}</p>
         <p>{siteConfig.address}</p>
         <p>Tel. {siteConfig.phoneDisplay}</p>
       </div>
 
-      <div className="my-2 border-t border-dashed border-black" />
-      <p className="text-center text-[17px] font-bold uppercase tracking-widest">Cuenta</p>
-      <p className="mt-0.5 border border-black py-0.5 text-center text-[11px] font-bold uppercase">Pendiente de pago</p>
+      <div className="t-separador" />
+      <p className="t-titulo text-center">Cuenta</p>
+      <p className="t-pequeno mt-0.5 border-2 border-black py-0.5 text-center uppercase">Pendiente de pago</p>
       <div className="mt-1.5 flex justify-between font-bold">
         <span>{datos.lugar}</span>
         <span>
           {impresa.toLocaleDateString('es-ES')} · {hora(datos.impresa_at)}
         </span>
       </div>
-      <p className="text-[11px]">Cuenta abierta a las {hora(datos.abierta_at)}</p>
+      <p className="t-pequeno">Cuenta abierta a las {hora(datos.abierta_at)}</p>
 
-      <div className="my-2 border-t border-dashed border-black" />
+      <div className="t-separador" />
       <ul className="space-y-1">
         {datos.lineas.map((l, i) => (
           <li key={i}>
@@ -46,16 +46,16 @@ export function Precuenta({ datos }: { datos: DatosPrecuenta }) {
               <span className="shrink-0 tabular-nums">{formatEuros(l.importe)}</span>
             </div>
             {(l.tipo || l.ahorro || l.ticket) && (
-              <p className="pl-3 text-[11px]">
+              <p className="pl-3 t-pequeno">
                 {[l.tipo, l.ticket ? `ticket ${l.ticket}` : null, l.ahorro ? `ahorro ${formatEuros(l.ahorro)}` : null].filter(Boolean).join(' · ')}
               </p>
             )}
-            {l.notas && <p className="pl-3 text-[11px] italic">«{l.notas}»</p>}
+            {l.notas && <p className="pl-3 t-pequeno italic">«{l.notas}»</p>}
           </li>
         ))}
       </ul>
 
-      <div className="my-2 border-t border-dashed border-black" />
+      <div className="t-separador" />
       {datos.ahorro > 0 && (
         <>
           <div className="flex justify-between">
@@ -76,13 +76,13 @@ export function Precuenta({ datos }: { datos: DatosPrecuenta }) {
           <span className="tabular-nums">{formatEuros(datos.pagado)}</span>
         </div>
       )}
-      <div className="mt-1 flex items-baseline justify-between text-[17px] font-bold">
+      <div className="t-total mt-1 flex items-baseline justify-between">
         <span>{hayPagos ? 'QUEDA POR COBRAR' : 'TOTAL'}</span>
         <span className="tabular-nums">{formatEuros(datos.total)}</span>
       </div>
 
-      <div className="my-2 border-t border-dashed border-black" />
-      <p className="text-center text-[11px]">Gracias por su visita</p>
+      <div className="t-separador" />
+      <p className="text-center t-pequeno">Gracias por su visita</p>
     </div>
   );
 }
