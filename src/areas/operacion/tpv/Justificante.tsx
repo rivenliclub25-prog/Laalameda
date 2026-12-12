@@ -8,21 +8,21 @@ import { formatEuros } from '@/plataforma/lib/formato';
 import type { DatosJustificante } from '@/areas/operacion/tpv/justificanteDatos';
 
 /**
- * Justificante de pago para la ticketera de 80 mm (también se imprime bien en A4). Al imprimir sale
- * solo este bloque (`.print-area`) en una página de 80 mm de ancho (`.ticket-80`, ver index.css).
+ * Justificante de pago para la ticketera de 80 mm (Elines E-36). Al imprimir sale solo este bloque
+ * (`.print-area`) en una página de 80 mm × su alto (`.ticket-80` en index.css y printArea()).
  */
 export function Justificante({ datos }: { datos: DatosJustificante }) {
   const fecha = new Date(datos.fecha);
   return (
-    <div className="print-area ticket-80 mx-auto w-full max-w-[300px] bg-white px-3 py-4 font-mono text-[12px] leading-snug text-black">
+    <div className="print-area ticket-80">
       <div className="text-center">
-        <p className="text-[15px] font-bold uppercase tracking-wide">{siteConfig.name}</p>
+        <p className="t-titulo">{siteConfig.name}</p>
         <p>{siteConfig.address}</p>
         <p>Tel. {siteConfig.phoneDisplay}</p>
       </div>
 
-      <div className="my-2 border-t border-dashed border-black" />
-      <p className="text-center font-bold uppercase">Justificante de pago</p>
+      <div className="t-separador" />
+      <p className="t-destacado text-center">Justificante de pago</p>
       <div className="mt-1 flex justify-between">
         <span>Venta nº {datos.numero}</span>
         <span>{datos.lugar}</span>
@@ -31,7 +31,7 @@ export function Justificante({ datos }: { datos: DatosJustificante }) {
         {fecha.toLocaleDateString('es-ES')} · {fecha.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}
       </p>
 
-      <div className="my-2 border-t border-dashed border-black" />
+      <div className="t-separador" />
       <ul className="space-y-1">
         {datos.lineas.map((l, i) => (
           <li key={i}>
@@ -42,7 +42,7 @@ export function Justificante({ datos }: { datos: DatosJustificante }) {
               <span className="shrink-0 tabular-nums">{formatEuros(l.importe)}</span>
             </div>
             {(l.ticket || l.ahorro) && (
-              <p className="pl-3 text-[11px]">
+              <p className="pl-3 t-pequeno">
                 {l.ticket ? `Ticket ${l.ticket}` : ''}
                 {l.ticket && l.ahorro ? ' · ' : ''}
                 {l.ahorro ? `ahorro ${formatEuros(l.ahorro)}` : ''}
@@ -52,14 +52,14 @@ export function Justificante({ datos }: { datos: DatosJustificante }) {
         ))}
       </ul>
 
-      <div className="my-2 border-t border-dashed border-black" />
+      <div className="t-separador" />
       {datos.descuentos > 0 && (
         <div className="flex justify-between">
           <span>Ahorro en promos</span>
           <span className="tabular-nums">−{formatEuros(datos.descuentos)}</span>
         </div>
       )}
-      <div className="flex justify-between text-[15px] font-bold">
+      <div className="t-total flex justify-between">
         <span>TOTAL</span>
         <span className="tabular-nums">{formatEuros(datos.total)}</span>
       </div>
@@ -70,9 +70,9 @@ export function Justificante({ datos }: { datos: DatosJustificante }) {
         </p>
       )}
 
-      <div className="my-2 border-t border-dashed border-black" />
-      <p className="text-center text-[11px]">Este justificante no es una factura.</p>
-      <p className="text-center text-[11px]">¡Gracias por tu visita!</p>
+      <div className="t-separador" />
+      <p className="text-center t-pequeno">Este justificante no es una factura.</p>
+      <p className="text-center t-pequeno">¡Gracias por tu visita!</p>
     </div>
   );
 }
