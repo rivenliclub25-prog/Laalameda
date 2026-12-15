@@ -530,7 +530,7 @@ function CartPanel({
         <span className="font-display text-3xl font-bold text-vino tabular-nums">{formatEuros(total)}</span>
       </div>
 
-      <fieldset className="mt-4">
+      <fieldset className="mt-4 min-w-0">
         <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-carbon/60">Cómo paga</legend>
         <div className="grid grid-cols-3 gap-2">
           {(Object.keys(METODOS) as Metodo[]).map((m) => (

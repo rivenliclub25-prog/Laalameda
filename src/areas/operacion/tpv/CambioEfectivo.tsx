@@ -42,14 +42,15 @@ export function CambioEfectivo({
   const falta = faltaEfectivo(total, entregado);
   const sugerencias = sugerenciasEfectivo(total);
   const boton = (activo: boolean) =>
-    `min-h-14 rounded-r-sm border-2 px-2 text-lg font-bold tabular-nums transition-colors ${focusRing} ${
+    `min-h-12 min-w-0 rounded-r-sm border-2 px-1 text-base font-bold tabular-nums transition-colors ${focusRing} ${
       activo ? 'border-vino bg-vino text-white' : 'border-carbon/20 bg-white text-carbon hover:border-vino'
     }`;
 
   return (
-    <div className="mt-3 rounded-r-md border border-piedra/60 bg-piedra-suave/40 p-3">
+    <div className="mt-3 min-w-0 rounded-r-md border border-piedra/60 bg-piedra-suave/40 p-3">
       <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-carbon/60">¿Con cuánto paga?</p>
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+      {/* Se adapta al ancho del panel (no al de la pantalla): en la tarjeta estrecha del pedido, en dos filas. */}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(3.5rem,1fr))] gap-2">
         <button type="button" aria-pressed={entregado === total} onClick={() => onEntregado(total)} disabled={disabled || total <= 0} className={boton(entregado === total)}>
           Justo
         </button>
