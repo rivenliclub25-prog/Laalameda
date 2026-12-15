@@ -22,6 +22,8 @@ import { ProductPicker } from '@/areas/operacion/tpv/ProductPicker';
 import { MesasPanel } from '@/areas/operacion/mesas';
 import { EventosPanel } from '@/areas/operacion/eventos';
 import { VentaHecha } from '@/areas/operacion/tpv/VentaHecha';
+import { CambioEfectivo } from '@/areas/operacion/tpv/CambioEfectivo';
+import { efectivoInsuficiente, faltaEfectivo } from '@/areas/operacion/tpv/efectivo';
 import { JustificanteModal } from '@/areas/operacion/tpv/Justificante';
 import { justificanteDeVenta, lugarDeVenta } from '@/areas/operacion/tpv/justificanteDatos';
 import { CajaProvider, CierreJornadaModal, EstadoCajaTpv, useAsegurarCaja } from '@/areas/operacion/caja';
@@ -271,10 +273,12 @@ function VentaRapidaPanel({
   const [cart, setCart] = useState<CartLine[]>([]);
   const [pidiendoTicket, setPidiendoTicket] = useState<PromoVenta | null>(null);
   const [metodo, setMetodo] = useState<Metodo | null>(null);
+  /** Efectivo: lo que entrega el cliente (céntimos), para el cambio. */
+  const [entregado, setEntregado] = useState<number | null>(null);
   const [requestId, setRequestId] = useState(newRequestId);
   const [charging, setCharging] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ venta: VentaResultado; clientTotal: number } | null>(null);
+  const [done, setDone] = useState<{ venta: VentaResultado; clientTotal: number; entregado: number | null } | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [recargaUltimas, setRecargaUltimas] = useState(0);
   const chargingRef = useRef(false);
@@ -329,12 +333,19 @@ function VentaRapidaPanel({
   const clear = () => {
     setCart([]);
     setMetodo(null);
+    setEntregado(null);
     setError(null);
     setRequestId(newRequestId());
   };
 
+  const elegirMetodo = (m: Metodo) => {
+    setMetodo(m);
+    if (m !== 'efectivo') setEntregado(null);
+  };
+
   const charge = async () => {
     if (chargingRef.current || cart.length === 0 || !metodo) return;
+    if (metodo === 'efectivo' && efectivoInsuficiente(total, entregado)) return;
     chargingRef.current = true;
     // Caja C1: la primera venta del día pide iniciar la caja.
     if (!(await asegurarCaja())) {
@@ -354,10 +365,11 @@ function VentaRapidaPanel({
       return;
     }
     playFeedback('ok', soundOn);
-    setDone({ venta, clientTotal });
+    setDone({ venta, clientTotal, entregado: metodo === 'efectivo' ? entregado : null });
     setSheetOpen(false);
     setCart([]);
     setMetodo(null);
+    setEntregado(null);
     setRequestId(newRequestId());
     setRecargaUltimas((n) => n + 1);
   };
@@ -367,10 +379,12 @@ function VentaRapidaPanel({
       cart={cart}
       total={total}
       metodo={metodo}
+      entregado={entregado}
       charging={charging}
       error={error}
       onQty={changeQty}
-      onMetodo={setMetodo}
+      onMetodo={elegirMetodo}
+      onEntregado={setEntregado}
       onCharge={charge}
       onClear={clear}
     />
@@ -437,7 +451,7 @@ function VentaRapidaPanel({
         />
       )}
 
-      {done && <VentaHecha venta={done.venta} clientTotal={done.clientTotal} titulo="Venta rápida" onClose={closeDone} />}
+      {done && <VentaHecha venta={done.venta} clientTotal={done.clientTotal} entregado={done.entregado} titulo="Venta rápida" onClose={closeDone} />}
     </div>
   );
 }
@@ -446,20 +460,24 @@ function CartPanel({
   cart,
   total,
   metodo,
+  entregado,
   charging,
   error,
   onQty,
   onMetodo,
+  onEntregado,
   onCharge,
   onClear,
 }: {
   cart: CartLine[];
   total: number;
   metodo: Metodo | null;
+  entregado: number | null;
   charging: boolean;
   error: string | null;
   onQty: (key: string, delta: number) => void;
   onMetodo: (m: Metodo) => void;
+  onEntregado: (c: number | null) => void;
   onCharge: () => void;
   onClear: () => void;
 }) {
@@ -530,6 +548,9 @@ function CartPanel({
             </button>
           ))}
         </div>
+        {metodo === 'efectivo' && cart.length > 0 && (
+          <CambioEfectivo total={total} entregado={entregado} onEntregado={onEntregado} disabled={charging} />
+        )}
       </fieldset>
 
       {error && (
@@ -541,7 +562,7 @@ function CartPanel({
       <button
         type="button"
         onClick={onCharge}
-        disabled={charging || cart.length === 0 || !metodo}
+        disabled={charging || cart.length === 0 || !metodo || (metodo === 'efectivo' && efectivoInsuficiente(total, entregado))}
         aria-busy={charging}
         className={`btn-vino mt-4 min-h-14 w-full text-lg disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:bg-vino ${focusRing}`}
       >
@@ -553,6 +574,8 @@ function CartPanel({
           'Cobrar'
         ) : !metodo ? (
           'Elige cómo paga'
+        ) : metodo === 'efectivo' && efectivoInsuficiente(total, entregado) ? (
+          `Faltan ${formatEuros(faltaEfectivo(total, entregado) ?? 0)}`
         ) : (
           `Cobrar ${formatEuros(total)}`
         )}
