@@ -22,7 +22,9 @@ import { playFeedback } from '@/plataforma/lib/feedback';
 import type { EventoTPV } from '@/areas/operacion/eventos';
 import { type MenuTab } from '@/nucleo/catalogo';
 import {
+  CambioEfectivo,
   METODOS,
+  efectivoInsuficiente,
   abrirMesa,
   anadirLineas,
   anularLinea,
@@ -95,11 +97,13 @@ export function CuentaView({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [metodo, setMetodo] = useState<Metodo | null>(null);
+  /** Efectivo: lo que entrega el cliente (céntimos), para el cambio. */
+  const [entregado, setEntregado] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
   const [anulando, setAnulando] = useState<LineaCuenta | null>(null);
   const [cancelando, setCancelando] = useState(false);
   const [moviendo, setMoviendo] = useState(false);
-  const [done, setDone] = useState<{ venta: VentaResultado; clientTotal: number } | null>(null);
+  const [done, setDone] = useState<{ venta: VentaResultado; clientTotal: number; entregado: number | null } | null>(null);
   const [rechazando, setRechazando] = useState<string | null>(null);
   const busyRef = useRef(false);
   // Caja C1: la primera venta del día pide iniciar la caja.
@@ -180,6 +184,7 @@ export function CuentaView({
 
   const cobrar = async () => {
     if (!cuenta || !metodo || busyRef.current) return;
+    if (metodo === 'efectivo' && efectivoInsuficiente(total, entregado)) return;
     if (!(await asegurarCaja())) return;
     busyRef.current = true;
     setBusy(true);
@@ -195,7 +200,8 @@ export function CuentaView({
       return;
     }
     playFeedback('ok', soundOn);
-    setDone({ venta: data, clientTotal });
+    setDone({ venta: data, clientTotal, entregado: metodo === 'efectivo' ? entregado : null });
+    setEntregado(null);
   };
 
   // Tras un pago por separado la cuenta sigue abierta: se vuelve a ella, no a la lista de mesas.
@@ -383,14 +389,21 @@ export function CuentaView({
           )}
           <div className="grid grid-cols-3 gap-2">
             {(Object.keys(METODOS) as Metodo[]).map((m) => (
-              <button key={m} type="button" aria-pressed={metodo === m} onClick={() => setMetodo(m)} disabled={busy} className={`min-h-12 rounded-r-sm border text-sm font-semibold transition-colors ${focusRing} ${metodo === m ? 'border-vino bg-vino text-white' : 'border-carbon/25 bg-white text-carbon/75 hover:border-vino'}`}>
+              <button key={m} type="button" aria-pressed={metodo === m} onClick={() => { setMetodo(m); if (m !== 'efectivo') setEntregado(null); }} disabled={busy} className={`min-h-12 rounded-r-sm border text-sm font-semibold transition-colors ${focusRing} ${metodo === m ? 'border-vino bg-vino text-white' : 'border-carbon/25 bg-white text-carbon/75 hover:border-vino'}`}>
                 {METODOS[m]}
               </button>
             ))}
           </div>
-          <button type="button" onClick={cobrar} disabled={busy || !metodo} aria-busy={busy} className={`btn-vino mt-3 min-h-14 w-full text-lg disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:bg-vino ${focusRing}`}>
+          {metodo === 'efectivo' && <CambioEfectivo total={total} entregado={entregado} onEntregado={setEntregado} disabled={busy} />}
+          <button type="button" onClick={cobrar} disabled={busy || !metodo || (metodo === 'efectivo' && efectivoInsuficiente(total, entregado))} aria-busy={busy} className={`btn-vino mt-3 min-h-14 w-full text-lg disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:bg-vino ${focusRing}`}>
             {busy ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : null}
-            {metodo ? (pagadas.length > 0 ? `Cobrar lo que queda: ${formatEuros(total)}` : `Cobrar ${formatEuros(total)}`) : 'Elige cómo paga'}
+            {!metodo
+              ? 'Elige cómo paga'
+              : metodo === 'efectivo' && efectivoInsuficiente(total, entregado)
+                ? `Faltan ${formatEuros(total - (entregado ?? 0))}`
+                : pagadas.length > 0
+                  ? `Cobrar lo que queda: ${formatEuros(total)}`
+                  : `Cobrar ${formatEuros(total)}`}
           </button>
           <button type="button" onClick={() => setSeparando(true)} disabled={busy} className={`btn-outline-vino mt-2 min-h-12 w-full ${focusRing}`}>
             <Split size={18} aria-hidden="true" /> Cobrar por separado
@@ -525,10 +538,10 @@ export function CuentaView({
           lineas={porCobrar}
           mesaNombre={mesa.nombre}
           onClose={() => setSeparando(false)}
-          onPaid={(venta, clientTotal) => {
+          onPaid={(venta, clientTotal, entregadoParte) => {
             setSeparando(false);
             playFeedback('ok', soundOn);
-            setDone({ venta, clientTotal });
+            setDone({ venta, clientTotal, entregado: entregadoParte });
           }}
           onError={() => {
             playFeedback('error', soundOn);
@@ -547,10 +560,10 @@ export function CuentaView({
           titulo={`Cobrar ${nombrePlazo(cobrandoPlazo)} · ${mesa.nombre}`}
           preseleccionar
           onClose={() => setCobrandoPlazo(null)}
-          onPaid={(venta, clientTotal) => {
+          onPaid={(venta, clientTotal, entregadoParte) => {
             setCobrandoPlazo(null);
             playFeedback('ok', soundOn);
-            setDone({ venta, clientTotal });
+            setDone({ venta, clientTotal, entregado: entregadoParte });
           }}
           onError={() => {
             playFeedback('error', soundOn);
@@ -574,7 +587,7 @@ export function CuentaView({
         />
       )}
 
-      {done && <VentaHecha venta={done.venta} clientTotal={done.clientTotal} titulo={mesa.nombre} onClose={closeDone} />}
+      {done && <VentaHecha venta={done.venta} clientTotal={done.clientTotal} entregado={done.entregado} titulo={mesa.nombre} onClose={closeDone} />}
     </section>
   );
 }
