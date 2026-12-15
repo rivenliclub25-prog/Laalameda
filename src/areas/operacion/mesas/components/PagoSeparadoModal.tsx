@@ -3,7 +3,9 @@ import { Check, Loader2, Minus, Plus } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
 import {
+  CambioEfectivo,
   METODOS,
+  efectivoInsuficiente,
   newRequestId,
   type LineaCuenta,
   type Metodo,
@@ -34,7 +36,8 @@ export function PagoSeparadoModal({
   /** Empieza con todo marcado (cobrar un plazo: solo falta elegir cómo paga). */
   preseleccionar?: boolean;
   onClose: () => void;
-  onPaid: (venta: VentaResultado, clientTotal: number) => void;
+  /** entregado: en efectivo, lo que dio el cliente (para el cambio). */
+  onPaid: (venta: VentaResultado, clientTotal: number, entregado: number | null) => void;
   onError: () => Promise<void> | void;
   cobrar: (items: { item_id: string; cantidad: number }[], metodo: Metodo, requestId: string) => Promise<{ data: VentaResultado | null; error: string | null }>;
 }) {
@@ -43,6 +46,7 @@ export function PagoSeparadoModal({
     preseleccionar ? Object.fromEntries(lineas.map((l) => [l.id, l.cantidad])) : {}
   );
   const [metodo, setMetodo] = useState<Metodo | null>(null);
+  const [entregado, setEntregado] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Un mismo id para los reintentos de este pago: si llega dos veces, se cobra una.
@@ -57,6 +61,7 @@ export function PagoSeparadoModal({
 
   const pagar = async () => {
     if (!metodo || items.length === 0 || busyRef.current) return;
+    if (metodo === 'efectivo' && efectivoInsuficiente(importe, entregado)) return;
     busyRef.current = true;
     setBusy(true);
     setError(null);
@@ -68,7 +73,7 @@ export function PagoSeparadoModal({
       await onError();
       return;
     }
-    onPaid(data, importe);
+    onPaid(data, importe, metodo === 'efectivo' ? entregado : null);
   };
 
   return (
@@ -130,11 +135,13 @@ export function PagoSeparadoModal({
       <h3 className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider text-carbon/60">Cómo paga</h3>
       <div className="grid grid-cols-3 gap-2">
         {(Object.keys(METODOS) as Metodo[]).map((m) => (
-          <button key={m} type="button" aria-pressed={metodo === m} onClick={() => setMetodo(m)} disabled={busy} className={`min-h-12 rounded-r-sm border text-sm font-semibold transition-colors ${focusRing} ${metodo === m ? 'border-vino bg-vino text-white' : 'border-carbon/25 bg-white text-carbon/75 hover:border-vino'}`}>
+          <button key={m} type="button" aria-pressed={metodo === m} onClick={() => { setMetodo(m); if (m !== 'efectivo') setEntregado(null); }} disabled={busy} className={`min-h-12 rounded-r-sm border text-sm font-semibold transition-colors ${focusRing} ${metodo === m ? 'border-vino bg-vino text-white' : 'border-carbon/25 bg-white text-carbon/75 hover:border-vino'}`}>
             {METODOS[m]}
           </button>
         ))}
       </div>
+
+      {metodo === 'efectivo' && importe > 0 && <CambioEfectivo total={importe} entregado={entregado} onEntregado={setEntregado} disabled={busy} />}
 
       {error && (
         <div className="mt-3">
@@ -145,12 +152,18 @@ export function PagoSeparadoModal({
       <button
         type="button"
         onClick={pagar}
-        disabled={busy || !metodo || items.length === 0}
+        disabled={busy || !metodo || items.length === 0 || (metodo === 'efectivo' && efectivoInsuficiente(importe, entregado))}
         aria-busy={busy}
         className={`btn-vino mt-4 min-h-14 w-full text-lg disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:bg-vino ${focusRing}`}
       >
         {busy ? <Loader2 size={20} className="animate-spin" aria-hidden="true" /> : null}
-        {items.length === 0 ? 'Marca lo que paga' : !metodo ? 'Elige cómo paga' : `Cobrar ${formatEuros(importe)}`}
+        {items.length === 0
+          ? 'Marca lo que paga'
+          : !metodo
+            ? 'Elige cómo paga'
+            : metodo === 'efectivo' && efectivoInsuficiente(importe, entregado)
+              ? `Faltan ${formatEuros(importe - (entregado ?? 0))}`
+              : `Cobrar ${formatEuros(importe)}`}
       </button>
     </Modal>
   );
