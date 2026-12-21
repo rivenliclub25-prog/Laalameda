@@ -103,6 +103,24 @@ const messages: Record<string, string> = {
   // Caja C2 (20261202160000_operacion_caja_movimientos.sql)
   CAJA_GASTO_CON_FOTO: 'Para pagar un gasto con la caja usa «Pagar un gasto»: lleva la foto de la factura.',
   // Gastos (20261202150000_gestion_gastos.sql, docs/gestion/GASTOS.md)
+  // Inventario (20261221120000_gestion_inventario_base.sql, docs/gestion/INVENTARIO.md)
+  INVENTARIO_SIN_CONTROL: 'Este ingrediente no tiene «Controlar stock» encendido (se enciende en Panel → Inventario → Ajustes).',
+  INVENTARIO_INGREDIENTE: 'Ese ingrediente ya no existe. Recarga la página.',
+  INVENTARIO_CANTIDAD: 'Escribe una cantidad mayor que 0.',
+  INVENTARIO_MOTIVO: 'Elige el motivo.',
+  INVENTARIO_NOTA_OBLIGATORIA: 'Con «Otro», escribe qué ha pasado.',
+  INVENTARIO_TEXTO_LARGO: 'El texto es demasiado largo.',
+  INVENTARIO_FECHA: 'La hora de llegada no puede ser futura ni de hace más de 90 días.',
+  INVENTARIO_SIN_LINEAS: 'Añade al menos un ingrediente.',
+  INVENTARIO_DEMASIADAS_LINEAS: 'Demasiadas líneas (máximo 100).',
+  INVENTARIO_LINEA_REPETIDA: 'Hay un ingrediente repetido: júntalo en una sola línea.',
+  INVENTARIO_SOLICITUD: 'Falta el identificador de la operación. Recarga la página.',
+  INVENTARIO_AJUSTES: 'Ajustes no válidos. Recarga la página.',
+  INVENTARIO_IVA: 'El IVA por defecto tiene que ser 0, 4, 5, 10 o 21 %.',
+  INVENTARIO_MOVIMIENTO: 'Ese movimiento ya no existe. Recarga la página.',
+  INVENTARIO_NO_ANULABLE: 'Este movimiento no se puede anular desde aquí.',
+  INVENTARIO_YA_ANULADO: 'Ese movimiento ya estaba anulado.',
+  INVENTARIO_INMUTABLE: 'Los movimientos de stock no se cambian ni se borran: se anulan.',
   GASTO_SIN_FOTO: 'Falta la foto del justificante (o no se terminó de subir). Vuelve a hacerla.',
   GASTO_DOCUMENTO: 'Elige qué es: factura o cuenta de cobro.',
   GASTO_FECHA: 'La fecha no es válida (no puede ser futura ni de hace más de dos años).',
@@ -163,6 +181,9 @@ const messages: Record<string, string> = {
 
 /** Errores donde el detalle es la promo o el ticket: se pone delante («Pack Partido»: …). */
 const detailFirst = new Set([
+  'INVENTARIO_SIN_CONTROL',
+  'INVENTARIO_CANTIDAD',
+  'INVENTARIO_LINEA_REPETIDA',
   'LINEA_YA_PAGADA',
   'LINEA_NO_COBRABLE',
   'PROMO_INACTIVA',

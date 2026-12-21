@@ -6,12 +6,13 @@
 --  producción. No pegar en el SQL Editor.
 --
 --  Vacía: ventas, cuentas y líneas, devoluciones, cierres, registro del
---  TPV, aperturas y movimientos de caja, gastos, proveedores y personal, solicitudes, tickets y su
---  registro. Reinicia la numeración. Las fotos de los gastos se quedan en el bucket «facturas»
+--  TPV, aperturas y movimientos de caja, gastos, proveedores y personal, stock (movimientos y
+--  entradas de mercancía), solicitudes, tickets y su registro. Reinicia la numeración. Las fotos de los gastos se quedan en el bucket «facturas»
 --  (Supabase no deja borrarlas con SQL).
 --  Rehace: las mesas 1–4 (con QR nuevos) y los ajustes (seed.sql, a
 --  continuación en la misma transacción).
---  Conserva: la carta, las promos, las categorías de gastos y los usuarios.
+--  Conserva: la carta, las promos, los ingredientes (con sus ajustes de inventario), las categorías
+--  de gastos y los usuarios.
 -- =====================================================================
 
 -- Ventas, devoluciones y cierres están protegidos contra borrados: se quita
@@ -22,6 +23,14 @@ alter table public.cierres_jornada disable trigger cierres_jornada_inmutable;
 alter table public.caja_aperturas  disable trigger caja_aperturas_inmutable;
 alter table public.caja_movimientos disable trigger caja_movimientos_inmutable;
 alter table public.gastos          disable trigger gastos_no_se_borran;
+alter table public.stock_movimientos  disable trigger stock_movimientos_inmutable;
+alter table public.entrada_lineas     disable trigger entrada_lineas_inmutable;
+alter table public.entradas_mercancia disable trigger entradas_mercancia_no_se_borra;
+
+-- Inventario (INVENTARIO.md): antes que los gastos (una entrada puede apuntar a su factura).
+delete from public.stock_movimientos;
+delete from public.entrada_lineas;
+delete from public.entradas_mercancia;
 
 -- Gastos (GASTOS.md): líneas, archivos y registro se borran con su gasto.
 delete from public.gastos;
@@ -53,3 +62,6 @@ alter table public.cierres_jornada enable trigger cierres_jornada_inmutable;
 alter table public.caja_aperturas  enable trigger caja_aperturas_inmutable;
 alter table public.caja_movimientos enable trigger caja_movimientos_inmutable;
 alter table public.gastos          enable trigger gastos_no_se_borran;
+alter table public.stock_movimientos  enable trigger stock_movimientos_inmutable;
+alter table public.entrada_lineas     enable trigger entrada_lineas_inmutable;
+alter table public.entradas_mercancia enable trigger entradas_mercancia_no_se_borra;

@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { Loader2, Plus, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Loader2, Package, Plus, Trash2 } from 'lucide-react';
 import { focusRing } from '@/plataforma/ui/FormControls';
 import { EtiquetaBadge } from '@/areas/gestion/rentabilidad/components/Etiqueta';
 import { UNIDADES, UNIDADES_FORMULARIO, formatCosteUnitario, type Insumo } from '@/nucleo/catalogo';
@@ -9,6 +9,8 @@ import { nuevaClave, type LineaEditable, type Receta } from '@/areas/gestion/ren
 /**
  * Editor de la receta de un producto (ingredientes, cantidad, merma) con coste, precio, ganancia y
  * % de ganancia en directo. Se usa en Rentabilidad → Productos y al crear o editar un producto en la Carta.
+ * «Venta directa» (INVENTARIO.md, INV-D4): un artículo que se vende tal cual (una lata); por dentro es una
+ * receta de una línea, «1 ud» del artículo, sin merma.
  */
 
 
@@ -39,6 +41,18 @@ export function RecetaEditor({
     return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0], 'es'));
   }, [insumos, lineas]);
 
+  const [eligiendoDirecta, setEligiendoDirecta] = useState(false);
+  const esVentaDirecta =
+    lineas.length === 1 && lineas[0].insumo_id !== null && lineas[0].unidad === 'ud' && lineas[0].cantidad.trim() === '1' && !lineas[0].merma.trim();
+  const articulos = useMemo(
+    () => (insumos ?? []).filter((i) => i.unidad_base === 'ud' && (i.activo || lineas.some((l) => l.insumo_id === i.id))).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')),
+    [insumos, lineas]
+  );
+  const ventaDirecta = (insumoId: number) => {
+    setLineas([{ key: nuevaClave(), insumo_id: insumoId, cantidad: '1', unidad: 'ud', merma: '' }]);
+    setEligiendoDirecta(false);
+  };
+
   const cambiar = (key: number, cambios: Partial<LineaEditable>) => setLineas((ls) => ls.map((l) => (l.key === key ? { ...l, ...cambios } : l)));
 
   if (insumos === null) {
@@ -55,6 +69,11 @@ export function RecetaEditor({
         <p className="text-sm text-carbon/60">Todavía no hay ingredientes: impórtalos en Rentabilidad → Importar Excel o créalos en Rentabilidad → Ingredientes.</p>
       )}
       {lineas.length === 0 && insumos.length > 0 && <p className="text-sm text-carbon/60">Sin receta: añade sus ingredientes para ver el coste y la ganancia.</p>}
+      {esVentaDirecta && (
+        <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-piedra-suave px-3 py-1 text-xs font-semibold text-carbon/75">
+          <Package size={14} aria-hidden="true" /> Venta directa: se vende tal cual (1 ud de {porId.get(lineas[0].insumo_id!)?.nombre ?? 'el artículo'})
+        </p>
+      )}
       <ul className="space-y-3">
         {lineas.map((l) => {
           const i = l.insumo_id ? porId.get(l.insumo_id) : undefined;
@@ -126,14 +145,41 @@ export function RecetaEditor({
         })}
       </ul>
       {insumos.length > 0 && (
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => setLineas((ls) => [...ls, { key: nuevaClave(), insumo_id: null, cantidad: '', unidad: 'ml', merma: '' }])}
-          className={`btn-outline-vino mt-3 ${focusRing}`}
-        >
-          <Plus size={16} aria-hidden="true" /> Ingrediente
-        </button>
+        <div className="mt-3 flex flex-wrap items-end gap-2">
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => setLineas((ls) => [...ls, { key: nuevaClave(), insumo_id: null, cantidad: '', unidad: 'ml', merma: '' }])}
+            className={`btn-outline-vino ${focusRing}`}
+          >
+            <Plus size={16} aria-hidden="true" /> Ingrediente
+          </button>
+          {articulos.length > 0 && !esVentaDirecta && !eligiendoDirecta && (
+            <button type="button" disabled={disabled} onClick={() => setEligiendoDirecta(true)} className={`btn-outline-vino ${focusRing}`}>
+              <Package size={16} aria-hidden="true" /> Venta directa
+            </button>
+          )}
+          {eligiendoDirecta && (
+            <label className="min-w-[220px] text-xs font-semibold text-carbon/80">
+              Artículo que se vende tal cual{lineas.length > 0 && ' (sustituye la receta)'}
+              <select
+                autoFocus
+                defaultValue=""
+                disabled={disabled}
+                onChange={(e) => e.target.value && ventaDirecta(Number(e.target.value))}
+                onBlur={(e) => !e.target.value && setEligiendoDirecta(false)}
+                className={`${inputClass} mt-1 block w-full`}
+              >
+                <option value="">— Elegir —</option>
+                {articulos.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.nombre}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
       )}
 
       <div className="mt-4 grid grid-cols-2 gap-3 rounded-r-md border border-piedra/60 bg-piedra-suave/40 px-4 py-3 sm:grid-cols-4" aria-live="polite">

@@ -54,7 +54,7 @@ Así una fase grande (Inventario, Comandas) es un módulo nuevo con su carpeta y
 | **web** | Cualquier visitante | ✅ portada, navbar, footer, anuncio, carta pública, reservas, QR · lo pequeño de la web |
 | **club** | El cliente con cuenta | ✅ cuenta (login, perfil, privacidad), tickets, café gratis, socios (lista del panel) |
 | **operación** (el POS) | El personal durante el servicio | ✅ TPV, mesas y barra, pedidos desde la mesa, caja (cierre), eventos · 🔜 caja (apertura y arqueo), **comandas de cocina** |
-| **gestión** | El dueño o el admin, fuera del servicio | ✅ ventas e informes, rentabilidad · 🟡 **gastos** (G1 en PRUEBAS) · 🟡 **inventario** (INV0 cerrada, `docs/gestion/INVENTARIO.md`) · 🔜 compras |
+| **gestión** | El dueño o el admin, fuera del servicio | ✅ ventas e informes, rentabilidad · 🟡 **gastos** (G1 en PRUEBAS) · 🟡 **inventario** (INV1 en PRUEBAS, `docs/gestion/INVENTARIO.md`) · 🔜 compras |
 | **catálogo** (núcleo) | Todas las áreas | ✅ productos, categorías, promos, ingredientes y recetas, ajustes de la jornada: **datos y cálculos, sin pantallas del panel** (A-D11) |
 | **plataforma** | Base técnica | ✅ arranque, router, Supabase, **sesión** (quién ha iniciado sesión y su rol), entornos, formatos, piezas de interfaz comunes |
 
@@ -121,7 +121,7 @@ src/
     operacion/
       tpv/  mesas/  pedidos/  caja/  eventos/  comandas/ (🔜)
     gestion/
-      carta/  informes/  rentabilidad/  inventario/ (🔜)  gastos/
+      carta/  informes/  rentabilidad/  inventario/ (🟡)  gastos/
   panel/
     PanelPage.tsx   solo el menú del panel; carga con lazy() la pestaña admin/ de cada módulo
 ```

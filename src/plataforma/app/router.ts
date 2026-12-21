@@ -21,7 +21,8 @@ export type RoutePath =
   | '/mesa'
   | '/pedir'
   | '/cafe-gratis'
-  | '/gasto';
+  | '/gasto'
+  | '/inventario';
 
 const routes: RoutePath[] = [
   '/qr',
@@ -38,6 +39,7 @@ const routes: RoutePath[] = [
   '/pedir',
   '/cafe-gratis',
   '/gasto',
+  '/inventario',
 ];
 
 export interface Route {

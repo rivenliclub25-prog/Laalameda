@@ -1,0 +1,19 @@
+# gestion/inventario
+
+Stock de cada ingrediente: entradas, bajas, recuentos y, más adelante, la resta por venta. Especificación en `docs/gestion/INVENTARIO.md`.
+
+| Archivo | Qué hace |
+|---|---|
+| `types.ts` | Tipos, motivos de baja y de entrada, estados del stock |
+| `logica.ts` | Formato de compra ↔ unidad base («3 cajas + 5» = 77 ud), textos de cantidad |
+| `api.ts` | Llamadas a las funciones de `20261221120000_gestion_inventario_base.sql` |
+| `components/` | `CantidadFormato` (envases + sueltos), `BajaForm`, `ListaStock` (camarero y admin) |
+| `admin/` | `InventarioSection` (pestaña del panel), `FichaIngrediente`, `EntradaSinFactura`, `AjustesInventario` |
+| `pages/InventarioPage.tsx` | `#/inventario` para el personal: baja rápida y stock sin euros |
+
+**Reglas:**
+
+- Todo en unidad base (ml, g, ud). El stock se guarda tal como se compra (sin descontar la merma).
+- Las tablas no se leen directamente: todo pasa por funciones. Los euros solo llegan al admin.
+- Nada se borra: anular crea el movimiento contrario.
+- El TPV no importa nada de este módulo (ARQUITECTURA.md §4, regla 2).

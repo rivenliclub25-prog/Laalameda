@@ -1,0 +1,98 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Boxes, ExternalLink, Loader2, PackageMinus, PackagePlus, SlidersHorizontal } from 'lucide-react';
+import { Notice, focusRing } from '@/plataforma/ui/FormControls';
+import { routeHref } from '@/plataforma/app/router';
+import { fetchStock } from '@/areas/gestion/inventario/api';
+import { ListaStock } from '@/areas/gestion/inventario/components/ListaStock';
+import { BajaForm } from '@/areas/gestion/inventario/components/BajaForm';
+import { FichaIngrediente } from '@/areas/gestion/inventario/admin/FichaIngrediente';
+import { EntradaSinFactura } from '@/areas/gestion/inventario/admin/EntradaSinFactura';
+import { AjustesInventario } from '@/areas/gestion/inventario/admin/AjustesInventario';
+import type { StockIngrediente } from '@/areas/gestion/inventario/types';
+
+type Vista = 'stock' | 'entrada' | 'baja' | 'ajustes';
+
+const VISTAS: { id: Vista; label: string; icon: typeof Boxes }[] = [
+  { id: 'stock', label: 'Stock', icon: Boxes },
+  { id: 'entrada', label: 'Entrada sin factura', icon: PackagePlus },
+  { id: 'baja', label: 'Baja', icon: PackageMinus },
+  { id: 'ajustes', label: 'Ajustes', icon: SlidersHorizontal },
+];
+
+/**
+ * Pestaña «Inventario» del panel (INVENTARIO.md §9, fase INV1): lista de stock con su valor y la ficha de cada
+ * ingrediente, entrada sin factura, baja y ajustes. Solo admins. Las ventas aún no restan (INV4).
+ */
+export function InventarioSection() {
+  const [vista, setVista] = useState<Vista>('stock');
+  const [stock, setStock] = useState<StockIngrediente[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [ficha, setFicha] = useState<StockIngrediente | null>(null);
+
+  const cargar = useCallback(async () => {
+    const { data, error: err } = await fetchStock();
+    setStock(data);
+    setError(err);
+  }, []);
+
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
+
+  return (
+    <>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="font-display text-2xl font-semibold text-vino">Inventario</h2>
+          <p className="mt-1 text-sm text-carbon/70">
+            Cuánto hay de cada ingrediente. En esta fase suman las entradas sin factura y restan las bajas; las ventas empezarán a restar más
+            adelante (INV4).
+          </p>
+        </div>
+        <a href={routeHref('/inventario')} className={`btn-outline-vino inline-flex items-center gap-1.5 px-4 py-2 text-sm ${focusRing}`}>
+          <ExternalLink size={16} aria-hidden="true" /> Pantalla del camarero
+        </a>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Apartados de inventario">
+        {VISTAS.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={vista === id}
+            onClick={() => setVista(id)}
+            className={`inline-flex min-h-10 items-center gap-2 rounded-r-sm border px-3 text-sm font-semibold transition-colors ${focusRing} ${
+              vista === id ? 'border-vino bg-vino text-white' : 'border-carbon/20 bg-white text-carbon/75 hover:border-vino'
+            }`}
+          >
+            <Icon size={16} aria-hidden="true" /> {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-5">
+        {error && <Notice kind="error">{error}</Notice>}
+        {vista === 'ajustes' ? (
+          <AjustesInventario onCambiado={cargar} />
+        ) : !stock ? (
+          !error && (
+            <div className="flex justify-center py-10" role="status">
+              <Loader2 size={28} className="animate-spin text-vino" aria-hidden="true" />
+              <span className="sr-only">Cargando el stock…</span>
+            </div>
+          )
+        ) : vista === 'stock' ? (
+          <ListaStock stock={stock} onAbrir={setFicha} />
+        ) : vista === 'entrada' ? (
+          <EntradaSinFactura stock={stock} onHecha={cargar} />
+        ) : (
+          <div className="max-w-[640px]">
+            <BajaForm stock={stock} onHecha={cargar} />
+          </div>
+        )}
+      </div>
+
+      {ficha && <FichaIngrediente insumoId={ficha.id} nombre={ficha.nombre} onClose={() => setFicha(null)} onCambiado={cargar} />}
+    </>
+  );
+}
