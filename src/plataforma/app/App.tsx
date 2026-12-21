@@ -22,6 +22,7 @@ const MesaPage = lazyPagina(() => import('@/areas/operacion/pedidos/pages/MesaPa
 const PedirPage = lazyPagina(() => import('@/areas/operacion/pedidos/pages/PedirPage'), 'PedirPage');
 const CafeGratisPage = lazyPagina(() => import('@/areas/club/cafe-gratis/pages/CafeGratisPage'), 'CafeGratisPage');
 const GastoPage = lazyPagina(() => import('@/areas/gestion/gastos/pages/GastoPage'), 'GastoPage');
+const InventarioPage = lazyPagina(() => import('@/areas/gestion/inventario/pages/InventarioPage'), 'InventarioPage');
 
 function App() {
   const { path, anchor } = useRoute();
@@ -107,6 +108,15 @@ function App() {
         <CamareroRoute tambienAdmin volver="gasto">
           <PaginaDiferida>
             <GastoPage />
+          </PaginaDiferida>
+        </CamareroRoute>
+      );
+    case '/inventario':
+      // Inventario (INVENTARIO.md): camareros y admins; la base de datos lo comprueba igualmente.
+      return (
+        <CamareroRoute tambienAdmin volver="inventario">
+          <PaginaDiferida>
+            <InventarioPage />
           </PaginaDiferida>
         </CamareroRoute>
       );
