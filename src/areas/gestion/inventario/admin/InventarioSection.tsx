@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Boxes, ExternalLink, Loader2, PackageMinus, PackagePlus, SlidersHorizontal } from 'lucide-react';
+import { Boxes, ExternalLink, FileSpreadsheet, Loader2, PackageMinus, PackagePlus, SlidersHorizontal } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { routeHref } from '@/plataforma/app/router';
 import { fetchStock } from '@/areas/gestion/inventario/api';
@@ -8,20 +8,22 @@ import { BajaForm } from '@/areas/gestion/inventario/components/BajaForm';
 import { FichaIngrediente } from '@/areas/gestion/inventario/admin/FichaIngrediente';
 import { EntradaSinFactura } from '@/areas/gestion/inventario/admin/EntradaSinFactura';
 import { AjustesInventario } from '@/areas/gestion/inventario/admin/AjustesInventario';
+import { ImportarCatalogo } from '@/areas/gestion/inventario/admin/ImportarCatalogo';
 import type { StockIngrediente } from '@/areas/gestion/inventario/types';
 
-type Vista = 'stock' | 'entrada' | 'baja' | 'ajustes';
+type Vista = 'stock' | 'entrada' | 'baja' | 'ajustes' | 'importar';
 
 const VISTAS: { id: Vista; label: string; icon: typeof Boxes }[] = [
   { id: 'stock', label: 'Stock', icon: Boxes },
   { id: 'entrada', label: 'Entrada sin factura', icon: PackagePlus },
   { id: 'baja', label: 'Baja', icon: PackageMinus },
   { id: 'ajustes', label: 'Ajustes', icon: SlidersHorizontal },
+  { id: 'importar', label: 'Importar / Exportar', icon: FileSpreadsheet },
 ];
 
 /**
  * Pestaña «Inventario» del panel (INVENTARIO.md §9, fase INV1): lista de stock con su valor y la ficha de cada
- * ingrediente, entrada sin factura, baja y ajustes. Solo admins. Las ventas aún no restan (INV4).
+ * ingrediente, entrada sin factura, baja, ajustes e importar o exportar el catálogo (INV2). Solo admins. Las ventas aún no restan (INV4).
  */
 export function InventarioSection() {
   const [vista, setVista] = useState<Vista>('stock');
@@ -74,6 +76,8 @@ export function InventarioSection() {
         {error && <Notice kind="error">{error}</Notice>}
         {vista === 'ajustes' ? (
           <AjustesInventario onCambiado={cargar} />
+        ) : vista === 'importar' ? (
+          <ImportarCatalogo onImportado={cargar} />
         ) : !stock ? (
           !error && (
             <div className="flex justify-center py-10" role="status">
