@@ -1,5 +1,5 @@
 import { Component, Suspense, type ReactNode } from 'react';
-import { RouteLoading } from '@/auth/ProtectedRoute';
+import { RouteLoading } from '@/areas/club/cuenta/ProtectedRoute';
 
 /** Si la página no se pudo descargar (o falla al abrirse), un aviso con «Recargar» en vez de una pantalla en blanco. */
 class FalloDePagina extends Component<{ children: ReactNode }, { fallo: boolean }> {
