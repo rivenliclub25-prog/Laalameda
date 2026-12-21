@@ -6,9 +6,10 @@ Stock de cada ingrediente: entradas, bajas, recuentos y, más adelante, la resta
 |---|---|
 | `types.ts` | Tipos, motivos de baja y de entrada, estados del stock |
 | `logica.ts` | Formato de compra ↔ unidad base («3 cajas + 5» = 77 ud), textos de cantidad |
-| `api.ts` | Llamadas a las funciones de `20261221120000_gestion_inventario_base.sql` |
+| `catalogo.ts` | Leer «Inventario general» (y el precio de «Productos»), proponer parejas y la hoja para descargar el catálogo |
+| `api.ts` | Llamadas a las funciones de `20261221120000_gestion_inventario_base.sql` y `20261222120000_gestion_inventario_catalogo.sql` |
 | `components/` | `CantidadFormato` (envases + sueltos), `BajaForm`, `ListaStock` (camarero y admin) |
-| `admin/` | `InventarioSection` (pestaña del panel), `FichaIngrediente`, `EntradaSinFactura`, `AjustesInventario` |
+| `admin/` | `InventarioSection` (pestaña del panel), `FichaIngrediente`, `EntradaSinFactura`, `AjustesInventario`, `ImportarCatalogo` |
 | `pages/InventarioPage.tsx` | `#/inventario` para el personal: baja rápida y stock sin euros |
 
 **Reglas:**

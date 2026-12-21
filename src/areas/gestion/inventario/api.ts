@@ -89,3 +89,35 @@ export const fetchFicha = (insumoId: number) => rpc<FichaIngrediente>('admin_inv
 
 export const anularMovimiento = (movimientoId: number, motivo: string) =>
   rpc<{ anulados: number; entrada_id: string | null }>('admin_inventario_anular', { p_movimiento_id: movimientoId, p_motivo: motivo });
+
+// ---------------------------------------------------------------------
+// Catálogo desde Excel (INV2, 20261222120000_gestion_inventario_catalogo.sql)
+// ---------------------------------------------------------------------
+
+export const fetchEmparejamientos = () => rpc<{ nombre_excel: string; insumo_id: number }[]>('admin_inventario_emparejamientos');
+
+export interface FilaEnvioCatalogo {
+  fila: number;
+  nombre: string;
+  categoria: string | null;
+  unidad_base: string;
+  cantidad_formato: number | null;
+  formato: string | null;
+  precio: number | null;
+  insumo_id: number | null;
+  controlar: boolean;
+}
+
+export interface InformeCatalogo {
+  total: number;
+  nuevos: { fila: number; nombre: string; categoria: string | null; unidad_base: string; cantidad_formato: number; precio: number; controlar: boolean }[];
+  emparejados: number;
+  encender: number;
+  avisos: { fila: number; nombre: string; motivo: string }[];
+  errores: { fila: number; nombre: string | null; motivo: string }[];
+  aplicada: boolean;
+  importacion_id?: string;
+}
+
+export const importarCatalogo = (archivo: string, filas: FilaEnvioCatalogo[], confirmar: boolean) =>
+  rpc<InformeCatalogo>('admin_inventario_importar_catalogo', { p_archivo: archivo, p_filas: filas, p_confirmar: confirmar });
