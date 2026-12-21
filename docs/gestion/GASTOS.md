@@ -170,6 +170,8 @@ Algunas compras no las paga el bar con lo que genera: una cafetera nueva que pon
 
 ## 8. Inventario y rentabilidad (fase futura, documentada)
 
+> **Actualizado el 2026-12-21: manda `docs/gestion/INVENTARIO.md` (INV0 cerrada).** Allí se decidió que **registrar una factura no suma stock**: el stock entra con una **entrada de mercancía** de Inventario, enlazada a la factura y con su hora de recepción (INV-D15). Las tablas de Gastos no cambian (`gasto_lineas` no lleva `insumo_id` ni cantidad). En Gastos solo se añaden el botón «Sumar al inventario» y la marca «Con entrada / Sin entrada» de cada factura de Mercancía. El precio del ingrediente desde la línea sigue en G2. El esquema de abajo queda como idea original.
+
 > **No se programa ahora:** Inventario no está empezado. Esta sección deja escrito cómo encajará, para que Gastos no haga nada que luego haya que deshacer. Tendrá su propio documento (`docs/gestion/INVENTARIO.md`) y su propio módulo (`gestion/inventario`).
 
 **Comprar no es lo mismo que gastar.** 10 kg de patatas no son un coste hasta que se venden en raciones. Por eso la mercancía pasará por el inventario:
@@ -260,7 +262,7 @@ Lista de **personal**, solo para el admin:
 |---|---|
 | G-P1 | Leer el documento automáticamente con IA (OCR): servicio externo con su clave y su coste |
 | G-P2 | Amortizar compras grandes en varios meses (hoy: el Respaldo las separa del beneficio del bar) |
-| G-P3 | Entradas de stock desde las líneas (Inventario, §8) |
+| G-P3 | ~~Entradas de stock desde las líneas~~: sustituida por la entrada de mercancía de Inventario (`INVENTARIO.md` §5, INV-D15) |
 | G-P4 | Vencimientos y avisos de gastos pendientes de pagar |
 | G-P5 | Ventas de la terraza (marcar mesas del TPV como terraza; informe de ventas, no de gastos) |
 | G-P6 | Enlazar a una persona del personal con su cuenta de la web (camarero) |
