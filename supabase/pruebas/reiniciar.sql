@@ -26,8 +26,12 @@ alter table public.gastos          disable trigger gastos_no_se_borran;
 alter table public.stock_movimientos  disable trigger stock_movimientos_inmutable;
 alter table public.entrada_lineas     disable trigger entrada_lineas_inmutable;
 alter table public.entradas_mercancia disable trigger entradas_mercancia_no_se_borra;
+alter table public.recuentos          disable trigger recuentos_cerrado;
+alter table public.recuento_lineas    disable trigger recuento_lineas_cerrado;
 
 -- Inventario (INVENTARIO.md): antes que los gastos (una entrada puede apuntar a su factura).
+delete from public.recuento_lineas;
+delete from public.recuentos;
 delete from public.stock_movimientos;
 delete from public.entrada_lineas;
 delete from public.entradas_mercancia;
@@ -65,3 +69,5 @@ alter table public.gastos          enable trigger gastos_no_se_borran;
 alter table public.stock_movimientos  enable trigger stock_movimientos_inmutable;
 alter table public.entrada_lineas     enable trigger entrada_lineas_inmutable;
 alter table public.entradas_mercancia enable trigger entradas_mercancia_no_se_borra;
+alter table public.recuentos          enable trigger recuentos_cerrado;
+alter table public.recuento_lineas    enable trigger recuento_lineas_cerrado;

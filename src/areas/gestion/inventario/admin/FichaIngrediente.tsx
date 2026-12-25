@@ -9,7 +9,7 @@ import { ESTADOS_STOCK, TIPOS_MOVIMIENTO, etiquetaMotivo, type FichaIngrediente 
 
 /**
  * Ficha de un ingrediente (INVENTARIO.md §9): su stock y todos sus movimientos, con origen, hora y quién.
- * El admin puede anular una baja o una entrada sin factura (INV-D19): se crea el movimiento contrario.
+ * También sus recuentos confirmados (INV3). El admin puede anular una baja o una entrada sin factura (INV-D19): se crea el movimiento contrario.
  */
 export function FichaIngrediente({ insumoId, nombre, onClose, onCambiado }: { insumoId: number; nombre: string; onClose: () => void; onCambiado: () => void }) {
   const [ficha, setFicha] = useState<Ficha | null>(null);
@@ -62,6 +62,21 @@ export function FichaIngrediente({ insumoId, nombre, onClose, onCambiado }: { in
       )}
       {ficha && !ing && <Notice kind="info">Este ingrediente tiene «Controlar stock» apagado: no deja movimientos nuevos.</Notice>}
 
+      {ficha && ing && ficha.recuentos.length > 0 && (
+        <div className="mt-3 text-sm text-carbon/75">
+          <span className="font-semibold text-carbon">Recuentos confirmados:</span>{' '}
+          {ficha.recuentos.slice(0, 5).map((r, n) => (
+            <span key={r.recuento_id}>
+              {n > 0 && ' · '}
+              {fechaHora(r.empezado_at)} = {r.contado_texto ?? textoCantidad(r.contado, ing)}
+              {r.esperado !== null && r.esperado !== r.contado && (
+                <span className="text-xs text-carbon/55"> (esperaba {textoCantidad(r.esperado, ing)})</span>
+              )}
+            </span>
+          ))}
+          <p className="mt-0.5 text-xs text-carbon/55">El stock parte del último recuento: lo de antes ya no cuenta para el stock de hoy.</p>
+        </div>
+      )}
       {ficha && (
         <ul className="mt-4 divide-y divide-carbon/10">
           {ficha.movimientos.length === 0 && <li className="py-3 text-sm text-carbon/60">Sin movimientos todavía.</li>}
