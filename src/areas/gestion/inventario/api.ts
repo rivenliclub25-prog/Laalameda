@@ -163,6 +163,10 @@ export const confirmarRecuento = (recuentoId: string) => rpc<RecuentoRevision>('
 export const descartarRecuento = (recuentoId: string, motivo: string) =>
   rpc<{ id: string; estado: string }>('admin_inventario_recuento_descartar', { p_recuento_id: recuentoId, p_motivo: motivo });
 
+/** Líneas cobradas que no pudieron restar stock (INV4: el cobro siguió). */
+export const fetchIncidencias = () =>
+  rpc<{ id: number; creado_at: string; nombre: string | null; error: string; sale_id: string | null }[]>('admin_inventario_incidencias');
+
 export const fetchRecuentos = () => rpc<RecuentoHistorial[]>('admin_inventario_recuentos');
 
 export interface FilaEnvioStock {
