@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Boxes, ClipboardList, ExternalLink, FileSpreadsheet, Loader2, PackageMinus, PackagePlus, SlidersHorizontal } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { routeHref } from '@/plataforma/app/router';
-import { fetchStock } from '@/areas/gestion/inventario/api';
+import { fetchIncidencias, fetchStock } from '@/areas/gestion/inventario/api';
+import { fechaHora } from '@/areas/gestion/inventario/logica';
 import { ListaStock } from '@/areas/gestion/inventario/components/ListaStock';
 import { BajaForm } from '@/areas/gestion/inventario/components/BajaForm';
 import { FichaIngrediente } from '@/areas/gestion/inventario/admin/FichaIngrediente';
@@ -26,18 +27,20 @@ const VISTAS: { id: Vista; label: string; icon: typeof Boxes }[] = [
 
 /**
  * Pestaña «Inventario» del panel (INVENTARIO.md §9, fase INV1): lista de stock con su valor y la ficha de cada
- * ingrediente, recuentos ciegos (INV3), entrada sin factura, baja, ajustes e importar o exportar el catálogo (INV2) y el stock (INV3). Solo admins. Las ventas aún no restan (INV4).
+ * ingrediente, recuentos ciegos (INV3), entrada sin factura, baja, ajustes e importar o exportar el catálogo (INV2) y el stock (INV3). Solo admins. Las ventas restan solas al cobrar (INV4, disparador de la base de datos).
  */
 export function InventarioSection() {
   const [vista, setVista] = useState<Vista>('stock');
   const [stock, setStock] = useState<StockIngrediente[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ficha, setFicha] = useState<StockIngrediente | null>(null);
+  const [incidencias, setIncidencias] = useState<{ id: number; creado_at: string; nombre: string | null; error: string }[]>([]);
 
   const cargar = useCallback(async () => {
-    const { data, error: err } = await fetchStock();
+    const [{ data, error: err }, inc] = await Promise.all([fetchStock(), fetchIncidencias()]);
     setStock(data);
     setError(err);
+    setIncidencias(inc.data ?? []);
   }, []);
 
   useEffect(() => {
@@ -50,8 +53,7 @@ export function InventarioSection() {
         <div>
           <h2 className="font-display text-2xl font-semibold text-vino">Inventario</h2>
           <p className="mt-1 text-sm text-carbon/70">
-            Cuánto hay de cada ingrediente. Parte del último recuento confirmado; suman las entradas sin factura y restan las bajas. Las ventas empezarán a
-            restar más adelante (INV4).
+            Cuánto hay de cada ingrediente. Parte del último recuento confirmado; restan las ventas al cobrar y las bajas, y suman las entradas sin factura.
           </p>
         </div>
         <a href={routeHref('/inventario')} className={`btn-outline-vino inline-flex items-center gap-1.5 px-4 py-2 text-sm ${focusRing}`}>
@@ -77,6 +79,21 @@ export function InventarioSection() {
 
       <div className="mt-5">
         {error && <Notice kind="error">{error}</Notice>}
+        {incidencias.length > 0 && (
+          <details className="mb-4 rounded-r-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            <summary className={`cursor-pointer font-semibold ${focusRing}`}>
+              {incidencias.length} {incidencias.length === 1 ? 'venta no ha restado' : 'ventas no han restado'} stock por un fallo (el cobro se hizo igual)
+            </summary>
+            <ul className="mt-1 space-y-0.5">
+              {incidencias.map((x) => (
+                <li key={x.id}>
+                  {fechaHora(x.creado_at)} · <strong>{x.nombre ?? '—'}</strong>: {x.error}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1 text-xs">Revisa la receta de ese producto. El próximo recuento corrige el stock.</p>
+          </details>
+        )}
         {vista === 'ajustes' ? (
           <AjustesInventario onCambiado={cargar} />
         ) : vista === 'importar' ? (

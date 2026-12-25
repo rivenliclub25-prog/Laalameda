@@ -196,7 +196,7 @@ function Revision({ id, onCambiado }: { id: string; onCambiado: () => void }) {
         </table>
       </div>
       <p className="text-xs text-carbon/55">
-        Merma real = (bajas + sin explicar) / (consumido + pérdida). Las ventas empiezan a restar en INV4: hasta entonces sale «sin ventas». Si se registra
+        Merma real = (bajas + sin explicar) / (consumido + pérdida). Sale «sin ventas» si en el periodo no se vendió ese ingrediente. Si se registra
         tarde algo con una hora anterior al recuento, la pérdida se recalcula sola.
       </p>
 
