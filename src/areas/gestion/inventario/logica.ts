@@ -66,6 +66,15 @@ export function aBase(v: CantidadEscrita, cantidadFormato: number): number | nul
   return total > 0 ? total : null;
 }
 
+/** Como aBase, pero 0 vale (en un recuento, «no queda nada» es un número). null si está vacío o no es válido. */
+export function aBaseConCero(v: CantidadEscrita, cantidadFormato: number): number | null {
+  if (!v.envases.trim() && !v.sueltos.trim()) return null;
+  const e = v.envases.trim() ? leerNumero(v.envases) : 0;
+  const s = v.sueltos.trim() ? leerNumero(v.sueltos) : 0;
+  if (e === null || s === null || e < 0 || s < 0) return null;
+  return Math.round((e * cantidadFormato + s) * 1000) / 1000;
+}
+
 /** Cómo lo escribió quien cuenta, para guardarlo junto al número: «3 × Caja 24 latas + 5 ud». */
 export function textoEscrito(v: CantidadEscrita, ing: { unidad_base: UnidadBase; formato: string | null }): string | null {
   const e = v.envases.trim() ? leerNumero(v.envases) : null;

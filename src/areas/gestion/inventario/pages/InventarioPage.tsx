@@ -7,10 +7,11 @@ import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { fetchStock } from '@/areas/gestion/inventario/api';
 import { BajaForm } from '@/areas/gestion/inventario/components/BajaForm';
 import { ListaStock } from '@/areas/gestion/inventario/components/ListaStock';
+import { RecuentoCiego } from '@/areas/gestion/inventario/components/RecuentoCiego';
 import type { StockIngrediente } from '@/areas/gestion/inventario/types';
 
 /**
- * #/inventario (INVENTARIO.md §9): la pantalla del personal. En INV1, baja rápida y la lista de stock, sin euros
+ * #/inventario (INVENTARIO.md §9): la pantalla del personal. Baja rápida, recuento ciego (INV3) y la lista de stock, sin euros
  * (INV-D27: los euros solo los ve el admin; la base de datos no se los manda al camarero).
  */
 export function InventarioPage() {
@@ -60,6 +61,14 @@ export function InventarioPage() {
               </h2>
               <p className="mb-4 mt-1 text-sm text-carbon/70">Algo que se rompe, caduca, se toma el personal o se invita. Resta al momento.</p>
               <BajaForm stock={stock} onHecha={cargar} />
+            </section>
+            <section className="mt-8 rounded-r-md border border-carbon/10 bg-white p-4 sm:p-5" aria-labelledby="inv-recuento">
+              <h2 id="inv-recuento" className="font-display text-xl font-semibold text-vino">
+                Recuento
+              </h2>
+              <div className="mt-3">
+                <RecuentoCiego stock={stock} onCambiado={cargar} />
+              </div>
             </section>
             <section className="mt-8" aria-labelledby="inv-stock">
               <h2 id="inv-stock" className="font-display text-xl font-semibold text-vino">

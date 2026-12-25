@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { focusRing } from '@/plataforma/ui/FormControls';
-import { aBase, formatBase, usaFormato, type CantidadEscrita } from '@/areas/gestion/inventario/logica';
+import { aBase, aBaseConCero, formatBase, usaFormato, type CantidadEscrita } from '@/areas/gestion/inventario/logica';
 import type { UnidadBase } from '@/areas/gestion/inventario/types';
 
 const inputClass = `h-11 w-full rounded-r-sm border border-carbon/25 bg-white px-2.5 text-right text-base tabular-nums outline-none focus:border-vino ${focusRing}`;
@@ -14,15 +14,18 @@ export function CantidadFormato({
   valor,
   onChange,
   disabled = false,
+  permitirCero = false,
 }: {
   ingrediente: { cantidad_formato: number; unidad_base: UnidadBase; formato: string | null };
   valor: CantidadEscrita;
   onChange: (v: CantidadEscrita) => void;
   disabled?: boolean;
+  /** En un recuento, 0 («no queda nada») es una respuesta válida. */
+  permitirCero?: boolean;
 }) {
   const id = useId();
   const conFormato = usaFormato(ingrediente.cantidad_formato);
-  const total = aBase(valor, ingrediente.cantidad_formato);
+  const total = (permitirCero ? aBaseConCero : aBase)(valor, ingrediente.cantidad_formato);
   const escrito = valor.envases.trim() !== '' || valor.sueltos.trim() !== '';
 
   return (
@@ -67,7 +70,7 @@ export function CantidadFormato({
             {conFormato && ` (cada ${ingrediente.formato?.trim() || 'envase'} = ${formatBase(ingrediente.cantidad_formato, ingrediente.unidad_base)})`}
           </>
         ) : escrito ? (
-          <span className="text-red-700">Escribe un número mayor que 0 (con coma para los decimales: 0,5).</span>
+          <span className="text-red-700">{permitirCero ? 'Escribe un número (0 si no queda nada; con coma para los decimales: 0,5).' : 'Escribe un número mayor que 0 (con coma para los decimales: 0,5).'}</span>
         ) : conFormato ? (
           'Los envases admiten cuartos: 0,25 · 0,5 · 0,75.'
         ) : null}

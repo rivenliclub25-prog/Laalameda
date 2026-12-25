@@ -21,6 +21,8 @@ export interface StockIngrediente {
   activo: boolean;
   stock: number;
   contado: boolean;
+  /** Hora del último recuento confirmado (INV3). */
+  ultimo_recuento_at: string | null;
   estado: EstadoStock;
   movimientos: number;
   ultimo_movimiento_at: string | null;
@@ -77,7 +79,88 @@ export interface Movimiento {
 export interface FichaIngrediente {
   ingrediente: StockIngrediente | null;
   movimientos: Movimiento[];
+  recuentos: { recuento_id: string; origen: OrigenRecuento; empezado_at: string; contado: number; contado_texto: string | null; esperado: number | null }[];
 }
+
+// ---------------------------------------------------------------------
+// Recuentos (INV3, INVENTARIO.md §6)
+// ---------------------------------------------------------------------
+
+export type EstadoRecuento = 'abierto' | 'pendiente' | 'confirmado' | 'descartado';
+export type OrigenRecuento = 'manual' | 'importacion';
+
+export interface Recuento {
+  id: string;
+  origen: OrigenRecuento;
+  estado: EstadoRecuento;
+  empezado_at: string;
+  filtro: { categorias?: string[]; ubicaciones?: string[] };
+  abierto_por_nombre: string | null;
+  terminado_at: string | null;
+  confirmado_at: string | null;
+  confirmado_por_nombre: string | null;
+  descartado_at: string | null;
+  descartado_motivo: string | null;
+  lineas: number;
+  contadas: number;
+}
+
+/** Lo que ve quien cuenta: nunca lo esperado (INV-D22). */
+export interface LineaCiega {
+  insumo_id: number;
+  nombre: string;
+  categoria: string | null;
+  ubicacion: string | null;
+  formato: string | null;
+  cantidad_formato: number;
+  unidad_base: UnidadBase;
+  contado: number | null;
+  contado_texto: string | null;
+  volver_a_contar: boolean;
+  contado_por_nombre: string | null;
+}
+
+export interface RecuentoActual {
+  recuento: Recuento;
+  lineas: LineaCiega[];
+}
+
+/** Lo que revisa el admin: lo esperado, la diferencia y la pérdida (INV-D5, INV-D6). */
+export interface LineaRevision extends LineaCiega {
+  contado_at: string | null;
+  base_at: string | null;
+  esperado: number;
+  esperado_al_confirmar: number | null;
+  diferencia: number | null;
+  bajas: number;
+  sin_explicar: number | null;
+  consumo: number;
+  merma_pct: number | null;
+  aviso: boolean;
+  valor_sin_explicar_centimos: number | null;
+  valor_perdida_centimos: number | null;
+}
+
+export interface RecuentoRevision {
+  recuento: Recuento;
+  lineas: LineaRevision[];
+}
+
+export interface RecuentoHistorial extends Recuento {
+  valor_sin_explicar_centimos?: number | null;
+  valor_perdida_centimos?: number | null;
+  avisos?: number;
+}
+
+export const ESTADOS_RECUENTO: Record<EstadoRecuento, { label: string; clase: string }> = {
+  abierto: { label: 'Contando', clase: 'bg-sky-100 text-sky-900' },
+  pendiente: { label: 'Por revisar', clase: 'bg-amber-100 text-amber-900' },
+  confirmado: { label: 'Confirmado', clase: 'bg-emerald-100 text-emerald-800' },
+  descartado: { label: 'Descartado', clase: 'bg-carbon/10 text-carbon/70' },
+};
+
+/** Merma real por encima de la cual se avisa (INV-D6). */
+export const AVISO_MERMA_PCT = 3;
 
 export type MotivoBaja = 'rotura' | 'caducado' | 'consumo_personal' | 'invitacion' | 'otro';
 export type MotivoEntrada = 'regalo' | 'traspaso' | 'otro';

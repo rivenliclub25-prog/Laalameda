@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Boxes, ExternalLink, FileSpreadsheet, Loader2, PackageMinus, PackagePlus, SlidersHorizontal } from 'lucide-react';
+import { Boxes, ClipboardList, ExternalLink, FileSpreadsheet, Loader2, PackageMinus, PackagePlus, SlidersHorizontal } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { routeHref } from '@/plataforma/app/router';
 import { fetchStock } from '@/areas/gestion/inventario/api';
@@ -9,12 +9,15 @@ import { FichaIngrediente } from '@/areas/gestion/inventario/admin/FichaIngredie
 import { EntradaSinFactura } from '@/areas/gestion/inventario/admin/EntradaSinFactura';
 import { AjustesInventario } from '@/areas/gestion/inventario/admin/AjustesInventario';
 import { ImportarCatalogo } from '@/areas/gestion/inventario/admin/ImportarCatalogo';
+import { ImportarStock } from '@/areas/gestion/inventario/admin/ImportarStock';
+import { RecuentosView } from '@/areas/gestion/inventario/admin/RecuentosView';
 import type { StockIngrediente } from '@/areas/gestion/inventario/types';
 
-type Vista = 'stock' | 'entrada' | 'baja' | 'ajustes' | 'importar';
+type Vista = 'stock' | 'recuentos' | 'entrada' | 'baja' | 'ajustes' | 'importar';
 
 const VISTAS: { id: Vista; label: string; icon: typeof Boxes }[] = [
   { id: 'stock', label: 'Stock', icon: Boxes },
+  { id: 'recuentos', label: 'Recuentos', icon: ClipboardList },
   { id: 'entrada', label: 'Entrada sin factura', icon: PackagePlus },
   { id: 'baja', label: 'Baja', icon: PackageMinus },
   { id: 'ajustes', label: 'Ajustes', icon: SlidersHorizontal },
@@ -23,7 +26,7 @@ const VISTAS: { id: Vista; label: string; icon: typeof Boxes }[] = [
 
 /**
  * Pestaña «Inventario» del panel (INVENTARIO.md §9, fase INV1): lista de stock con su valor y la ficha de cada
- * ingrediente, entrada sin factura, baja, ajustes e importar o exportar el catálogo (INV2). Solo admins. Las ventas aún no restan (INV4).
+ * ingrediente, recuentos ciegos (INV3), entrada sin factura, baja, ajustes e importar o exportar el catálogo (INV2) y el stock (INV3). Solo admins. Las ventas aún no restan (INV4).
  */
 export function InventarioSection() {
   const [vista, setVista] = useState<Vista>('stock');
@@ -47,8 +50,8 @@ export function InventarioSection() {
         <div>
           <h2 className="font-display text-2xl font-semibold text-vino">Inventario</h2>
           <p className="mt-1 text-sm text-carbon/70">
-            Cuánto hay de cada ingrediente. En esta fase suman las entradas sin factura y restan las bajas; las ventas empezarán a restar más
-            adelante (INV4).
+            Cuánto hay de cada ingrediente. Parte del último recuento confirmado; suman las entradas sin factura y restan las bajas. Las ventas empezarán a
+            restar más adelante (INV4).
           </p>
         </div>
         <a href={routeHref('/inventario')} className={`btn-outline-vino inline-flex items-center gap-1.5 px-4 py-2 text-sm ${focusRing}`}>
@@ -77,7 +80,10 @@ export function InventarioSection() {
         {vista === 'ajustes' ? (
           <AjustesInventario onCambiado={cargar} />
         ) : vista === 'importar' ? (
-          <ImportarCatalogo onImportado={cargar} />
+          <div className="space-y-10">
+            <ImportarCatalogo onImportado={cargar} />
+            <ImportarStock stock={stock} onImportado={cargar} />
+          </div>
         ) : !stock ? (
           !error && (
             <div className="flex justify-center py-10" role="status">
@@ -87,6 +93,8 @@ export function InventarioSection() {
           )
         ) : vista === 'stock' ? (
           <ListaStock stock={stock} onAbrir={setFicha} />
+        ) : vista === 'recuentos' ? (
+          <RecuentosView stock={stock} onCambiado={cargar} />
         ) : vista === 'entrada' ? (
           <EntradaSinFactura stock={stock} onHecha={cargar} />
         ) : (
