@@ -108,6 +108,7 @@ const messages: Record<string, string> = {
   INVENTARIO_INGREDIENTE: 'Ese ingrediente ya no existe. Recarga la página.',
   INVENTARIO_CANTIDAD: 'Escribe una cantidad mayor que 0.',
   INVENTARIO_MOTIVO: 'Elige el motivo.',
+  INVENTARIO_PRODUCTO: 'Ese producto no resta stock: no tiene receta con ingredientes que tengan «Controlar stock». Usa «Por ingrediente».',
   INVENTARIO_NOTA_OBLIGATORIA: 'Con «Otro», escribe qué ha pasado.',
   INVENTARIO_TEXTO_LARGO: 'El texto es demasiado largo.',
   INVENTARIO_FECHA: 'La hora no puede ser futura ni de hace más de 90 días.',
@@ -202,6 +203,7 @@ const messages: Record<string, string> = {
 /** Errores donde el detalle es la promo o el ticket: se pone delante («Pack Partido»: …). */
 const detailFirst = new Set([
   'INVENTARIO_SIN_CONTROL',
+  'INVENTARIO_PRODUCTO',
   'INVENTARIO_CANTIDAD',
   'INVENTARIO_LINEA_REPETIDA',
   'INVENTARIO_IMPORTE',

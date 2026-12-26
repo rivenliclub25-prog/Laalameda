@@ -11,6 +11,8 @@ import type {
   FichaIngrediente,
   IngredienteAjustes,
   MotivoBaja,
+  ProductoBaja,
+  ResultadoBajaProducto,
   MotivoEntrada,
   EventoApuntado,
   EventoParaApuntar,
@@ -292,3 +294,16 @@ export const anularEntrada = (entradaId: string, motivo: string) =>
 
 // Cobertura y avisos (INV6, 20261230120000_gestion_inventario_cobertura.sql)
 export const fetchAvisos = () => rpc<AvisosInventario>('admin_inventario_avisos');
+
+// Baja por producto (INV7): resta la receta del producto, sin cobrar. p_vista = solo enseña qué restaría.
+export const fetchProductosBaja = () => rpc<ProductoBaja[]>('inventario_productos_baja');
+
+export const registrarBajaProducto = (datos: { id: string; productId: number; cantidad: number; motivo: MotivoBaja; nota: string | null; vista: boolean }) =>
+  rpc<ResultadoBajaProducto>('inventario_registrar_baja_producto', {
+    p_id: datos.id,
+    p_product_id: datos.productId,
+    p_cantidad: datos.cantidad,
+    p_motivo: datos.motivo,
+    p_nota: datos.nota,
+    p_vista: datos.vista,
+  });
