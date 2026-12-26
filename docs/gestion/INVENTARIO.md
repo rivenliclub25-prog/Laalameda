@@ -9,7 +9,7 @@ Especificación viva del módulo **Inventario** (área **gestión**, `src/areas/
 - Cada fase: plan de archivos → aprobación → código → PR a `staging` → prueba en PRUEBAS.
 - **Solo PRUEBAS hasta terminar** (dueño, 2026-12-21): ninguna fase de Inventario va a producción por separado. Producción, una sola vez, con INV1–INV7 y Gastos juntos (INV-D34). Si mientras tanto hay que publicar otra cosa, va en una rama desde `main` con solo ese cambio, nunca `staging` entero.
 
-Última actualización: 2026-12-26 · Estado: **INV0 cerrada; INV1 a INV4a en PRUEBAS; INV4b programada** (contenido de los eventos, PR a `staging`), pendiente de probar. Siguiente: **INV5** (entrada de mercancía desde Gastos).
+Última actualización: 2026-12-26 · Estado: **INV1 a INV7 programadas y en PRUEBAS** (PR #97 a #113), pendientes de probar. **Nada en producción:** se publica con Gastos cuando el equipo lo decida. INV8 (producción), después.
 
 > **Datos reales fuera del repositorio (R-D13).** El repositorio es público. El Excel del bar, los costes, el stock y las pérdidas reales viven solo en Supabase (tablas solo para admin). En este documento solo hay ejemplos inventados. El Excel nunca se sube (`*.xlsx` está en `.gitignore`).
 
@@ -28,7 +28,7 @@ Se conecta con el resto **por la base de datos** (`ARQUITECTURA.md` §4, regla 2
 | **Promos** (`promotion_items`) | Una promo se abre en sus productos | Dentro del mismo disparador |
 | **Gastos** (`GASTOS.md`) | Las facturas de mercancía | La **entrada de mercancía** apunta a una factura (§5) |
 | **Eventos** (`EVENTOS.md`) | Extras y contenido acordado | Extras al cobrar; contenido al marcar «Realizado» (§4) |
-| **Devoluciones** (TPV) | Motivo y productos devueltos | Nueva función del TPV; el stock vuelve por disparador (§4) |
+| **Productos que se dan sin cobrar** (reposición, invitación) | Baja por producto (INV7) | Resta la receta como una venta, sin cobrarla (§4) |
 | **Rentabilidad** | Precio del ingrediente desde la factura | `admin_actualizar_precio_desde_linea` (G2 de `GASTOS.md`) |
 
 ---
@@ -88,7 +88,7 @@ resta = cantidad_receta / (rendimiento_pct / 100) / (1 − merma_pct / 100)
 | Movimiento | Cuándo | Signo | Quién |
 |---|---|---|---|
 | **Venta** | Al cobrar una línea (`order_items.sale_id` pasa a tener valor) | − | Disparador |
-| **Devolución «Error de cobro»** | Al devolver, por cada producto marcado | + | Disparador sobre las líneas de la devolución |
+| **Baja por producto** (INV7) | Reposición de un producto en mal estado, Invitación, Consumo del personal… (INV-D31) | − (la receta) | Camarero o admin |
 | **Entrada de mercancía** | Al guardar una entrada (§5) | + | Camarero o admin |
 | **Entrada sin factura** | Regalo del proveedor, Traspaso, Otro (INV-D20) | + | Admin |
 | **Baja** | Rotura, Caducado, Consumo del personal, Invitación, Otro (INV-D21) | − | Camarero o admin |
@@ -100,16 +100,17 @@ resta = cantidad_receta / (rendimiento_pct / 100) / (1 − merma_pct / 100)
 
 - Con el **cobro por separado** se resta justo lo que se cobra en cada pago (las líneas con ese `sale_id`).
 - Una línea de **promo** se abre en sus productos (`promotion_items`) y cada producto en su receta. Incluye el «Café socio» de 0 €.
-- **Eventos:** los plazos (señal y resto) no restan. Los **extras** restan al cobrarlos. El **contenido acordado** (`evento_items`) resta al marcar el evento como «Realizado»: la pantalla propone lo acordado y el admin pone lo que se sirvió de verdad. Los conceptos libres («Barril Estrella 30 L») se enlazan a un ingrediente en ese momento.
+- **Eventos:** los plazos (señal y resto) no restan. Los **extras** restan al cobrarlos. El **contenido acordado** (`evento_items`) resta **al terminar el evento**, no al marcarlo «Realizado» (puede sobrar algo): en Inventario → Eventos el admin pone lo que se sirvió de verdad y la hora de fin. Los conceptos libres («Barril Estrella 30 L») se enlazan a un ingrediente en ese momento.
 - Solo restan los ingredientes con «Controlar stock» encendido. Un producto sin receta se cobra sin error y no resta.
 
-**Devoluciones** (INV-D31, INV-D32), en el TPV:
+**El bar no devuelve dinero** (INV-D31, dueño 2026-12-26). Si un producto sale mal, se le da otro al cliente sin cobrarlo. El que salió mal ya restó al cobrarlo (está bien: se tiró). El que se da a cambio se apunta como **baja por producto** con el motivo **«Reposición (producto en mal estado)»**. Si se cobra algo de más, se corrige **antes de cobrar** anulando la línea en el TPV (una línea anulada no resta). El botón «Devolver» de Panel → Ventas no se ha tocado y no mueve stock.
 
-- El motivo se elige con botones: **«Error de cobro»** (el stock vuelve), **«En mal estado»** (queda restado: es una pérdida) y **«Otro»** (queda restado, con texto).
-- **Siempre se marcan los productos y las cantidades**, con un botón «Todo» para las devoluciones completas.
-- Una promo se devuelve entera (la línea vendida es la promo).
+**Bajas** (INV-D21, INV-D32), desde `#/inventario` o el panel, con nota opcional («Otro» la pide). Restan al momento y en el recuento salen como **pérdida explicada**. Dos modos:
 
-**Bajas** (INV-D21): desde `#/inventario` o el panel se elige el ingrediente, la cantidad (en formato o sueltos) y el motivo, con nota opcional. Resta al momento. En el recuento sale como **pérdida explicada**. Las invitaciones no se meten en el TPV: se apuntan como baja «Invitación».
+- **Por producto** (por defecto): un producto de la carta y cuántos (1 a 50). Resta su receta con la misma fórmula que la venta y enseña antes lo que va a restar. Motivos: Reposición, Invitación, Consumo del personal, Rotura, Caducado, Otro. Anular uno de sus movimientos anula la baja entera.
+- **Por ingrediente:** el ingrediente, la cantidad (en formato o sueltos) y el motivo (Rotura, Caducado, Consumo del personal, Invitación, Otro).
+
+Las invitaciones no se meten en el TPV: se apuntan como baja «Invitación».
 
 ---
 
@@ -122,18 +123,18 @@ resta = cantidad_receta / (rendimiento_pct / 100) / (1 − merma_pct / 100)
 1. **Inventario → «Entrada de mercancía»:** registrar una factura nueva (abre el formulario de Gastos con la foto y vuelve), elegir una factura ya registrada, o hacer una entrada sin factura con motivo (INV-D20, solo admin).
 2. **Gastos → detalle de la factura → «Sumar al inventario»:** abre la entrada con la factura ya elegida. El botón **navega** a la página de Inventario; Gastos no importa nada de Inventario.
 
-**La registran el camarero y el admin.** Lo normal es hacerla al llegar el pedido, el mismo día que se registra la factura.
+**La registran el camarero y el admin, con precios** (dueño, 2026-12-28). Lo normal es hacerla al llegar el pedido, el mismo día que se registra la factura. **Desde INV5b se puede apuntar dentro del propio formulario de la factura** en `#/gasto` («5. ¿Ha llegado ya la mercancía?»): se guarda la factura y después su entrada; si la entrada falla, la factura queda guardada y se puede reintentar o hacer luego con «Sumar al inventario».
 
 **Reglas:**
 
 - **Cantidad en formato de compra** («3 cajas»), y la pantalla enseña la conversión («= 72 ud»). Para compras sueltas, en unidad base («7,5 kg») (INV-D16).
-- **Precio** (INV-D17): la entrada propone actualizar el precio del ingrediente con el importe de la línea de la factura, con la casilla marcada si cambia. Precio sin IVA (R-D14) = importe × (total − IVA) / total con el IVA de la factura; si la factura no lo trae, con el **IVA por defecto del ingrediente** (campo nuevo en `insumos`). Lo hace `admin_actualizar_precio_desde_linea` (G2 de `GASTOS.md`); `insumo_precios.origen` necesita el valor nuevo `factura`.
+- **Precio** (INV-D17): la entrada propone actualizar el precio del ingrediente con el importe de la línea de la factura, con la casilla marcada si cambia. Precio sin IVA (R-D14) = importe × (total − IVA) / total con el IVA de la factura; si la factura no lo trae, con el **IVA por defecto del ingrediente** (campo nuevo en `insumos`). Como las líneas de Gastos son por categoría, **el importe de cada ingrediente se escribe en la entrada** (sin IVA por defecto, o «con IVA» para tickets del súper). El precio queda en el historial con `insumo_precios.origen = factura`, enlazado a la entrada.
 - **Facturas mezcladas** (INV-D18): la entrada solo recoge ingredientes con el control encendido; la limpieza o una reparación nunca entran.
 - **Varias entradas por factura:** si el pedido llega en dos veces. Al elegir una factura que ya tiene entrada: «Esta factura ya tiene una entrada: ¿es otra entrega?».
 - **Anular** (INV-D19): anular una entrada crea los movimientos contrarios; corregir una cantidad, un ajuste por la diferencia. Nunca se borra nada. El precio no se deshace solo (`insumo_precios` es inmutable): la pantalla avisa. **Anular la factura no toca el stock:** avisa de que tiene una entrada y ofrece anularla también.
 - **Control de las dos partes:** Inventario muestra «Facturas de mercancía sin entrada» y «Entradas sin factura». Gastos marca cada factura de Mercancía «Con entrada / Sin entrada», con su filtro.
 
-**Lo que cambia en Gastos:** solo el botón «Sumar al inventario» y la marca «Con entrada / Sin entrada». **Las tablas de Gastos no cambian** (`gasto_lineas` no necesita `insumo_id` ni `cantidad`). Inventario lee las facturas por la puerta de `gestion/gastos`. Esto sustituye a la parte de stock de G2 en `GASTOS.md` (G-P3); el precio sigue en G2.
+**Lo que cambia en Gastos:** el botón «Sumar al inventario», la marca «Con entrada / Sin entrada» (la devuelve la base de datos en `_gasto_json`), la mercancía dentro del formulario de la factura y **el reparto de facturas mezcladas también por el camarero** (INV5b, `repartir_gasto`). **Las tablas de Gastos no cambian** (`gasto_lineas` no necesita `insumo_id` ni `cantidad`). Inventario lee las facturas desde la base de datos; Gastos usa la puerta de `gestion/inventario` para el editor de líneas (Inventario no importa nada de Gastos). Esto sustituye a la parte de stock y de precio de G2 en `GASTOS.md` (G-P3).
 
 ---
 
@@ -176,7 +177,11 @@ Se parte del Excel del bar (hoja «Inventario general»). **La web es quien calc
 
 ## 8. Informe de cobertura (INV-D30)
 
-El bar todavía no tiene pedidos, así que en vez de un aviso hay un **informe**: cuántos días y semanas le quedan a cada ingrediente al consumo medio de las últimas 2 semanas, **contando solo las jornadas abiertas**. Se ordena por lo que menos dura y se agrupa por proveedor. Lo que no llega a **5 días** sale marcado.
+El bar todavía no tiene pedidos, así que en vez de un aviso hay un **informe**: cuántos días y semanas le quedan a cada ingrediente al consumo medio de las últimas 2 semanas, **contando solo las jornadas con la caja iniciada**. Se ordena por lo que menos dura y se agrupa por proveedor. Lo que no llega a **5 días** sale «Bajo».
+
+- **Consumo = solo las ventas del TPV** (dueño, 2026-12-26). Los eventos y las bajas no cuentan: no son el ritmo normal.
+- **Con menos de 3 jornadas** sale «Pocos datos» y no se marca (los primeros días tras publicar).
+- Con stock negativo no se calcula. «Descargar informe» saca el Excel (stock, valor, cobertura y merma).
 
 **Idea para cuando haya pedidos** (no se programa ahora):
 
@@ -195,35 +200,37 @@ redondeado a cajas o barriles, y afinado con los eventos confirmados y los fines
 - **Stock:** ingrediente, cantidad en formato, días que quedan, estado (Bien · Bajo · Negativo · Sin contar) y valor en €.
 - **Ficha de cada ingrediente:** sus movimientos, con origen (venta, entrada, baja, recuento…).
 - **Recuentos:** revisar, «Volver a contar», confirmar e historial con pérdidas.
-- **Entradas y bajas:** lista, anular, corregir. «Facturas de mercancía sin entrada» y «Entradas sin factura».
-- **Cobertura** (§8) y **avisos** (negativos, merma > 3 %, «Se vende sin restar stock»).
+- **Entradas:** formulario con o sin factura; «Facturas de mercancía sin entrada»; entradas de los últimos 60 días con corregir cantidad y anular.
+- **Eventos:** eventos ya empezados de los últimos 30 días por apuntar y los apuntados, con anular.
+- **Cobertura** (§8) y un recuadro de **avisos** arriba: negativos, bajos, merma > 3 % en el último recuento, «Se vende sin restar stock» (14 días) y ventas que no pudieron restar.
 - **Importar / Exportar** (§7).
 - **Ajustes:** interruptor «Controlar stock», ubicación e IVA por defecto de cada ingrediente.
 
 **Camarero, `#/inventario`** (protegida con `CamareroRoute` y `tambienAdmin`, como `#/gasto`):
 
-- Hacer un recuento (a ciegas), baja rápida, entrada de mercancía y la lista de lo que está bajo, **sin euros**.
+- Hacer un recuento (a ciegas), baja (por producto o por ingrediente), «Llegó mercancía» (entrada con factura, con precios) y el stock con los días que quedan, **sin euros**.
 
 **Carta:** en el editor del producto, «Venta directa → artículo, cantidad» además de la receta normal.
 
-**TPV:** solo cambia la devolución (motivo con botones y productos marcados), en `operacion/tpv`, con su propia función.
+**TPV:** no cambia. La resta de las ventas la hace la base de datos al cobrar (disparador de inventario).
 
 ---
 
 ## 10. Modelo de datos (propuesta para el plan de INV1)
 
-> Es una propuesta: el plan de cada fase la confirma mirando el código.
+> Así quedó tras INV1–INV7 (el detalle de cada tabla está en su migración).
 
 | Tabla | Para qué | Campos clave |
 |---|---|---|
 | `insumos` (ampliar) | Ingrediente | + `controlar_stock` (bool, false), `tipo_articulo` (`mercancia` / `consumible` / `menaje`, G-D7), `iva_defecto_pct`, `ubicacion` (texto, opc.) |
-| `stock_movimientos` | Cada suma o resta | `id`, `insumo_id`, `tipo` (`venta`, `devolucion`, `entrada`, `entrada_sin_factura`, `baja`, `evento`, `anulacion`, `ajuste`, `produccion`), `cantidad` (unidad base, con signo), `efecto_at`, `creado_at`, `actor`, `motivo`, `nota`; origen opcional: `sale_id`, `order_item_id`, `refund_id`, `entrada_id`, `evento_id`, `anula_id` |
+| `stock_movimientos` | Cada suma o resta | `id`, `insumo_id`, `tipo` (`venta`, `devolucion`, `entrada`, `entrada_sin_factura`, `baja`, `evento`, `anulacion`, `ajuste`, `produccion`), `cantidad` (unidad base, con signo), `efecto_at`, `creado_at`, `actor`, `motivo`, `nota`; origen opcional: `order_item_id` (venta), `entrada_linea_id`, `evento_id` (apunte de evento), `baja_producto_id` (baja por producto), `anula_id`, `solicitud_id` (doble toque) |
 | `recuentos` | Un recuento | `id`, `origen` (`manual` / `importacion`), `estado` (`abierto` / `pendiente` / `confirmado` / `descartado`), `empezado_at`, `contado_por`, `confirmado_por`, `confirmado_at`, `notas` |
 | `recuento_lineas` | Lo contado de cada ingrediente | `recuento_id`, `insumo_id`, `contado` (unidad base), `contado_texto` («3 cajas + 5»), `esperado` y `coste_unitario` (se guardan al confirmar), `volver_a_contar` |
 | `entradas_mercancia` | Una entrada | `id`, `gasto_id` (opc.), `recepcion_at`, `motivo` (si no hay factura), `estado`, `creado_por`, `notas` |
 | `entrada_lineas` | Qué entró | `entrada_id`, `insumo_id`, `cantidad`, `unidad` (`formato` / `base`), `cantidad_base`, `gasto_linea_id` (opc., para el precio), `actualizar_precio` |
-| `sale_refunds` (ampliar) | Devolución | + `motivo_tipo` (`error_cobro` / `mal_estado` / `otro`) |
-| `sale_refund_lineas` | Qué se devuelve | `refund_id`, `order_item_id`, `cantidad` |
+| `inventario_eventos` | Apunte del contenido de un evento | `evento_id`, `fin_at`, `sin_consumo`, `estado` (`activo` / `anulado`) |
+| `inventario_emparejamientos` | Nombre del Excel ↔ ingrediente | `nombre_excel`, `insumo_id` |
+| `inventario_incidencias` | Ventas que no pudieron restar (el cobro siguió) | `order_item_id`, `sale_id`, `nombre`, `error` |
 
 - **Todo en unidad base** (ml, g, ud), con `numeric`. El dinero, en céntimos, como en todo el POS.
 - **RLS solo admin** en las tablas; el camarero escribe solo con funciones `security definer` (recuento, baja, entrada) y nunca ve euros.
@@ -258,7 +265,7 @@ Recetas: **Caña** 200 ml de Mahou. **Jarra** 500 ml. **Bravas** 250 g de patata
 
 Un barril da 135 cañas (135 × 222,2 = 30.000 ml) y la web marca 0 cuando se acaba. **Cobro por separado:** 4 Cañas y 2 Bravas; el primer pago cobra 2 Cañas (−444,4 ml); el segundo, el resto (−444,4 ml y −625 g).
 
-**Devolución.** Error de cobro (3 Cañas cobradas, eran 2): se marca 1 Caña → +222,2 ml. En mal estado (1 Bravas): no vuelve; pérdida de 312,5 g (0,25 €).
+**Reposición.** Unas Bravas salen en mal estado: las primeras ya restaron 312,5 g al cobrarlas; las que se dan a cambio se apuntan como baja por producto «Reposición» → −312,5 g más. Las dos salen en el recuento como explicadas (la primera como venta, la segunda como baja). Error de cobro: se anula la línea antes de cobrar y no resta.
 
 **Recuento (Coca-Cola).** Recuento anterior 48 + entrada 72 − vendidas 100 − baja «Rotura» 1 = la web espera 19. Contado a ciegas: 17. Pérdida sin explicar: 2 latas (1,10 €). Merma real: (1 + 2) / (100 + 3) = 2,9 %, por debajo del 3 %. Al confirmar, el stock queda en 17. Barril: 1 lleno + uno a ½ = 45.000 ml.
 
@@ -293,10 +300,10 @@ Un barril da 135 cañas (135 × 222,2 = 30.000 ml) y la web marca 0 cuando se ac
 | INV-D9 | **Todos los productos llevan receta** antes de publicar. Mientras tanto, lista «Se vende sin restar stock». La venta nunca se bloquea |
 | INV-D10 | **Consumibles y menaje**, fuera de la primera versión |
 | INV-D11 | **Las promos se abren en sus productos** y cada producto en su receta. Incluye el «Café socio» |
-| INV-D12 | **Eventos:** los plazos no restan; los extras, al cobrar; el contenido acordado, al marcar el evento «Realizado», con lo que se sirvió de verdad y la fecha del evento |
+| INV-D12 | **Eventos:** los plazos no restan; los extras, al cobrar; el contenido acordado, **al terminar el evento** (Inventario → Eventos), con lo que se sirvió de verdad y la hora de fin (cambiado el 2026-12-26) |
 | INV-D13 | **Cada movimiento guarda la cantidad calculada en ese momento.** Una devolución devuelve exactamente lo que se restó |
 | INV-D14 | **Stock = último recuento + movimientos con hora efectiva posterior.** Cada movimiento lleva la hora en que pasó de verdad; uno registrado tarde con hora anterior al recuento solo corrige la pérdida de ese recuento |
-| INV-D15 | **Las compras solo suman stock con una entrada de mercancía**, enlazada a una factura y con hora de recepción. Se crea desde Inventario o desde Gastos («Sumar al inventario»). La registran el camarero y el admin |
+| INV-D15 | **Las compras solo suman stock con una entrada de mercancía**, enlazada a una factura y con hora de recepción. Se crea desde Inventario, desde Gastos («Sumar al inventario») o **dentro del formulario de la factura**. La registran el camarero y el admin, **con precios** |
 | INV-D16 | **Cantidad en formato de compra** («3 cajas» = 72 ud); unidad base para compras sueltas |
 | INV-D17 | **La entrada propone actualizar el precio** del ingrediente, sin IVA: con el IVA de la factura o, si no lo trae, con el IVA por defecto del ingrediente |
 | INV-D18 | **Facturas mezcladas:** la entrada solo recoge ingredientes con el control encendido |
@@ -311,9 +318,9 @@ Un barril da 135 cañas (135 × 222,2 = 30.000 ml) y la web marca 0 cuando se ac
 | INV-D27 | **Los euros de las pérdidas, solo el admin** |
 | INV-D28 | **Stock inicial = primer recuento** (o la importación del Excel, confirmada). El día de publicar, antes de abrir |
 | INV-D29 | **Stock negativo: nunca se bloquea la venta.** En rojo, con aviso |
-| INV-D30 | **Informe de cobertura** en días y semanas (consumo de 2 semanas, solo jornadas abiertas), por proveedor; marcado lo que no llega a 5 días |
-| INV-D31 | **Devoluciones con motivo** en el TPV: «Error de cobro» (vuelve), «En mal estado» y «Otro» (queda restado) |
-| INV-D32 | **Siempre se marcan productos y cantidades** al devolver, con botón «Todo» |
+| INV-D30 | **Informe de cobertura** en días y semanas (**solo ventas del TPV** de 2 semanas, solo jornadas con caja iniciada, mínimo 3), por proveedor; «Bajo» con menos de 5 días |
+| INV-D31 | **El bar no devuelve dinero** (cambiado el 2026-12-26): el producto que se da a cambio de uno en mal estado es una **baja por producto «Reposición»**. Las devoluciones de Panel → Ventas no mueven stock |
+| INV-D32 | **Baja por producto:** resta la receta como una venta, sin cobrarla, con motivo (Reposición, Invitación, Consumo del personal, Rotura, Caducado, Otro). Se anula entera |
 | INV-D33 | **Módulo `gestion/inventario`**, migraciones `…_gestion_inventario_…`; la resta la hace la base de datos y el TPV no sabe que existe Inventario |
 | INV-D34 | **Inventario y Gastos se prueban juntos en PRUEBAS y se publican juntos** |
 | INV-D35 | **Producción de montados y pinchos** (INV8): se eligen al producir; resta los ingredientes al producir y el preparado al vender |
@@ -325,6 +332,7 @@ Un barril da 135 cañas (135 × 222,2 = 30.000 ml) y la web marca 0 cuando se ac
 | INV-D41 | **Cantidades como las cuenta el bar** (UND sueltas, envases con decimales, botellas por cuartos) |
 | INV-D42 | **Exportar con las mismas columnas que importar:** hoja para contar (ciega), catálogo e informe |
 | INV-D43 | **La web es quien calcula;** el Excel sirve para meter y sacar datos |
+| INV-D44 | **Gastos: el camarero reparte** las facturas mezcladas «Por repartir» que paga el bar (no Respaldo ni nóminas); cambiar un reparto ya hecho, solo el admin (2026-12-28) |
 
 ### Pospuestas
 
@@ -342,29 +350,40 @@ Un barril da 135 cañas (135 × 222,2 = 30.000 ml) y la web marca 0 cuando se ac
 | Fase | Contenido | Depende de | Hecha cuando… (en PRUEBAS) |
 |---|---|---|---|
 | **INV0** Decisiones ✅ | Este documento | — | §12 en 🟢 |
-| **INV1** Base y ficha 🟡 en PRUEBAS | `insumos` ampliado (interruptor, tipo, IVA por defecto, ubicación); `stock_movimientos`; `inventario_stock()`; entrada sin factura y baja; Panel → Inventario: lista de stock y ficha; `#/inventario` (baja); «Venta directa» en el editor de la Carta | INV0 | Entrada de 3 cajas → 72 latas; baja de 1 → 71; con el interruptor apagado no hay movimientos; un camarero no ve euros |
-| **INV2** Catálogo desde Excel 🟡 | Crear y actualizar ingredientes desde Excel (revisar si basta con `admin_importar_insumos` o hay que ampliarla: licores, interruptor, IVA) | INV1 | Todos los ingredientes del Excel existen en Supabase; reimportar igual no cambia nada |
-| **INV3** Recuentos e importación del stock 🟡 | Recuento ciego, parcial, en formato y sueltos, cuartos; revisión, «Volver a contar» y confirmación; pérdidas en cantidad, € y %; aviso del 3 %; importar el stock actual por nombre (licores desde su hoja); exportar hoja para contar, catálogo e informe | INV2 | El ejemplo de la Coca-Cola da 2 latas y 2,9 %; contar solo bebidas no toca la patata; un id o nombre inexistente da error y no importa nada; una celda vacía queda «Sin contar»; el stock importado no cambia nada hasta confirmarlo; exportar e importar el mismo archivo no cambia nada |
-| **INV4** Resta al cobrar 🟡 (INV4a ventas en PRUEBAS; INV4b eventos) | Disparador sobre `order_items.sale_id`; fórmula de INV-D2; promos abiertas; extras de eventos al cobrar y contenido al marcarlo «Realizado»; negativos permitidos. **La de más riesgo:** toca el cobro, que funciona en producción. Su propio PR | INV3 | La tabla «Venta» de §11; cobro por separado; los plazos de un evento no restan; una venta con stock 0 se cobra igual; un producto sin receta se cobra sin error |
-| **INV5** Entrada de mercancía | §5 entera: entradas desde Inventario y desde Gastos, precio sin IVA, hora de recepción, anular y corregir, listas de control | INV4, G1 de Gastos probada | El ejemplo de la compra sube el stock y el margen; registrar una factura no cambia el stock; la entrada tardía de §11; anular una factura avisa y no toca el stock |
-| **INV6** Cobertura y avisos | Informe de cobertura; avisos de negativos y de merma; «Se vende sin restar stock» | INV4 | El ejemplo del barril da 4,4 días y sale marcado |
-| **INV7** Devoluciones | Motivo con botones y productos marcados en el TPV (`operacion/tpv`, su función); el stock vuelve por disparador de inventario | INV4 | Los casos de devolución de §11; el cierre de caja cuadra igual que antes |
+| **INV1** Base y ficha ✅ en PRUEBAS | `insumos` ampliado; `stock_movimientos`; stock; entrada sin factura y baja; Panel → Inventario y `#/inventario`; «Venta directa» en la Carta | — | #97 |
+| **INV2** Catálogo desde Excel ✅ en PRUEBAS | Crear ingredientes desde «Inventario general» (precio de «Productos»), emparejar por nombre o Id, encender el control por categoría, descargar el catálogo | INV1 | #98 |
+| **INV3** Recuentos e importación del stock ✅ en PRUEBAS | Recuento ciego y parcial, revisión, «Volver a contar», confirmación, pérdidas y merma; importar el stock del Excel como recuento por revisar | INV1 | #99 |
+| **INV4** Resta al cobrar ✅ en PRUEBAS | INV4a: disparador al cobrar (productos, promos, cobro por separado; nunca bloquea). INV4b: contenido de los eventos al terminar | INV1 | #100, #101 |
+| **INV5** Entrada de mercancía ✅ en PRUEBAS | INV5a: entrada con factura (camarero y admin, con precios), precio sin IVA en el historial, corregir y anular, marca en Gastos. INV5b: mercancía dentro del formulario de la factura y reparto por el camarero | INV4 | #108, #111 |
+| **INV6** Cobertura y avisos ✅ en PRUEBAS | Días que quedan (solo ventas del TPV), pestaña Cobertura con Excel, recuadro de avisos | INV4 | #112 |
+| **INV7** Baja por producto ✅ en PRUEBAS | Baja por producto con «Reposición» (el bar no devuelve dinero). El TPV no cambia | INV4 | #113 |
 | **INV8** Producción | Montados y pinchos «Se prepara antes», producción, stock de preparados | INV4 | El ejemplo de §11: 5 preparados, 4 vendidos, 1 que se cuenta o se da de baja |
 
-**Después de INV1–INV7:** todo junto con Gastos en PRUEBAS → PR a `main` → publicar con el bar cerrado → recargar el TPV → importar el stock del Excel y confirmarlo (o contar) antes de abrir (INV-D28). R4 de Rentabilidad, después (INV-P4).
+**Siguiente paso, cuando el equipo lo decida:** probar todo en PRUEBAS → PR de `staging` a `main` con Inventario y Gastos (y lo demás que haya en `staging`, por E-D21) → PR a `main` → publicar con el bar cerrado → recargar el TPV → importar el stock del Excel y confirmarlo (o contar) antes de abrir (INV-D28). R4 de Rentabilidad, después (INV-P4).
 
-**Coordinación:** INV4 e INV7 tocan el cobro y las devoluciones del TPV. Se avisa a Yeiner antes de empezar y, por E-D21 (`ENTORNOS.md`), se pregunta antes de publicar si hay trabajo de otra persona en `staging`.
+**Coordinación:** al final INV7 no tocó el TPV; INV4 sí añade un disparador al cobro (sin cambiar su código). Antes de publicar, por E-D21 (`ENTORNOS.md`), se pregunta antes de publicar si hay trabajo de otra persona en `staging`.
 
 **Pendientes que no bloquean INV1:**
 
 - [ ] Los días de recuento: los decide el equipo.
 - [ ] El IVA por defecto de cada ingrediente: confirmarlo con la gestoría.
-- [ ] Probar G1 de Gastos en PRUEBAS antes de INV5.
+- [ ] Probar en PRUEBAS INV1–INV7 y Gastos (G1, G1b, efectivo de la caja) antes de publicar.
+- [ ] Corregir el Excel: precio de «Cerveza Rivera» y los repetidos «Izaguirre» y «Sipsmith».
 - [x] ~~¿Se mantiene la columna «Mínimo» del Excel?~~ No (2026-12-22): está vacía y la sustituye la cobertura de INV6 (aviso con menos de 5 días).
 
 ---
 
 ## Historial
+
+- **2026-12-26** — **Documentación al día tras INV1–INV7**, todo solo en PRUEBAS. Actualizados §4 (bajas por producto, el bar no devuelve dinero), §5 (camarero con precios, mercancía en el formulario de la factura, reparto por el camarero), §8, §9, §10, decisiones (INV-D12, D15, D30, D31, D32 cambiadas; D44 nueva) y fases.
+
+- **2026-12-26** — **INV7 programada** (rama `inventario-inv7`, PR #113 solo a `staging`). **Cambio de plan con el dueño: el bar nunca devuelve dinero**; si un producto sale mal se da otro. Migración `20261231120000_gestion_inventario_reposicion.sql`: `stock_movimientos.baja_producto_id`, motivo `reposicion`, `inventario_productos_baja()`, `inventario_registrar_baja_producto` (receta como la venta, vista previa, doble toque = una) y `admin_inventario_anular` (la baja por producto se anula entera). Web: la baja con «Por producto» y «Por ingrediente». El TPV no cambia. 267 comprobaciones en Postgres local.
+
+- **2026-12-26** — **INV6 programada** (PR #112 solo a `staging`). Migración `20261230120000_gestion_inventario_cobertura.sql`: `_inventario_cobertura()` (solo ventas del TPV, 14 días, jornadas con caja), `_inventario_stock_json` con `jornadas`, `consumo_jornada` y `dias` («Bajo» con menos de 5; sin cálculo con menos de 3 jornadas), `admin_inventario_avisos()`. Web: días en la lista de stock, pestaña Cobertura con «Descargar informe», recuadro de avisos. 240 comprobaciones.
+
+- **2026-12-26** — **INV5b programada** (PR #111 solo a `staging`). Migración `20261229120000_gestion_gastos_reparto_personal.sql`: `gastos_por_repartir()` y `repartir_gasto()` para el camarero. Web: en `#/gasto`, importe por categoría, «5. ¿Ha llegado ya la mercancía?» (factura y después entrada, con reintento) y el apartado «Por repartir». El editor de líneas de la entrada sale a `components/LineasEntrada.tsx` y se exporta por la puerta de Inventario.
+
+- **2026-12-26** — **INV5a programada** (PR #108 solo a `staging`). Migraciones `20261228120000_gestion_inventario_entradas.sql` (entrada con factura para camarero y admin, importe y precio sin IVA por línea, `insumo_precios.origen = factura`, corregir y anular, listas de control) y `20261228130000_gestion_gastos_con_entrada.sql` (`_gasto_json` con `es_mercancia` y `entradas`). Web: «Llegó mercancía» en `#/inventario`, pestaña Entradas, marca y filtro en Gastos, «Sumar al inventario».
 
 - **2026-12-26** — **INV4b programada** (rama `inventario-inv4b`, PR solo a `staging`). Migración `20261227120000_gestion_inventario_eventos.sql`: tabla `inventario_eventos` (un apunte vivo por evento; anulado no se cambia, ninguno se borra), `stock_movimientos.evento_apunte_id`, funciones `admin_inventario_eventos` (por apuntar: confirmados o realizados, ya empezados, de los últimos 30 días; y apuntados), `admin_inventario_evento` (lo acordado), `admin_inventario_evento_apuntar` (ver qué resta o apuntar) y `admin_inventario_evento_anular`. Web: pestaña Inventario → «Eventos». Decidido con el dueño: **resta al terminar el evento, con lo que se sirvió de verdad (lo que sobra no resta)**; como los eventos no guardan hora de fin, el admin pone «¿A qué hora terminó?» (por defecto ahora si es de hoy, o las 23:59 del día del evento; nunca antes del inicio ni futura); los productos de la carta restan por receta, los conceptos libres se enlazan a un ingrediente y se pueden añadir ingredientes; «Sin consumo de stock» apunta sin restar; corregir = anular el apunte entero y volver a apuntarlo; solo el admin. Si el evento terminó antes del último recuento, no cambia el stock de hoy (corrige la pérdida de ese recuento, INV-D14). Probado en un Postgres local (158 comprobaciones con INV1 a INV4a): 35 de 40 cañas + 1 barril, sin receta, fin antes del inicio o futuro, cancelado, futuro y antiguo fuera de la lista, doble toque, ya apuntado, anular y volver a apuntar, sin consumo.
 
