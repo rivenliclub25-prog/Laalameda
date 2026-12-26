@@ -170,3 +170,11 @@ export function prepararLineasEntrada(
   }
   return envio;
 }
+
+/** Días que quedan, legibles: «4,4 días», «Pocos datos», «Sin ventas» (INV6). */
+export function textoDias(i: { dias?: number | null; jornadas?: number; consumo_jornada?: number | null; stock: number }): string {
+  if (i.dias !== null && i.dias !== undefined) return `${num(1).format(i.dias)} ${i.dias === 1 ? 'día' : 'días'}`;
+  if (i.stock < 0) return '—';
+  if ((i.jornadas ?? 0) < 3) return 'Pocos datos';
+  return 'Sin ventas';
+}

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Boxes, CalendarCheck, ClipboardList, ExternalLink, FileSpreadsheet, Loader2, PackageMinus, PackagePlus, SlidersHorizontal } from 'lucide-react';
+import { Boxes, CalendarCheck, ClipboardList, ExternalLink, FileSpreadsheet, Gauge, Loader2, PackageMinus, PackagePlus, SlidersHorizontal } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { routeHref } from '@/plataforma/app/router';
-import { fetchIncidencias, fetchStock } from '@/areas/gestion/inventario/api';
-import { fechaHora } from '@/areas/gestion/inventario/logica';
+import { fetchAvisos, fetchStock } from '@/areas/gestion/inventario/api';
+import { AvisosInventario } from '@/areas/gestion/inventario/admin/AvisosInventario';
+import { CoberturaView } from '@/areas/gestion/inventario/admin/CoberturaView';
 import { ListaStock } from '@/areas/gestion/inventario/components/ListaStock';
 import { BajaForm } from '@/areas/gestion/inventario/components/BajaForm';
 import { FichaIngrediente } from '@/areas/gestion/inventario/admin/FichaIngrediente';
@@ -13,12 +14,13 @@ import { ImportarCatalogo } from '@/areas/gestion/inventario/admin/ImportarCatal
 import { ImportarStock } from '@/areas/gestion/inventario/admin/ImportarStock';
 import { RecuentosView } from '@/areas/gestion/inventario/admin/RecuentosView';
 import { EventosView } from '@/areas/gestion/inventario/admin/EventosView';
-import type { StockIngrediente } from '@/areas/gestion/inventario/types';
+import type { AvisosInventario as Avisos, StockIngrediente } from '@/areas/gestion/inventario/types';
 
-type Vista = 'stock' | 'recuentos' | 'eventos' | 'entrada' | 'baja' | 'ajustes' | 'importar';
+type Vista = 'stock' | 'cobertura' | 'recuentos' | 'eventos' | 'entrada' | 'baja' | 'ajustes' | 'importar';
 
 const VISTAS: { id: Vista; label: string; icon: typeof Boxes }[] = [
   { id: 'stock', label: 'Stock', icon: Boxes },
+  { id: 'cobertura', label: 'Cobertura', icon: Gauge },
   { id: 'recuentos', label: 'Recuentos', icon: ClipboardList },
   { id: 'eventos', label: 'Eventos', icon: CalendarCheck },
   { id: 'entrada', label: 'Entradas', icon: PackagePlus },
@@ -36,13 +38,13 @@ export function InventarioSection() {
   const [stock, setStock] = useState<StockIngrediente[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ficha, setFicha] = useState<StockIngrediente | null>(null);
-  const [incidencias, setIncidencias] = useState<{ id: number; creado_at: string; nombre: string | null; error: string }[]>([]);
+  const [avisos, setAvisos] = useState<Avisos | null>(null);
 
   const cargar = useCallback(async () => {
-    const [{ data, error: err }, inc] = await Promise.all([fetchStock(), fetchIncidencias()]);
+    const [{ data, error: err }, av] = await Promise.all([fetchStock(), fetchAvisos()]);
     setStock(data);
     setError(err);
-    setIncidencias(inc.data ?? []);
+    setAvisos(av.data);
   }, []);
 
   useEffect(() => {
@@ -81,21 +83,7 @@ export function InventarioSection() {
 
       <div className="mt-5">
         {error && <Notice kind="error">{error}</Notice>}
-        {incidencias.length > 0 && (
-          <details className="mb-4 rounded-r-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-            <summary className={`cursor-pointer font-semibold ${focusRing}`}>
-              {incidencias.length} {incidencias.length === 1 ? 'venta no ha restado' : 'ventas no han restado'} stock por un fallo (el cobro se hizo igual)
-            </summary>
-            <ul className="mt-1 space-y-0.5">
-              {incidencias.map((x) => (
-                <li key={x.id}>
-                  {fechaHora(x.creado_at)} · <strong>{x.nombre ?? '—'}</strong>: {x.error}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-1 text-xs">Revisa la receta de ese producto. El próximo recuento corrige el stock.</p>
-          </details>
-        )}
+        {avisos && <AvisosInventario avisos={avisos} />}
         {vista === 'ajustes' ? (
           <AjustesInventario onCambiado={cargar} />
         ) : vista === 'importar' ? (
@@ -112,6 +100,8 @@ export function InventarioSection() {
           )
         ) : vista === 'stock' ? (
           <ListaStock stock={stock} onAbrir={setFicha} />
+        ) : vista === 'cobertura' ? (
+          <CoberturaView stock={stock} avisos={avisos} />
         ) : vista === 'recuentos' ? (
           <RecuentosView stock={stock} onCambiado={cargar} />
         ) : vista === 'eventos' ? (

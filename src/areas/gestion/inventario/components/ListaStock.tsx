@@ -2,11 +2,11 @@ import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { focusRing } from '@/plataforma/ui/FormControls';
 import { formatEuros } from '@/plataforma/lib/formato';
-import { formatBase, textoCantidad } from '@/areas/gestion/inventario/logica';
+import { formatBase, textoCantidad, textoDias } from '@/areas/gestion/inventario/logica';
 import { ESTADOS_STOCK, type StockIngrediente } from '@/areas/gestion/inventario/types';
 
 /**
- * Lista de stock (INVENTARIO.md §9): ingrediente, cantidad en formato, estado y, solo para el admin, el valor.
+ * Lista de stock (INVENTARIO.md §9): ingrediente, cantidad en formato, estado con los días que quedan (INV6) y, solo para el admin, el valor.
  * Agrupada por ubicación (como se recorre el bar al contar). onAbrir: la ficha (solo admin).
  */
 export function ListaStock({ stock, onAbrir }: { stock: StockIngrediente[]; onAbrir?: (i: StockIngrediente) => void }) {
@@ -68,7 +68,10 @@ export function ListaStock({ stock, onAbrir }: { stock: StockIngrediente[]; onAb
                         <span className="block text-xs tabular-nums text-carbon/55">{formatBase(i.stock, i.unidad_base)}</span>
                       )}
                     </span>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${est.clase}`}>{est.label}</span>
+                    <span className="w-24 shrink-0 text-right">
+                      <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${est.clase}`}>{est.label}</span>
+                      {i.contado && <span className="block text-[11px] tabular-nums text-carbon/55">{textoDias(i)}</span>}
+                    </span>
                     {conEuros && <span className="w-20 shrink-0 text-right text-sm tabular-nums text-carbon/75">{formatEuros(i.valor_centimos ?? 0)}</span>}
                   </>
                 );
@@ -90,6 +93,9 @@ export function ListaStock({ stock, onAbrir }: { stock: StockIngrediente[]; onAb
       )}
       {stock.some((i) => i.estado === 'negativo') && (
         <p className="mt-4 text-sm text-red-800">En rojo: probablemente falta una entrada o la receta está mal (INV-D29). La venta nunca se bloquea.</p>
+      )}
+      {stock.some((i) => i.estado === 'bajo') && (
+        <p className="mt-2 text-sm text-amber-900">«Bajo»: al ritmo de venta de las últimas 2 semanas no llega a 5 días.</p>
       )}
       {stock.some((i) => !i.contado) && (
         <p className="mt-2 text-xs text-carbon/55">«Sin contar»: todavía no tiene recuento. La cantidad sale de las entradas y las bajas registradas.</p>
