@@ -213,3 +213,18 @@ export interface DatosNomina {
 /** Lo que propone el sistema: el importe al mes, o horas × tarifa (redondeado al céntimo). */
 export const importePropuesto = (p: Pick<Persona, 'forma_pago' | 'importe_centimos'>, horas: number | null) =>
   p.forma_pago === 'mes' ? p.importe_centimos : horas && horas > 0 ? Math.round(horas * p.importe_centimos) : null;
+
+/** Una factura «Por repartir» para el personal (INV5b): el camarero también la reparte. */
+export interface GastoPorRepartir {
+  id: string;
+  documento: Documento;
+  fecha: string;
+  numero: string | null;
+  proveedor: string | null;
+  total_centimos: number;
+  iva_centimos: number | null;
+  origen: Origen;
+  creado_at: string;
+  creado_por_nombre: string | null;
+  lineas: { id: string; categoria_id: string; categoria: string; tipo_id: string; zona: Zona; descripcion: string | null; importe_centimos: number | null }[];
+}

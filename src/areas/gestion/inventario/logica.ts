@@ -1,5 +1,5 @@
 import { formatEuros } from '@/plataforma/lib/formato';
-import type { FacturaMercancia, UnidadBase } from '@/areas/gestion/inventario/types';
+import type { FacturaMercancia, LineaEntradaFactura, UnidadBase } from '@/areas/gestion/inventario/types';
 
 // Cálculos de Inventario sin base de datos: pasar del formato de compra a la unidad base y al revés
 // (INVENTARIO.md §6 e INV-D16, INV-D24). «3 cajas + 5» de 24 latas = 77 ud; 71 ud = 2 cajas + 23.
@@ -112,4 +112,61 @@ export function etiquetaFactura(f: FacturaMercancia): string {
   partes.push(formatEuros(f.total_centimos));
   if (f.entradas > 0) partes.push(f.entradas === 1 ? 'ya tiene entrada' : `ya tiene ${f.entradas} entradas`);
   return partes.join(' · ');
+}
+
+/** Una línea de entrada con factura tal como se escribe (INV5a). */
+export interface LineaEntradaEscrita {
+  key: number;
+  insumoId: number | null;
+  cantidad: CantidadEscrita;
+  importe: string;
+  conIva: boolean;
+  actualizar: boolean;
+}
+
+let claveLinea = 1;
+export const lineaEntradaVacia = (): LineaEntradaEscrita => ({
+  key: claveLinea++,
+  insumoId: null,
+  cantidad: CANTIDAD_VACIA,
+  importe: '',
+  conIva: false,
+  actualizar: true,
+});
+
+/** ¿Hay algo escrito en esta línea? */
+export const lineaEntradaUsada = (l: LineaEntradaEscrita) =>
+  l.insumoId !== null || l.cantidad.envases.trim() !== '' || l.cantidad.sueltos.trim() !== '' || l.importe.trim() !== '';
+
+/** Las líneas escritas, listas para mandar (las vacías se ignoran); o el texto del error. */
+export function prepararLineasEntrada(
+  lineas: LineaEntradaEscrita[],
+  stock: { id: number; nombre: string; cantidad_formato: number; unidad_base: UnidadBase; formato: string | null }[]
+): LineaEntradaFactura[] | string {
+  const usadas = lineas.filter(lineaEntradaUsada);
+  const ids = usadas.map((x) => x.insumoId);
+  if (new Set(ids).size !== ids.length) return 'Hay un ingrediente repetido: júntalo en una sola línea.';
+  const envio: LineaEntradaFactura[] = [];
+  for (const x of usadas) {
+    const ing = x.insumoId !== null ? stock.find((i) => i.id === x.insumoId) : undefined;
+    if (!ing) return 'Elige el ingrediente de cada línea.';
+    const base = aBase(x.cantidad, ing.cantidad_formato);
+    if (base === null) return `Revisa la cantidad de ${ing.nombre}.`;
+    let importe: number | null = null;
+    if (x.importe.trim()) {
+      const n = leerNumero(x.importe.replace('€', ''));
+      if (n === null || n <= 0) return `Revisa el importe de ${ing.nombre} (por ejemplo 39,60).`;
+      importe = Math.round(n * 100);
+    }
+    const soloEnvases = !x.cantidad.sueltos.trim() && x.cantidad.envases.trim() !== '' && ing.cantidad_formato > 1;
+    envio.push({
+      insumo_id: ing.id,
+      ...(soloEnvases ? { cantidad: leerNumero(x.cantidad.envases)!, unidad: 'formato' as const } : { cantidad: base, unidad: 'base' as const }),
+      cantidad_texto: textoEscrito(x.cantidad, ing),
+      importe_centimos: importe,
+      con_iva: x.conIva,
+      actualizar_precio: x.actualizar,
+    });
+  }
+  return envio;
 }
