@@ -8,6 +8,7 @@ Historial de los cambios pequeños de la web, del club y del panel que no tienen
 
 | Fecha | Cambio | Dónde | PR |
 |---|---|---|---|
+| 2026-12-26 | Promos nuevas para todos los clientes, todos los días: «IPA y pincho» 4,50 €, «Radler + chichas» 3,00 € y «Merienda Alameda» 4,00 € (franja Tarde, sin ticket del club) | migración `20261226180000_gestion_carta_promos_packs.sql` | |
 | 2026-12-26 | Promos todos los días, a cualquier hora (salvo las de fecha fija y los cafés de la membresía); las de universitarios y las copas de la Promo universitaria, de jueves a domingo de 18:00 a 23:00 | migración `20261226170000_gestion_carta_promos_horario.sql` | |
 | 2026-12-26 | Carta al día con el Excel de costes: copas por nivel (Promo universitaria, Estándar, Premium, Deluxe, Sin alcohol), 70 productos nuevos (copas, Quinto Mahou, tés), precios ajustados (Bombay, Puerto de Indias, Black Label, Gentleman Jack, Glenfiddich, hamburguesas) y ninguna promo «exclusiva» (ocultaba las demás) | migración `20261226150000_gestion_carta_copas_niveles.sql` | |
 | 2026-12-01 | Informes, «Ventas por día»: barras por día (⭐ el que más vende, ▼ el que menos; media por jornada o total), barras por semana y comparación con la semana anterior (justa con semanas parciales). **En `staging`, sin publicar** | `areas/gestion/informes` | #72 |
