@@ -6,9 +6,13 @@ import type {
   IngredienteAjustes,
   MotivoBaja,
   MotivoEntrada,
+  EventoApuntado,
+  EventoParaApuntar,
+  EventoPendiente,
   RecuentoActual,
   RecuentoHistorial,
   RecuentoRevision,
+  RestaEvento,
   StockIngrediente,
 } from '@/areas/gestion/inventario/types';
 
@@ -204,3 +208,34 @@ export interface InformeStock {
 /** Importa el stock del Excel: crea un recuento por revisar (no cambia nada hasta confirmarlo). */
 export const importarStock = (archivo: string, filas: FilaEnvioStock[], empezadoAt: string | null, confirmar: boolean) =>
   rpc<InformeStock>('admin_inventario_importar_stock', { p_archivo: archivo, p_filas: filas, p_empezado_at: empezadoAt, p_confirmar: confirmar });
+
+// ---------------------------------------------------------------------
+// Contenido de los eventos (INV4b, 20261227120000_gestion_inventario_eventos.sql)
+// ---------------------------------------------------------------------
+
+export const fetchEventosInventario = () => rpc<{ pendientes: EventoPendiente[]; apuntados: EventoApuntado[] }>('admin_inventario_eventos');
+
+export const fetchEventoParaApuntar = (eventoId: string) => rpc<EventoParaApuntar>('admin_inventario_evento', { p_evento_id: eventoId });
+
+/** Ver qué resta (confirmar = false) o apuntarlo. Productos por receta; ingredientes en unidad base. */
+export const apuntarEvento = (datos: {
+  id: string;
+  eventoId: string;
+  finAt: string;
+  productos: { product_id: number; cantidad: number }[];
+  ingredientes: { insumo_id: number; cantidad: number }[];
+  sinConsumo: boolean;
+  confirmar: boolean;
+}) =>
+  rpc<RestaEvento>('admin_inventario_evento_apuntar', {
+    p_id: datos.id,
+    p_evento_id: datos.eventoId,
+    p_fin_at: datos.finAt,
+    p_productos: datos.productos,
+    p_ingredientes: datos.ingredientes,
+    p_sin_consumo: datos.sinConsumo,
+    p_confirmar: datos.confirmar,
+  });
+
+export const anularApunteEvento = (apunteId: string, motivo: string) =>
+  rpc<{ anulados: number }>('admin_inventario_evento_anular', { p_apunte_id: apunteId, p_motivo: motivo });

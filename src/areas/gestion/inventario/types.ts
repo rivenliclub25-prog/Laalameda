@@ -214,3 +214,44 @@ export function etiquetaMotivo(tipo: TipoMovimiento, motivo: string | null): str
   if (tipo === 'entrada_sin_factura') return MOTIVOS_ENTRADA.find((m) => m.id === motivo)?.label ?? motivo;
   return motivo;
 }
+
+// ---------------------------------------------------------------------
+// Contenido de los eventos (INV4b): resta al terminar, con lo que se sirvió
+// ---------------------------------------------------------------------
+
+export interface EventoPendiente {
+  id: string;
+  nombre: string;
+  fecha: string;
+  hora_inicio: string | null;
+  personas: number | null;
+  estado: string;
+  lineas: number;
+}
+
+export interface EventoApuntado {
+  apunte_id: string;
+  evento_id: string;
+  nombre: string;
+  fecha: string;
+  fin_at: string;
+  sin_consumo: boolean;
+  apuntado_at: string;
+  apuntado_por_nombre: string | null;
+  movimientos: number;
+}
+
+export interface EventoParaApuntar {
+  evento: { id: string; nombre: string; fecha: string; hora_inicio: string | null; personas: number | null; estado: string; inicio_at: string };
+  acordado: { id: string; product_id: number | null; concepto: string | null; cantidad: number; nombre: string; con_receta: boolean }[];
+  apunte: { id: string; fin_at: string; sin_consumo: boolean } | null;
+}
+
+export interface RestaEvento {
+  resta: { insumo_id: number; nombre: string; unidad_base: UnidadBase; cantidad_formato: number; formato: string | null; cantidad: number }[];
+  sin_receta: string[];
+  aplicada: boolean;
+  repetido?: boolean;
+  apunte_id?: string;
+  movimientos?: number;
+}
