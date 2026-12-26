@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ExternalLink, FileText, Loader2, Plus, Trash2 } from 'lucide-react';
 import { Modal } from '@/plataforma/ui/Modal';
+import { routeHref } from '@/plataforma/app/router';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { formatEuros, formatJornada, isoDate, parseEurosToCents } from '@/plataforma/lib/formato';
 import {
@@ -145,6 +146,11 @@ export function DetalleGasto({
                 <Etiqueta tono={gasto.metodo_pago === 'pendiente' ? 'aviso' : 'neutro'}>{METODOS_PAGO[gasto.metodo_pago]}</Etiqueta>
                 {gasto.origen === 'respaldo' && <Etiqueta tono="neutro">{ORIGENES.respaldo}</Etiqueta>}
                 {gasto.caja_jornada && <Etiqueta tono="neutro">Salida de caja del {formatJornada(gasto.caja_jornada)}</Etiqueta>}
+                {gasto.es_mercancia && gasto.estado !== 'anulado' && (
+                  <Etiqueta tono={gasto.entradas ? 'bien' : 'aviso'}>
+                    {gasto.entradas ? (gasto.entradas === 1 ? 'Con entrada en inventario' : `Con ${gasto.entradas} entradas en inventario`) : 'Sin entrada en inventario'}
+                  </Etiqueta>
+                )}
               </p>
               {gasto.concepto && <p className="mt-1 text-carbon/75">{gasto.concepto}</p>}
               {gasto.notas && <p className="mt-1 italic text-carbon/65">Notas: {gasto.notas}</p>}
@@ -181,6 +187,11 @@ export function DetalleGasto({
                   <button type="button" onClick={() => setAccion('pagar')} className={`btn-outline-vino px-4 py-2 text-sm ${focusRing}`}>
                     Marcar como pagado
                   </button>
+                )}
+                {gasto.es_mercancia && (
+                  <a href={routeHref('/inventario', { factura: gasto.id })} className={`btn-outline-vino px-4 py-2 text-sm ${focusRing}`}>
+                    {gasto.entradas ? 'Sumar otra entrega al inventario' : 'Sumar al inventario'}
+                  </a>
                 )}
                 <button type="button" onClick={() => setAccion('corregir')} className={`btn-outline-vino px-4 py-2 text-sm ${focusRing}`}>
                   Corregir datos
@@ -220,7 +231,7 @@ export function DetalleGasto({
               />
             )}
             {accion === 'anular' && (
-              <Anular saving={saving} pagadoConCaja={gasto.metodo_pago === 'efectivo_caja'} onCancel={() => setAccion(null)}
+              <Anular saving={saving} pagadoConCaja={gasto.metodo_pago === 'efectivo_caja'} conEntrada={Boolean(gasto.entradas)} onCancel={() => setAccion(null)}
                 onGuardar={async (motivo) => {
                   setSaving(true);
                   const r = await anularGasto(gasto.id, motivo);
@@ -566,7 +577,19 @@ function Corregir({
   );
 }
 
-function Anular({ saving, pagadoConCaja, onCancel, onGuardar }: { saving: boolean; pagadoConCaja: boolean; onCancel: () => void; onGuardar: (motivo: string) => void }) {
+function Anular({
+  saving,
+  pagadoConCaja,
+  conEntrada,
+  onCancel,
+  onGuardar,
+}: {
+  saving: boolean;
+  pagadoConCaja: boolean;
+  conEntrada: boolean;
+  onCancel: () => void;
+  onGuardar: (motivo: string) => void;
+}) {
   const [motivo, setMotivo] = useState('');
   return (
     <form
@@ -583,6 +606,7 @@ function Anular({ saving, pagadoConCaja, onCancel, onGuardar }: { saving: boolea
       <p className="text-xs text-carbon/60">
         No se borra: queda anulado con su motivo.
         {pagadoConCaja ? ' La salida de caja se queda (el dinero salió); si fue un error de importe, mete la diferencia desde el TPV.' : ''}
+        {conEntrada ? ' Ojo: la mercancía que entró con esta factura sigue en el stock. Si no llegó, anula también su entrada en Panel → Inventario → Entradas.' : ''}
       </p>
       <Botones saving={saving || !motivo.trim()} onCancel={onCancel} texto="Anular el gasto" />
     </form>

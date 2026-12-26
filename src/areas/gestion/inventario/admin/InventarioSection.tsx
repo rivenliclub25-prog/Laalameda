@@ -7,7 +7,7 @@ import { fechaHora } from '@/areas/gestion/inventario/logica';
 import { ListaStock } from '@/areas/gestion/inventario/components/ListaStock';
 import { BajaForm } from '@/areas/gestion/inventario/components/BajaForm';
 import { FichaIngrediente } from '@/areas/gestion/inventario/admin/FichaIngrediente';
-import { EntradaSinFactura } from '@/areas/gestion/inventario/admin/EntradaSinFactura';
+import { EntradasView } from '@/areas/gestion/inventario/admin/EntradasView';
 import { AjustesInventario } from '@/areas/gestion/inventario/admin/AjustesInventario';
 import { ImportarCatalogo } from '@/areas/gestion/inventario/admin/ImportarCatalogo';
 import { ImportarStock } from '@/areas/gestion/inventario/admin/ImportarStock';
@@ -21,7 +21,7 @@ const VISTAS: { id: Vista; label: string; icon: typeof Boxes }[] = [
   { id: 'stock', label: 'Stock', icon: Boxes },
   { id: 'recuentos', label: 'Recuentos', icon: ClipboardList },
   { id: 'eventos', label: 'Eventos', icon: CalendarCheck },
-  { id: 'entrada', label: 'Entrada sin factura', icon: PackagePlus },
+  { id: 'entrada', label: 'Entradas', icon: PackagePlus },
   { id: 'baja', label: 'Baja', icon: PackageMinus },
   { id: 'ajustes', label: 'Ajustes', icon: SlidersHorizontal },
   { id: 'importar', label: 'Importar / Exportar', icon: FileSpreadsheet },
@@ -55,7 +55,7 @@ export function InventarioSection() {
         <div>
           <h2 className="font-display text-2xl font-semibold text-vino">Inventario</h2>
           <p className="mt-1 text-sm text-carbon/70">
-            Cuánto hay de cada ingrediente. Parte del último recuento confirmado; restan las ventas al cobrar, lo servido en los eventos y las bajas, y suman las entradas sin factura.
+            Cuánto hay de cada ingrediente. Parte del último recuento confirmado; restan las ventas al cobrar, lo servido en los eventos y las bajas, y suman las entradas de mercancía (con o sin factura).
           </p>
         </div>
         <a href={routeHref('/inventario')} className={`btn-outline-vino inline-flex items-center gap-1.5 px-4 py-2 text-sm ${focusRing}`}>
@@ -117,7 +117,7 @@ export function InventarioSection() {
         ) : vista === 'eventos' ? (
           <EventosView stock={stock} onCambiado={cargar} />
         ) : vista === 'entrada' ? (
-          <EntradaSinFactura stock={stock} onHecha={cargar} />
+          <EntradasView stock={stock} onCambiado={cargar} />
         ) : (
           <div className="max-w-[640px]">
             <BajaForm stock={stock} onHecha={cargar} />

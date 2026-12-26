@@ -29,6 +29,7 @@ alter table public.entradas_mercancia disable trigger entradas_mercancia_no_se_b
 alter table public.recuentos          disable trigger recuentos_cerrado;
 alter table public.inventario_eventos disable trigger inventario_eventos_cerrado;
 alter table public.recuento_lineas    disable trigger recuento_lineas_cerrado;
+alter table public.insumo_precios     disable trigger insumo_precios_inmutable;
 
 -- Inventario (INVENTARIO.md): antes que los gastos (una entrada puede apuntar a su factura).
 delete from public.inventario_incidencias;
@@ -37,6 +38,8 @@ delete from public.recuento_lineas;
 delete from public.recuentos;
 delete from public.stock_movimientos;
 delete from public.entrada_lineas;
+-- El historial de precios se queda (es de Rentabilidad); solo se suelta de la entrada que lo cambió (INV5a).
+update public.insumo_precios set entrada_id = null where entrada_id is not null;
 delete from public.entradas_mercancia;
 
 -- Gastos (GASTOS.md): líneas, archivos y registro se borran con su gasto.
@@ -75,3 +78,4 @@ alter table public.entradas_mercancia enable trigger entradas_mercancia_no_se_bo
 alter table public.recuentos          enable trigger recuentos_cerrado;
 alter table public.inventario_eventos enable trigger inventario_eventos_cerrado;
 alter table public.recuento_lineas    enable trigger recuento_lineas_cerrado;
+alter table public.insumo_precios     enable trigger insumo_precios_inmutable;

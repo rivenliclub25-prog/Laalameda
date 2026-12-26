@@ -2,6 +2,11 @@ import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError, ticketErrorCode } from '@/plataforma/lib/ticketErrors';
 import type {
   CambiosAjustes,
+  ControlEntradas,
+  EntradaDetalle,
+  EntradaResultado,
+  FacturaMercancia,
+  LineaEntradaFactura,
   FichaIngrediente,
   IngredienteAjustes,
   MotivoBaja,
@@ -239,3 +244,47 @@ export const apuntarEvento = (datos: {
 
 export const anularApunteEvento = (apunteId: string, motivo: string) =>
   rpc<{ anulados: number }>('admin_inventario_evento_anular', { p_apunte_id: apunteId, p_motivo: motivo });
+
+// ---------------------------------------------------------------------
+// Entrada con factura (INV5a, 20261228120000_gestion_inventario_entradas.sql)
+// ---------------------------------------------------------------------
+
+/** Facturas de mercancía para elegir (camarero y admin): últimos 14 días y las que aún no tienen entrada. */
+export const fetchFacturasMercancia = () => rpc<FacturaMercancia[]>('inventario_facturas');
+
+export const fetchFacturaMercancia = (gastoId: string) => rpc<FacturaMercancia>('inventario_factura', { p_gasto_id: gastoId });
+
+/** Apunta la entrada (o, con vista, solo dice qué sumaría y qué precios cambiaría). */
+export const registrarEntradaConFactura = (datos: {
+  id: string;
+  gastoId: string;
+  recepcionAt: string;
+  lineas: LineaEntradaFactura[];
+  notas: string | null;
+  vista?: boolean;
+  otraEntrega?: boolean;
+}) =>
+  rpc<EntradaResultado>('inventario_entrada_con_factura', {
+    p_id: datos.id,
+    p_gasto_id: datos.gastoId,
+    p_recepcion_at: datos.recepcionAt,
+    p_lineas: datos.lineas,
+    p_notas: datos.notas,
+    p_vista: datos.vista ?? false,
+    p_otra_entrega: datos.otraEntrega ?? false,
+  });
+
+export const fetchControlEntradas = (dias = 60) => rpc<ControlEntradas>('admin_inventario_entradas', { p_dias: dias });
+
+export const fetchEntrada = (entradaId: string) => rpc<EntradaDetalle>('admin_inventario_entrada', { p_entrada_id: entradaId });
+
+export const corregirLineaEntrada = (lineaId: number, cantidadBase: number, motivo: string, cantidadTexto: string | null) =>
+  rpc<{ antes: number; ahora: number; diferencia: number }>('admin_inventario_entrada_corregir', {
+    p_linea_id: lineaId,
+    p_cantidad_base: cantidadBase,
+    p_motivo: motivo,
+    p_cantidad_texto: cantidadTexto,
+  });
+
+export const anularEntrada = (entradaId: string, motivo: string) =>
+  rpc<{ entrada_id: string; precio_no_se_deshace: boolean }>('admin_inventario_entrada_anular', { p_entrada_id: entradaId, p_motivo: motivo });

@@ -159,6 +159,8 @@ interface Filtros {
   porRepartir: boolean;
   pendientes: boolean;
   anulados: boolean;
+  /** Inventario (INV5a): facturas de mercancía con o sin entrada. */
+  entrada: '' | 'con' | 'sin';
 }
 
 const SIN_FILTROS: Filtros = {
@@ -173,6 +175,7 @@ const SIN_FILTROS: Filtros = {
   porRepartir: false,
   pendientes: false,
   anulados: false,
+  entrada: '',
 };
 
 function ListaGastos({
@@ -209,6 +212,7 @@ function ListaGastos({
       if (f.categoria && !g.lineas.some((l) => l.categoria_id === f.categoria)) return false;
       if (f.zona && !g.lineas.some((l) => l.zona === f.zona)) return false;
       if (f.fijo && !g.lineas.some((l) => l.fijo === (f.fijo === 'fijo'))) return false;
+      if (f.entrada && (!g.es_mercancia || Boolean(g.entradas) !== (f.entrada === 'con'))) return false;
       return true;
     });
   }, [gastos, f, desde, hasta]);
@@ -304,6 +308,11 @@ function ListaGastos({
           <option value="fijo">Fijos</option>
           <option value="variable">Variables</option>
         </select>
+        <select aria-label="Entrada en inventario" value={f.entrada} onChange={(e) => set('entrada', e.target.value as Filtros['entrada'])} className={selectClass}>
+          <option value="">Con y sin entrada</option>
+          <option value="con">Mercancía con entrada</option>
+          <option value="sin">Mercancía sin entrada</option>
+        </select>
         <input aria-label="Proveedor" placeholder="Proveedor…" value={f.proveedor} onChange={(e) => set('proveedor', e.target.value)} className={selectClass} />
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -364,6 +373,9 @@ function ListaGastos({
                       )}
                       <span className={g.metodo_pago === 'pendiente' ? 'text-[#7a4e00]' : 'text-carbon/55'}>{METODOS_PAGO[g.metodo_pago]}</span>
                       {g.origen === 'respaldo' && <span className="text-carbon/70">· Respaldo</span>}
+                      {g.es_mercancia && g.estado !== 'anulado' && (
+                        <span className={g.entradas ? 'text-emerald-800' : 'text-[#7a4e00]'}>· {g.entradas ? 'Con entrada' : 'Sin entrada'}</span>
+                      )}
                     </span>
                   </span>
                   <span className={`shrink-0 text-sm font-semibold tabular-nums ${g.estado === 'anulado' ? 'text-carbon/40 line-through' : 'text-carbon'}`}>

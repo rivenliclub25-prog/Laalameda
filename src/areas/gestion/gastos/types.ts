@@ -158,6 +158,10 @@ export interface Gasto {
   /** Primer día del mes trabajado */
   nomina_mes?: string | null;
   caja_jornada?: string | null;
+  /** Inventario (INV5a): la factura tiene alguna línea de Mercancía (y no es una nómina). */
+  es_mercancia?: boolean;
+  /** Inventario (INV5a): cuántas entradas de mercancía activas la usan. Registrar la factura no suma stock. */
+  entradas?: number;
   lineas: LineaGasto[];
   archivos: ArchivoGasto[];
   eventos: EventoGasto[] | null;

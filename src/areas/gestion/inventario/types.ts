@@ -71,6 +71,8 @@ export interface Movimiento {
   nota: string | null;
   actor_nombre: string | null;
   entrada_id: string | null;
+  /** La factura de la entrada (INV5a), si la tiene. */
+  gasto_id?: string | null;
   anula_id: number | null;
   anulado: boolean;
   anulable: boolean;
@@ -187,7 +189,7 @@ export const TIPOS_MOVIMIENTO: Record<TipoMovimiento, string> = {
   baja: 'Baja',
   evento: 'Evento',
   anulacion: 'Anulación',
-  ajuste: 'Ajuste',
+  ajuste: 'Corrección',
   produccion: 'Producción',
 };
 
@@ -254,4 +256,105 @@ export interface RestaEvento {
   repetido?: boolean;
   apunte_id?: string;
   movimientos?: number;
+}
+
+// ---------------------------------------------------------------------
+// Entrada con factura (INV5a): la mercancía de una factura de Gastos entra cuando se recibe
+// ---------------------------------------------------------------------
+
+/** Una factura de mercancía para elegir (inventario_facturas). */
+export interface FacturaMercancia {
+  id: string;
+  fecha: string;
+  documento: string;
+  numero: string | null;
+  estado: string;
+  proveedor: string | null;
+  total_centimos: number;
+  iva_centimos: number | null;
+  categorias: string[];
+  /** Entradas activas que ya la usan (una segunda es «otra entrega»). */
+  entradas: number;
+}
+
+/** Línea que se manda: cantidad (en envases o en unidad base) y, si se quiere, su importe. */
+export interface LineaEntradaFactura {
+  insumo_id: number;
+  cantidad: number;
+  unidad: 'formato' | 'base';
+  cantidad_texto: string | null;
+  importe_centimos?: number | null;
+  con_iva?: boolean;
+  actualizar_precio?: boolean;
+}
+
+/** Lo que suma y el precio que cambia, por línea (vista o resultado). */
+export interface LineaEntradaResultado {
+  insumo_id: number;
+  nombre: string;
+  unidad: UnidadBase;
+  formato: string | null;
+  cantidad_formato: number;
+  cantidad_base: number;
+  precio_anterior: number;
+  precio_nuevo: number | null;
+}
+
+export interface EntradaResultado {
+  id?: string;
+  repetido?: boolean;
+  vista?: boolean;
+  entradas_previas?: number;
+  lineas?: LineaEntradaResultado[];
+}
+
+/** Una entrada en la lista de control del admin. */
+export interface EntradaResumen {
+  id: string;
+  gasto_id: string | null;
+  motivo: MotivoEntrada | null;
+  recepcion_at: string;
+  estado: 'activa' | 'anulada';
+  notas: string | null;
+  creado_por_nombre: string | null;
+  proveedor: string | null;
+  numero: string | null;
+  lineas: number;
+  importe_centimos: number | null;
+  precios: number;
+}
+
+export interface ControlEntradas {
+  facturas_sin_entrada: FacturaMercancia[];
+  entradas: EntradaResumen[];
+}
+
+/** Ficha de una entrada (admin): sus líneas, lo que siguen sumando y los precios que cambió. */
+export interface EntradaDetalle {
+  id: string;
+  gasto_id: string | null;
+  motivo: MotivoEntrada | null;
+  recepcion_at: string;
+  estado: 'activa' | 'anulada';
+  notas: string | null;
+  creado_por_nombre: string | null;
+  anulada_por_nombre: string | null;
+  anulada_at: string | null;
+  anulada_motivo: string | null;
+  factura: FacturaMercancia | null;
+  lineas: {
+    id: number;
+    insumo_id: number;
+    nombre: string;
+    unidad: UnidadBase;
+    formato: string | null;
+    cantidad_formato: number;
+    cantidad_base: number;
+    cantidad_texto: string | null;
+    vigente: number;
+    importe_centimos: number | null;
+    con_iva: boolean | null;
+    precio_anterior: number | null;
+    precio_nuevo: number | null;
+  }[];
 }
