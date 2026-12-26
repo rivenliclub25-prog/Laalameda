@@ -27,6 +27,11 @@ export interface StockIngrediente {
   movimientos: number;
   ultimo_movimiento_at: string | null;
   valor_centimos: number | null;
+  /** Cobertura (INV6): jornadas con caja en los últimos 14 días, lo vendido por jornada y los días que quedan. */
+  jornadas?: number;
+  consumo_jornada?: number | null;
+  /** null: sin ventas, pocas jornadas (menos de 3) o stock negativo. */
+  dias?: number | null;
 }
 
 /** Un ingrediente con sus ajustes de inventario (pestaña Ajustes, solo admin). */
@@ -357,4 +362,22 @@ export interface EntradaDetalle {
     precio_anterior: number | null;
     precio_nuevo: number | null;
   }[];
+}
+
+// ---------------------------------------------------------------------
+// Cobertura y avisos (INV6, INVENTARIO.md §8 y §9)
+// ---------------------------------------------------------------------
+
+/** Con menos días que esto, el ingrediente sale «Bajo» (INV-D30). */
+export const DIAS_AVISO = 5;
+/** Con menos jornadas con caja en 14 días no se calcula la cobertura («Pocos datos»). */
+export const MIN_JORNADAS = 3;
+
+export interface AvisosInventario {
+  jornadas: number;
+  negativos: StockIngrediente[];
+  bajos: StockIngrediente[];
+  merma: { insumo_id: number; nombre: string; merma_pct: number; recuento_id: string; empezado_at: string; valor_perdida_centimos: number | null }[];
+  sin_receta: { nombre: string; unidades: number; ultima: string }[];
+  incidencias: { id: number; creado_at: string; nombre: string | null; error: string }[];
 }

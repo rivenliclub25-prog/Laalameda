@@ -1,6 +1,7 @@
 import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError, ticketErrorCode } from '@/plataforma/lib/ticketErrors';
 import type {
+  AvisosInventario,
   CambiosAjustes,
   ControlEntradas,
   EntradaDetalle,
@@ -288,3 +289,6 @@ export const corregirLineaEntrada = (lineaId: number, cantidadBase: number, moti
 
 export const anularEntrada = (entradaId: string, motivo: string) =>
   rpc<{ entrada_id: string; precio_no_se_deshace: boolean }>('admin_inventario_entrada_anular', { p_entrada_id: entradaId, p_motivo: motivo });
+
+// Cobertura y avisos (INV6, 20261230120000_gestion_inventario_cobertura.sql)
+export const fetchAvisos = () => rpc<AvisosInventario>('admin_inventario_avisos');
