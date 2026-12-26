@@ -1,4 +1,5 @@
-import type { UnidadBase } from '@/areas/gestion/inventario/types';
+import { formatEuros } from '@/plataforma/lib/formato';
+import type { FacturaMercancia, UnidadBase } from '@/areas/gestion/inventario/types';
 
 // Cálculos de Inventario sin base de datos: pasar del formato de compra a la unidad base y al revés
 // (INVENTARIO.md §6 e INV-D16, INV-D24). «3 cajas + 5» de 24 latas = 77 ud; 71 ud = 2 cajas + 23.
@@ -101,4 +102,14 @@ export function fechaHora(iso: string): string {
 export function aDatetimeLocal(d: Date): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/** Una factura en una lista: «26/12 · Distribuciones Sur · nº 123 · 39,60 € · ya tiene entrada». */
+export function etiquetaFactura(f: FacturaMercancia): string {
+  const fecha = new Date(`${f.fecha}T12:00:00`).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' });
+  const partes = [fecha, f.proveedor ?? 'Sin proveedor'];
+  if (f.numero) partes.push(`nº ${f.numero}`);
+  partes.push(formatEuros(f.total_centimos));
+  if (f.entradas > 0) partes.push(f.entradas === 1 ? 'ya tiene entrada' : `ya tiene ${f.entradas} entradas`);
+  return partes.join(' · ');
 }

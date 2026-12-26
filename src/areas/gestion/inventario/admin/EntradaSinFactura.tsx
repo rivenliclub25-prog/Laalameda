@@ -18,7 +18,7 @@ let clave = 1;
 
 /**
  * Entrada sin factura (INV-D20, solo admin): Regalo del proveedor, Traspaso u Otro. Suma al stock con la hora
- * en que llegó (pasada o ahora, nunca futura). Las compras con factura llegan en INV5.
+ * en que llegó (pasada o ahora, nunca futura). Las compras con factura se apuntan en «Con factura».
  */
 export function EntradaSinFactura({ stock, onHecha }: { stock: StockIngrediente[]; onHecha: () => void }) {
   const [motivo, setMotivo] = useState<MotivoEntrada | null>(null);
@@ -90,8 +90,7 @@ export function EntradaSinFactura({ stock, onHecha }: { stock: StockIngrediente[
   return (
     <form onSubmit={enviar} className="max-w-[640px] space-y-4" noValidate>
       <p className="text-sm text-carbon/70">
-        Para mercancía que llega <strong>sin factura</strong>: un regalo del proveedor o un traspaso. Las compras con factura se sumarán desde
-        Gastos (llega en INV5).
+        Para mercancía que llega <strong>sin factura</strong>: un regalo del proveedor o un traspaso. Lo comprado con factura va en «Con factura».
       </p>
       {hecha && (
         <p className="flex items-start gap-2 rounded-r-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900" role="status">
