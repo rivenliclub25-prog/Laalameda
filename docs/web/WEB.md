@@ -8,6 +8,7 @@ Historial de los cambios pequeños de la web, del club y del panel que no tienen
 
 | Fecha | Cambio | Dónde | PR |
 |---|---|---|---|
+| 2026-12-26 | Carta al día con el Excel de costes: copas por nivel (Promo universitaria, Estándar, Premium, Deluxe, Sin alcohol), 70 productos nuevos (copas, Quinto Mahou, tés), precios ajustados (Bombay, Puerto de Indias, Black Label, Gentleman Jack, Glenfiddich, hamburguesas) y ninguna promo «exclusiva» (ocultaba las demás) | migración `20261226150000_gestion_carta_copas_niveles.sql` | |
 | 2026-12-01 | Informes, «Ventas por día»: barras por día (⭐ el que más vende, ▼ el que menos; media por jornada o total), barras por semana y comparación con la semana anterior (justa con semanas parciales). **En `staging`, sin publicar** | `areas/gestion/informes` | #72 |
 | 2026-12-01 | Informes, «Días y horas» en tramos de 2 horas por día (opción D, elegida por el dueño entre varias maquetas: #63, #65, #66, #68). En producción | `areas/gestion/informes` | #70 |
 | 2026-11-30 | Informes: gráfica de días y franjas con comparación de semanas (primera versión, sustituida después por «Días y horas») | `areas/gestion/informes` | #59, #60 |
