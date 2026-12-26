@@ -169,9 +169,10 @@ export const ESTADOS_RECUENTO: Record<EstadoRecuento, { label: string; clase: st
 /** Merma real por encima de la cual se avisa (INV-D6). */
 export const AVISO_MERMA_PCT = 3;
 
-export type MotivoBaja = 'rotura' | 'caducado' | 'consumo_personal' | 'invitacion' | 'otro';
+export type MotivoBaja = 'rotura' | 'caducado' | 'consumo_personal' | 'invitacion' | 'reposicion' | 'otro';
 export type MotivoEntrada = 'regalo' | 'traspaso' | 'otro';
 
+/** Motivos de la baja por ingrediente. «Reposición» va solo en la baja por producto (MOTIVOS_BAJA_PRODUCTO). */
 export const MOTIVOS_BAJA: { id: MotivoBaja; label: string }[] = [
   { id: 'rotura', label: 'Rotura' },
   { id: 'caducado', label: 'Caducado' },
@@ -179,6 +180,29 @@ export const MOTIVOS_BAJA: { id: MotivoBaja; label: string }[] = [
   { id: 'invitacion', label: 'Invitación' },
   { id: 'otro', label: 'Otro' },
 ];
+
+/** Baja por producto (INV7): el bar no devuelve dinero; si un producto sale mal, se da otro y sale del stock como «Reposición». */
+export const MOTIVOS_BAJA_PRODUCTO: { id: MotivoBaja; label: string }[] = [
+  { id: 'reposicion', label: 'Reposición (producto en mal estado)' },
+  { id: 'invitacion', label: 'Invitación' },
+  { id: 'consumo_personal', label: 'Consumo del personal' },
+  { id: 'rotura', label: 'Rotura' },
+  { id: 'caducado', label: 'Caducado' },
+  { id: 'otro', label: 'Otro' },
+];
+
+/** Producto de la carta que se puede dar de baja (tiene algún ingrediente con «Controlar stock»). */
+export interface ProductoBaja {
+  id: number;
+  nombre: string;
+  categoria: string;
+}
+
+export interface ResultadoBajaProducto {
+  creado: boolean;
+  vista?: boolean;
+  lineas: { insumo_id: number; nombre: string; unidad_base: UnidadBase; cantidad: number }[];
+}
 
 export const MOTIVOS_ENTRADA: { id: MotivoEntrada; label: string }[] = [
   { id: 'regalo', label: 'Regalo del proveedor' },
@@ -217,7 +241,7 @@ export const ESTADOS_STOCK: Record<EstadoStock, { label: string; clase: string }
 /** Texto del motivo de una baja o entrada, para la ficha. */
 export function etiquetaMotivo(tipo: TipoMovimiento, motivo: string | null): string | null {
   if (!motivo) return null;
-  if (tipo === 'baja') return MOTIVOS_BAJA.find((m) => m.id === motivo)?.label ?? motivo;
+  if (tipo === 'baja') return MOTIVOS_BAJA_PRODUCTO.find((m) => m.id === motivo)?.label ?? motivo;
   if (tipo === 'entrada_sin_factura') return MOTIVOS_ENTRADA.find((m) => m.id === motivo)?.label ?? motivo;
   return motivo;
 }
