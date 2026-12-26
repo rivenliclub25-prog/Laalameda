@@ -1,6 +1,6 @@
 import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError, ticketErrorCode } from '@/plataforma/lib/ticketErrors';
-import type { DatosGasto, DatosNomina, FormaPago, Gasto, GastoDeHoy, OpcionesGasto, Persona, Proveedor, Zona, ZonaPersonal } from '@/areas/gestion/gastos/types';
+import type { DatosGasto, DatosNomina, FormaPago, Gasto, GastoDeHoy, GastoPorRepartir, OpcionesGasto, Persona, Proveedor, Zona, ZonaPersonal } from '@/areas/gestion/gastos/types';
 
 // Llamadas de Gastos (docs/gestion/GASTOS.md). Funciones de 20261202150000_gestion_gastos.sql y
 // 20261202170000_gestion_gastos_caja.sql. Las fotos van al bucket privado «facturas».
@@ -104,6 +104,11 @@ export interface LineaReparto {
 }
 
 export const repartirGasto = (id: string, lineas: LineaReparto[]) => rpc<Gasto>('admin_repartir_gasto', { p_id: id, p_lineas: lineas });
+
+// El personal también reparte (INV5b, 20261229120000_gestion_gastos_reparto_personal.sql).
+export const fetchPorRepartir = () => rpc<GastoPorRepartir[]>('gastos_por_repartir');
+export const repartirGastoPersonal = (id: string, lineas: LineaReparto[]) =>
+  rpc<{ id: string; estado: 'completo' }>('repartir_gasto', { p_id: id, p_lineas: lineas });
 
 export const corregirGasto = (id: string, datos: Partial<DatosGasto>) => rpc<Gasto>('admin_corregir_gasto', { p_id: id, p_datos: datos });
 

@@ -6,7 +6,9 @@ import { formatEuros } from '@/plataforma/lib/formato';
 import { getHashParams, navigate, routeHref } from '@/plataforma/app/router';
 import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { fetchMisGastosHoy, fetchOpcionesGasto } from '@/areas/gestion/gastos/api';
-import { FormularioGasto } from '@/areas/gestion/gastos/components/FormularioGasto';
+import { FormularioGasto, type GastoGuardado } from '@/areas/gestion/gastos/components/FormularioGasto';
+import { PorRepartir } from '@/areas/gestion/gastos/components/PorRepartir';
+import { ResumenEntrada } from '@/areas/gestion/inventario';
 import { MisGastosHoy } from '@/areas/gestion/gastos/components/MisGastosHoy';
 import type { GastoDeHoy, OpcionesGasto } from '@/areas/gestion/gastos/types';
 
@@ -21,7 +23,7 @@ export function GastoPage() {
   const [opciones, setOpciones] = useState<OpcionesGasto | null>(null);
   const [hoy, setHoy] = useState<GastoDeHoy[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [hecho, setHecho] = useState<{ total: number; proveedor: string; porRepartir: boolean; conCaja: boolean } | null>(null);
+  const [hecho, setHecho] = useState<GastoGuardado | null>(null);
   const [vuelta, setVuelta] = useState(0);
 
   const cargarHoy = useCallback(async () => {
@@ -69,8 +71,23 @@ export function GastoPage() {
                 <CheckCircle2 size={18} aria-hidden="true" /> Gasto guardado: {hecho.proveedor} · {formatEuros(hecho.total)}
               </span>
               {hecho.conCaja && <span className="block">Salida de caja apuntada: el cierre la tendrá en cuenta.</span>}
-              {hecho.porRepartir && <span className="block">Tiene varias categorías: el admin repartirá los importes.</span>}
+              {hecho.porRepartir && <span className="block">Tiene varias categorías sin importe: se reparte abajo, en «Por repartir».</span>}
+              {hecho.entrada && (
+                <div className="mt-1">
+                  Mercancía sumada al stock:
+                  <ResumenEntrada lineas={hecho.entrada} />
+                </div>
+              )}
             </Notice>
+            {hecho.repartoFallo && <Notice kind="error">El reparto no se guardó ({hecho.repartoFallo}): la factura queda «Por repartir».</Notice>}
+            {hecho.mercanciaPendiente && (
+              <Notice kind="info">
+                La mercancía de esta factura aún no está en el stock.{' '}
+                <a href={routeHref('/inventario', { factura: hecho.gastoId })} className={`font-semibold text-vino underline ${focusRing}`}>
+                  Sumar al inventario
+                </a>
+              </Notice>
+            )}
             <div className="flex flex-wrap gap-2">
               {desdeCaja ? (
                 <button type="button" onClick={volverTpv} className={`btn-vino flex-1 ${focusRing}`}>
@@ -110,6 +127,13 @@ export function GastoPage() {
               cargarHoy();
             }}
           />
+        )}
+
+        {opciones && !desdeCaja && (
+          <section className="mt-10" aria-labelledby="g-repartir">
+            <h2 id="g-repartir" className="mb-2 font-display text-xl font-semibold text-vino">Por repartir</h2>
+            <PorRepartir opciones={opciones} recarga={hoy.length} />
+          </section>
         )}
 
         <section className="mt-10" aria-labelledby="g-hoy">

@@ -22,7 +22,7 @@ export function MisGastosHoy({ gastos }: { gastos: GastoDeHoy[] }) {
               </span>
               {g.estado === 'por_repartir' ? (
                 <span className="inline-flex items-center gap-1 font-semibold text-[#7a4e00]">
-                  <Clock size={12} aria-hidden="true" /> Por repartir (lo hace el admin)
+                  <Clock size={12} aria-hidden="true" /> Por repartir
                 </span>
               ) : g.estado === 'anulado' ? (
                 <span className="font-semibold text-vino">Anulado</span>
