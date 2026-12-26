@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Boxes, ClipboardList, ExternalLink, FileSpreadsheet, Loader2, PackageMinus, PackagePlus, SlidersHorizontal } from 'lucide-react';
+import { Boxes, CalendarCheck, ClipboardList, ExternalLink, FileSpreadsheet, Loader2, PackageMinus, PackagePlus, SlidersHorizontal } from 'lucide-react';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { routeHref } from '@/plataforma/app/router';
 import { fetchIncidencias, fetchStock } from '@/areas/gestion/inventario/api';
@@ -12,13 +12,15 @@ import { AjustesInventario } from '@/areas/gestion/inventario/admin/AjustesInven
 import { ImportarCatalogo } from '@/areas/gestion/inventario/admin/ImportarCatalogo';
 import { ImportarStock } from '@/areas/gestion/inventario/admin/ImportarStock';
 import { RecuentosView } from '@/areas/gestion/inventario/admin/RecuentosView';
+import { EventosView } from '@/areas/gestion/inventario/admin/EventosView';
 import type { StockIngrediente } from '@/areas/gestion/inventario/types';
 
-type Vista = 'stock' | 'recuentos' | 'entrada' | 'baja' | 'ajustes' | 'importar';
+type Vista = 'stock' | 'recuentos' | 'eventos' | 'entrada' | 'baja' | 'ajustes' | 'importar';
 
 const VISTAS: { id: Vista; label: string; icon: typeof Boxes }[] = [
   { id: 'stock', label: 'Stock', icon: Boxes },
   { id: 'recuentos', label: 'Recuentos', icon: ClipboardList },
+  { id: 'eventos', label: 'Eventos', icon: CalendarCheck },
   { id: 'entrada', label: 'Entrada sin factura', icon: PackagePlus },
   { id: 'baja', label: 'Baja', icon: PackageMinus },
   { id: 'ajustes', label: 'Ajustes', icon: SlidersHorizontal },
@@ -53,7 +55,7 @@ export function InventarioSection() {
         <div>
           <h2 className="font-display text-2xl font-semibold text-vino">Inventario</h2>
           <p className="mt-1 text-sm text-carbon/70">
-            Cuánto hay de cada ingrediente. Parte del último recuento confirmado; restan las ventas al cobrar y las bajas, y suman las entradas sin factura.
+            Cuánto hay de cada ingrediente. Parte del último recuento confirmado; restan las ventas al cobrar, lo servido en los eventos y las bajas, y suman las entradas sin factura.
           </p>
         </div>
         <a href={routeHref('/inventario')} className={`btn-outline-vino inline-flex items-center gap-1.5 px-4 py-2 text-sm ${focusRing}`}>
@@ -112,6 +114,8 @@ export function InventarioSection() {
           <ListaStock stock={stock} onAbrir={setFicha} />
         ) : vista === 'recuentos' ? (
           <RecuentosView stock={stock} onCambiado={cargar} />
+        ) : vista === 'eventos' ? (
+          <EventosView stock={stock} onCambiado={cargar} />
         ) : vista === 'entrada' ? (
           <EntradaSinFactura stock={stock} onHecha={cargar} />
         ) : (

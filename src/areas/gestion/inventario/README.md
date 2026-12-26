@@ -10,7 +10,7 @@ Stock de cada ingrediente: entradas, bajas, recuentos y, más adelante, la resta
 | `catalogo.ts` | Leer «Inventario general» (y el precio de «Productos»), proponer parejas y la hoja para descargar el catálogo |
 | `api.ts` | Llamadas a las funciones de `20261221120000_gestion_inventario_base.sql` y `20261222120000_gestion_inventario_catalogo.sql` y `20261225120000_gestion_inventario_recuentos.sql` |
 | `components/` | `CantidadFormato` (envases + sueltos), `BajaForm`, `ListaStock`, `RecuentoCiego` (camarero y admin) |
-| `admin/` | `InventarioSection` (pestaña del panel), `FichaIngrediente`, `EntradaSinFactura`, `AjustesInventario`, `ImportarCatalogo`, `ImportarStock`, `RecuentosView` (revisar, confirmar e historial) |
+| `admin/` | `InventarioSection` (pestaña del panel), `FichaIngrediente`, `EntradaSinFactura`, `AjustesInventario`, `ImportarCatalogo`, `ImportarStock`, `RecuentosView` (revisar, confirmar e historial), `EventosView` (lo servido en cada evento, INV4b) |
 | `pages/InventarioPage.tsx` | `#/inventario` para el personal: baja rápida, recuento ciego y stock sin euros |
 
 **Reglas:**
