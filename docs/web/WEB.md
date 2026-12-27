@@ -8,6 +8,7 @@ Historial de los cambios pequeños de la web, del club y del panel que no tienen
 
 | Fecha | Cambio | Dónde | PR |
 |---|---|---|---|
+| 2026-12-27 | Carta y promos con el Excel del 27-12: Tortilla 2,00 €, Nestie → Nestea, nuevos Morro, Churro y Donut; promos nuevas para todos (Desayuno dulce, Desayuno Alameda, Caña y pincho, Ronda de 3 copas, Cubos Mahou + chichas, Cubo Estrella) y Previa Alameda para 4 a 16 €; horario: mañanas todos los días hasta las 13:00, el resto desde las 14:00 al cierre | migración `20261227170000_gestion_carta_promos_excel.sql` | |
 | 2026-12-26 | «Cubo Mahou» para todos los clientes: el TPV ya no pide el ticket del club | migración `20261226190000_gestion_carta_mahou_sin_ticket.sql` | |
 | 2026-12-26 | Promos nuevas para todos los clientes, todos los días: «IPA y pincho» 4,50 €, «Radler + chichas» 3,00 € y «Merienda Alameda» 4,00 € (franja Tarde, sin ticket del club) | migración `20261226180000_gestion_carta_promos_packs.sql` | |
 | 2026-12-26 | Promos todos los días, a cualquier hora (salvo las de fecha fija y los cafés de la membresía); las de universitarios y las copas de la Promo universitaria, de jueves a domingo de 18:00 a 23:00 | migración `20261226170000_gestion_carta_promos_horario.sql` | |
