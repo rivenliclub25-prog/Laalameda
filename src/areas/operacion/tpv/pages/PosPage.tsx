@@ -40,6 +40,7 @@ import {
 import { loadSoundEnabled, playFeedback, saveSoundEnabled } from '@/plataforma/lib/feedback';
 import { useScrollLock } from '@/plataforma/lib/useScrollLock';
 import { getHashParams } from '@/plataforma/app/router';
+import { useEnLinea, useOcupada } from '@/plataforma/dispositivo';
 import {
   METODOS,
   TIPOS_PROMO,
@@ -90,6 +91,7 @@ function toItem(l: CartLine): ItemPedido {
 /** TPV (#/pos): pestañas Mesas (cuentas de mesa) y Barra (venta rápida). Solo camareros. */
 export function PosPage() {
   const { catalog, fromBackup } = useCatalog();
+  const enLinea = useEnLinea();
   const tabs = useMemo(() => catalog?.menuTabs ?? [], [catalog]);
   const { states } = usePromoStates();
   const promos = useMemo(() => promosParaVender(catalog?.promotions ?? [], states), [catalog, states]);
@@ -193,12 +195,21 @@ export function PosPage() {
     <>
       {cerrando && <CierreJornadaModal onClose={() => setCerrando(false)} />}
 
-      {fromBackup && (
+      {!enLinea ? (
+        // F1 (SIN-CONEXION.md): el TPV abre sin red, pero todavía no cobra sin conexión (llega en F3 y F4).
         <div className="mb-4">
           <Notice kind="error">
-            Sin conexión con la base de datos: se muestra una copia de la carta. Los cobros no funcionarán hasta que vuelva.
+            Sin conexión a Internet. Puedes ver la carta, pero abrir mesas y cobrar no funcionará hasta que vuelva.
           </Notice>
         </div>
+      ) : (
+        fromBackup && (
+          <div className="mb-4">
+            <Notice kind="error">
+              Sin conexión con la base de datos: se muestra una copia de la carta. Los cobros no funcionarán hasta que vuelva.
+            </Notice>
+          </div>
+        )
       )}
 
       {modo === 'mesas' ? (
@@ -278,6 +289,8 @@ function VentaRapidaPanel({
   completa: boolean;
 }) {
   const [cart, setCart] = useState<CartLine[]>([]);
+  // Venta a medias: «Actualizar» espera (SIN-CONEXION.md, F1).
+  useOcupada(cart.length > 0);
   const [pidiendoTicket, setPidiendoTicket] = useState<PromoVenta | null>(null);
   /** Copa esperando su refresco (INV9). */
   const [eligiendo, setEligiendo] = useState<MenuItem | null>(null);

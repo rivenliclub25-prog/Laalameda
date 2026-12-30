@@ -2,7 +2,7 @@ import { Printer } from 'lucide-react';
 import { focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
 import { siteConfig } from '@/plataforma/lib/sitio';
-import { printArea } from '@/plataforma/lib/imprimir';
+import { dispositivo } from '@/plataforma/dispositivo';
 import { formatEuros } from '@/plataforma/lib/formato';
 import type { DatosPrecuenta } from '@/areas/operacion/mesas/precuentaDatos';
 
@@ -99,7 +99,7 @@ export function PrecuentaModal({ datos, onImprimir, onClose }: { datos: DatosPre
           type="button"
           onClick={() => {
             onImprimir?.();
-            printArea();
+            dispositivo().impresora.area();
           }}
           className={`btn-vino min-h-12 flex-1 ${focusRing}`}
         >

@@ -9,7 +9,7 @@ Especificación viva del **TPV sin conexión** (área **operación**, con la cap
 - Cada fase: plan de archivos → aprobación → código → PR a `staging` → prueba en PRUEBAS. **Se para al final de cada fase** para que el dueño pruebe.
 - **Nada de esto va a producción por fases** (SC-D13): el cobro sin conexión se publica solo cuando estén F5 y F6.
 
-Última actualización: 2026-12-30 · Estado: **F0 (este documento y las reglas de `lint`) en curso.** F1–F6 sin empezar.
+Última actualización: 2026-12-30 · Estado: **F0 en `staging` (#121). F1 (app instalable que abre sin red) programada, pendiente de probar en PRUEBAS.** F2–F6 sin empezar.
 
 ---
 
@@ -172,7 +172,8 @@ interface Aplicacion {
 En `eslint.config.js`:
 
 - **Importar `dexie`, `workbox-*` o `virtual:pwa-register`** da error en todo `src/` salvo en `src/plataforma/dispositivo/navegador/`.
-- **Usar `window.print`, `indexedDB`, `navigator.serviceWorker` o `caches`** da error en `src/areas/**`, `src/panel/**` y `src/nucleo/**`. La única pieza que los usa es la capa (y, hasta F1, `plataforma/lib/imprimir.ts`, que pasa a ella).
+- **Usar `window.print`, `indexedDB`, `navigator.serviceWorker` o `caches`** da error en `src/areas/**`, `src/panel/**` y `src/nucleo/**`.
+- **Desde F1, importar `@/plataforma/lib/imprimir`** también da error fuera de la capa: las pantallas imprimen con `dispositivo().impresora` (`area()` para la hoja `.print-area`, `pagina()` para la página entera).
 
 ### 5.4 Qué cambiaría al pasar a escritorio
 
@@ -296,8 +297,8 @@ Solo migraciones nuevas (`…_operacion_tpv_sin_conexion…sql`). **Se añade an
 
 | Fase | Qué | Archivos principales |
 |---|---|---|
-| **F0** 🟡 | Este documento; reglas de `lint` de la capa; los dos `window.print()` directos pasan a `imprimir.ts` | `docs/operacion/SIN-CONEXION.md`, `ARQUITECTURA.md`, `eslint.config.js`, `plataforma/lib/imprimir.ts` |
-| F1 | App instalable que abre sin red (todavía no cobra sin conexión): manifest, iconos, service worker con todo el código (también lo de carga diferida), cachés por entorno, versión nueva sin recargar a mitad de venta; `Impresora` y `Aplicacion` | `vite.config.ts`, `plataforma/dispositivo/{tipos,index}.ts`, `dispositivo/navegador/{aplicacion,impresora}.ts`, `plataforma/app` |
+| **F0** ✅ | Este documento; reglas de `lint` de la capa; los dos `window.print()` directos pasan a `imprimir.ts` | `docs/operacion/SIN-CONEXION.md`, `ARQUITECTURA.md`, `eslint.config.js`, `plataforma/lib/imprimir.ts` |
+| **F1** 🟡 | App instalable que abre sin red (todavía no cobra sin conexión): manifest, iconos, service worker con todo el código (también lo de carga diferida), cachés por entorno, versión nueva sin recargar a mitad de venta; `Impresora` y `Aplicacion` | `vite.config.ts`, `plataforma/dispositivo/{tipos,index}.ts`, `dispositivo/navegador/{aplicacion,impresora}.ts`, `plataforma/app` |
 | F2 | Base de datos preparada para operaciones atrasadas (§7) | `supabase/migrations/…_operacion_tpv_sin_conexion.sql` |
 | F3 | Cola local y venta rápida sin conexión; justificante «SC-»; indicador | `dispositivo/cola/` (+ pruebas), `dispositivo/navegador/{almacen,conexion,sincronizador}.ts`, `operacion/tpv/sincronizar.ts`, `package.json` (Dexie, Vitest) |
 | F4 | Mesas y puestos de barra sin conexión; botones que necesitan Internet desactivados | `operacion/mesas`, `operacion/tpv` |
@@ -305,6 +306,17 @@ Solo migraciones nuevas (`…_operacion_tpv_sin_conexion…sql`). **Se añade an
 | F6 | Prueba completa en PRUEBAS y guía corta para el camarero | Guía del camarero, este documento |
 
 **No se publica en producción cobrar sin conexión hasta terminar F5 y F6** (SC-D13).
+
+### F1 hecha (2026-12-30)
+
+- **App instalable** «TPV La Alameda» (en PRUEBAS, «[PRUEBAS] TPV La Alameda»; en local, «[LOCAL]…») con `vite-plugin-pwa` 2.0 y `workbox-window`. Se abre en `#/pos`, en su propia ventana. Icono **provisional** «LA» en marfil sobre vino (`public/iconos/`), hasta tener el logo del bar. El favicon deja de pedir `/vite.svg` (no existía).
+- **Solo para el ordenador del TPV:** el service worker y el manifest los pone la capa al abrir `#/pos` (`App.tsx` → `dispositivo().aplicacion.arrancar(path === '/pos')`); en el resto de páginas, solo si ese navegador ya tenía la app. El manifest no va en `index.html` (plugin `manifestSoloEnTpv` en `vite.config.ts`), así Chrome no ofrece instalarla a los clientes.
+- **Lo que se guarda:** todo el código (75 archivos, también las páginas de carga diferida), los iconos y el manifest. **No** las fotos de `public/images`. `catalogo.json`: primero la red y, sin red, la última guardada. Google Fonts, al primer uso (el diseño cambiará más adelante; por ahora se guardan). Cachés con el entorno en el nombre (`alameda-pruebas-…`).
+- **Versión nueva:** se descarga sola y se comprueba cada 30 min; sale «Hay una versión nueva · Actualizar» (`plataforma/ui/AvisoVersion.tsx`). **Nunca recarga sola**, y el botón espera mientras hay algo a medias: un carrito de venta rápida o cualquier ventana abierta (`useOcupada`, también desde `useScrollLock`).
+- **Sin red y con el token caducado:** `AuthProvider` usa la sesión guardada (`sesionSinConexion()` en `plataforma/lib/supabase.ts`, solo si el error es de red) y el último rol conocido de ese usuario (`alameda-rol-v1` con el entorno delante: id y si es admin o camarero). No da permisos: la base de datos lo comprueba todo. Al volver la red, Supabase renueva la sesión sola.
+- **TPV:** aviso «Sin conexión a Internet. Puedes ver la carta, pero abrir mesas y cobrar no funcionará hasta que vuelva» (cobrar sin red llega en F3 y F4).
+- **Impresión** por la capa (`dispositivo().impresora`): justificante, cuenta, cierre (TPV y panel), hoja del evento y hojas de QR. Imprimen igual que antes.
+- **Comprobado:** `typecheck`, `lint` y `build`; con la build servida en local y Chrome: el TPV registra el service worker, se guarda el código, y **con el servidor apagado la app abre** (también una página de carga diferida).
 
 ## 15. Pospuesto
 
@@ -318,3 +330,4 @@ Solo migraciones nuevas (`…_operacion_tpv_sin_conexion…sql`). **Se añade an
 ## Historial
 
 - **2026-12-30** — **F0.** Encargo del dueño (TPV sin conexión y el stack con capa propia) revisado contra el código (§3): confirmado que no hay service worker, qué funciones ya reciben id, la jornada y la caja con la hora del servidor, el precio y los agotados, y que PRUEBAS y producción comparten dominio (con IndexedDB y cachés del dominio). Plan de F0–F6 y decisiones SC-D1 a SC-D13 aprobados con las recomendaciones. Documento creado; reglas de `lint` de la capa (§5.3) en `eslint.config.js`; los dos `window.print()` directos pasan a `imprimirPagina()` de `plataforma/lib/imprimir.ts`. Rama `tpv-sin-conexion`, PR a `staging`.
+- **2026-12-30** — F0 mezclada (#121). Plan de F1 aprobado con las recomendaciones (icono provisional, service worker solo desde el TPV, «Actualizar» siempre con botón, sesión guardada sin red; Google Fonts guardadas por ahora porque el diseño cambiará). **F1 programada** en `tpv-sin-conexion-f1` (§14, «F1 hecha»). Pendiente de probar en PRUEBAS.

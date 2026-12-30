@@ -2,7 +2,7 @@ import { Printer } from 'lucide-react';
 import { focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
 import { siteConfig } from '@/plataforma/lib/sitio';
-import { printArea } from '@/plataforma/lib/imprimir';
+import { dispositivo } from '@/plataforma/dispositivo';
 import { METODOS } from '@/areas/operacion/tpv/pos';
 import { formatEuros } from '@/plataforma/lib/formato';
 import type { DatosJustificante } from '@/areas/operacion/tpv/justificanteDatos';
@@ -85,7 +85,7 @@ export function JustificanteModal({ datos, onClose }: { datos: DatosJustificante
         <Justificante datos={datos} />
       </div>
       <div className="mt-4 flex gap-2">
-        <button type="button" onClick={printArea} className={`btn-vino flex-1 ${focusRing}`}>
+        <button type="button" onClick={() => dispositivo().impresora.area()} className={`btn-vino flex-1 ${focusRing}`}>
           <Printer size={16} aria-hidden="true" /> Imprimir
         </button>
         <button type="button" onClick={onClose} className={`btn-outline-vino flex-1 ${focusRing}`}>

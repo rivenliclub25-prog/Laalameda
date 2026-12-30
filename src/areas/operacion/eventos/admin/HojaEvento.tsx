@@ -3,7 +3,7 @@ import { Check, Copy, Printer } from 'lucide-react';
 import { focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
 import { siteConfig } from '@/plataforma/lib/sitio';
-import { printArea } from '@/plataforma/lib/imprimir';
+import { dispositivo } from '@/plataforma/dispositivo';
 import { METODOS } from '@/areas/operacion/tpv';
 import { formatEuros } from '@/plataforma/lib/formato';
 import { fechaLarga, horaCorta, nombreItem, textoWhatsApp, type Evento } from '@/areas/operacion/eventos/eventos';
@@ -91,7 +91,7 @@ export function HojaEventoModal({ evento, onClose }: { evento: Evento; onClose: 
         <HojaEvento evento={evento} />
       </div>
       <div className="mt-4 grid gap-2 sm:grid-cols-3">
-        <button type="button" onClick={printArea} className={`btn-vino min-h-12 ${focusRing}`}>
+        <button type="button" onClick={() => dispositivo().impresora.area()} className={`btn-vino min-h-12 ${focusRing}`}>
           <Printer size={18} aria-hidden="true" /> Imprimir
         </button>
         <button type="button" onClick={copiar} className={`btn-outline-vino min-h-12 ${focusRing}`}>

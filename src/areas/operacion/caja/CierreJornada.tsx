@@ -15,7 +15,7 @@ import {
   type JornadaSinCerrar,
   type ResumenCaja,
 } from '@/areas/operacion/caja/cierre';
-import { printArea } from '@/plataforma/lib/imprimir';
+import { dispositivo } from '@/plataforma/dispositivo';
 import { fetchMovimientos, type MovimientoCaja } from '@/areas/operacion/caja/movimientos';
 
 function hora(iso: string) {
@@ -249,7 +249,7 @@ export function CierreJornadaModal({ onClose, onClosed }: { onClose: () => void;
           <HojaCierre jornada={hecho.jornada} resumen={hecho.resumen} cierre={hecho} />
         </div>
         <div className="mt-5 flex gap-2">
-          <button type="button" onClick={printArea} className={`btn-outline-vino flex-1 ${focusRing}`}>
+          <button type="button" onClick={() => dispositivo().impresora.area()} className={`btn-outline-vino flex-1 ${focusRing}`}>
             <Printer size={16} aria-hidden="true" /> Imprimir
           </button>
           <button type="button" onClick={onClose} className={`btn-vino flex-1 ${focusRing}`}>
