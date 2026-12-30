@@ -22,6 +22,7 @@ export function AbrirCajaModal({
   estadoInicial,
   corregir = false,
   porVenta = false,
+  sinConexion,
   onClose,
   onHecho,
 }: {
@@ -30,6 +31,15 @@ export function AbrirCajaModal({
   corregir?: boolean;
   /** Sale porque alguien intenta vender: se explica arriba. */
   porVenta?: boolean;
+  /**
+   * Sin red (SIN-CONEXION.md, F3): en vez de llamar al servidor, guarda la apertura en la cola del
+   * ordenador. Devuelve el estado nuevo o el error.
+   */
+  sinConexion?: (
+    efectivo: number,
+    desglose: Record<string, number> | null,
+    notas: string | null
+  ) => Promise<{ estado: EstadoCaja | null; error: string | null }>;
   onClose: () => void;
   onHecho: (estado: EstadoCaja) => void;
 }) {
@@ -90,6 +100,13 @@ export function AbrirCajaModal({
       : null;
     setSaving(true);
     setError(null);
+    if (sinConexion && !corregir) {
+      const r = await sinConexion(efectivo, desglose, notas.trim() || null);
+      setSaving(false);
+      if (r.estado) onHecho(r.estado);
+      else setError(r.error);
+      return;
+    }
     const { data, error: err } = corregir
       ? await corregirApertura(estado.jornada, efectivo, notas.trim())
       : await abrirCaja(efectivo, desglose, notas.trim() || null);
@@ -119,6 +136,9 @@ export function AbrirCajaModal({
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <p className="text-sm text-carbon/75">
             {porVenta && <strong className="block text-vino">Antes de la primera venta del día hay que iniciar la caja.</strong>}
+            {sinConexion && (
+              <strong className="block text-[#9b2c2c]">Sin conexión: se guarda en este ordenador y se envía sola cuando vuelva Internet.</strong>
+            )}
             Jornada del <span className="capitalize">{formatJornada(estado.jornada)}</span>.{' '}
             {corregir
               ? `Se abrió con ${formatEuros(estado.apertura?.efectivo_centimos ?? 0)}. La versión anterior se conserva.`

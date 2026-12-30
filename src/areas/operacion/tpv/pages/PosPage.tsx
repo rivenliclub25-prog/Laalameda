@@ -40,7 +40,10 @@ import {
 import { loadSoundEnabled, playFeedback, saveSoundEnabled } from '@/plataforma/lib/feedback';
 import { useScrollLock } from '@/plataforma/lib/useScrollLock';
 import { getHashParams } from '@/plataforma/app/router';
-import { useEnLinea, useOcupada } from '@/plataforma/dispositivo';
+import { dispositivo, useEnLinea, useEstadoCola, useOcupada } from '@/plataforma/dispositivo';
+import { useAuth } from '@/plataforma/sesion/AuthContext';
+import { IndicadorConexion } from '@/areas/operacion/tpv/IndicadorConexion';
+import { guardarVentaSinConexion } from '@/areas/operacion/tpv/ventaSinConexion';
 import {
   METODOS,
   TIPOS_PROMO,
@@ -147,8 +150,16 @@ export function PosPage() {
 
   const roundButton = `flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-carbon/20 bg-white text-sm font-semibold text-carbon/75 hover:border-vino hover:text-vino ${focusRing}`;
 
+  // La cola de operaciones sin conexión (SIN-CONEXION.md, F3): se abre y empieza a enviar al entrar al TPV.
+  useEffect(() => {
+    dispositivo()
+      .cola.preparar()
+      .catch((e) => console.error('[tpv] No se pudo abrir la cola del ordenador:', e));
+  }, []);
+
   const botones = (
     <div className="flex shrink-0 items-center gap-2">
+      <IndicadorConexion />
       <BotonEfectivoCaja className={`${roundButton} px-4`} />
       <button type="button" onClick={() => setCerrando(true)} className={`${roundButton} px-4`}>
         <ClipboardCheck size={18} aria-hidden="true" />
@@ -196,10 +207,11 @@ export function PosPage() {
       {cerrando && <CierreJornadaModal onClose={() => setCerrando(false)} />}
 
       {!enLinea ? (
-        // F1 (SIN-CONEXION.md): el TPV abre sin red, pero todavía no cobra sin conexión (llega en F3 y F4).
+        // F3 (SIN-CONEXION.md): sin red, la venta rápida se guarda en el ordenador; mesas y barra, en F4.
         <div className="mb-4">
           <Notice kind="error">
-            Sin conexión a Internet. Puedes ver la carta, pero abrir mesas y cobrar no funcionará hasta que vuelva.
+            Sin conexión a Internet. La <strong>venta rápida</strong> sigue funcionando: se guarda en este ordenador y se envía sola
+            cuando vuelva. Mesas, barra y eventos necesitan Internet.
           </Notice>
         </div>
       ) : (
@@ -307,6 +319,9 @@ function VentaRapidaPanel({
   const [recargaUltimas, setRecargaUltimas] = useState(0);
   const chargingRef = useRef(false);
   const asegurarCaja = useAsegurarCaja();
+  const enLinea = useEnLinea();
+  const cola = useEstadoCola();
+  const { user } = useAuth();
 
   useScrollLock(sheetOpen);
   const closeDone = useCallback(() => setDone(null), []);
@@ -360,6 +375,10 @@ function VentaRapidaPanel({
   // Las promos del club piden antes el ticket del socio; las demás se añaden sin más.
   const addPromo = (p: PromoVenta) => {
     if (p.priceCents === undefined || !p.activa) return;
+    if (p.soloClub && !enLinea) {
+      setError('Las promos del club necesitan Internet para comprobar el ticket.');
+      return;
+    }
     if (p.soloClub) setPidiendoTicket(p);
     else addLine({ key: `promo:${p.id}`, kind: 'promo', id: p.id, name: p.nombre, priceCents: p.priceCents, tipo: p.tipo });
   };
@@ -402,8 +421,31 @@ function VentaRapidaPanel({
     setCharging(true);
     setError(null);
     const clientTotal = total;
-    // Se reutiliza el mismo requestId hasta que el cobro sale bien: un reintento nunca cobra dos veces.
-    const { venta, error: err } = await ventaBarra(cart.map(toItem), metodo, requestId);
+    // Sin red, o con operaciones por enviar (para no adelantarlas), la venta va a la cola del ordenador
+    // (SIN-CONEXION.md, F3). Con red, como siempre; si el cobro se corta a mitad, también va a la cola, con
+    // el mismo requestId: el servidor nunca la registra dos veces.
+    const porCola = !enLinea || cola.pendientes > 0;
+    let venta: VentaResultado | null = null;
+    let err: string | null = null;
+    let deRed = porCola;
+    if (!porCola) ({ venta, error: err, deRed } = await ventaBarra(cart.map(toItem), metodo, requestId));
+    if (!venta && deRed) {
+      if (cart.some((l) => l.ticket)) err = 'Las promos del club necesitan Internet para comprobar el ticket. Quítala o cobra cuando vuelva.';
+      else if (!user) err = 'La sesión no está disponible en este ordenador. Vuelve a entrar cuando haya Internet.';
+      else
+        ({ venta, error: err } = await guardarVentaSinConexion({
+          id: requestId,
+          metodo,
+          hechaPor: user.id,
+          lineas: cart.map((l) => ({
+            ...(l.kind === 'producto' ? { product_id: Number(l.id) } : { promo_id: l.id }),
+            ...(l.kind === 'producto' && l.pideRefresco ? { refresco_id: l.refrescoId ?? null } : {}),
+            nombre: l.name,
+            cantidad: l.qty,
+            precio_centimos: l.priceCents,
+          })),
+        }));
+    }
     chargingRef.current = false;
     setCharging(false);
     if (!venta) {

@@ -2,9 +2,25 @@
 // plataforma/app monta la implementación al arrancar (hoy, la del navegador); las pantallas usan
 // `dispositivo()` y los hooks de aquí, nunca dexie, el service worker ni window.print directamente.
 import { useEffect, useId, useSyncExternalStore } from 'react';
-import type { Dispositivo, EstadoAplicacion } from '@/plataforma/dispositivo/tipos';
+import type { Dispositivo, EstadoAplicacion, EstadoCola } from '@/plataforma/dispositivo/tipos';
 
-export type { Aplicacion, Conexion, Dispositivo, EstadoAplicacion, Impresora } from '@/plataforma/dispositivo/tipos';
+export type {
+  Aplicacion,
+  Cola,
+  Conexion,
+  Dispositivo,
+  EstadoAplicacion,
+  EstadoCola,
+  EstadoOperacion,
+  Impresora,
+  NuevaOperacion,
+  Operacion,
+  RespuestaServidor,
+  ResultadoEnvio,
+  Servidor,
+  TipoOperacion,
+} from '@/plataforma/dispositivo/tipos';
+export { referencia } from '@/plataforma/dispositivo/cola/reglas';
 
 let actual: Dispositivo | null = null;
 
@@ -38,8 +54,14 @@ export function useOcupada(ocupada: boolean) {
   }, [ocupada, clave]);
 }
 
-/** true si el ordenador dice tener red. */
+/** true si hay red y el servidor responde (F3). */
 export function useEnLinea(): boolean {
   const { conexion } = dispositivo();
   return useSyncExternalStore(conexion.suscribir, conexion.enLinea);
+}
+
+/** Estado de la cola de operaciones (pendientes, por revisar, sincronizando…), para pintarlo. */
+export function useEstadoCola(): EstadoCola {
+  const { cola } = dispositivo();
+  return useSyncExternalStore(cola.suscribir, cola.estado);
 }

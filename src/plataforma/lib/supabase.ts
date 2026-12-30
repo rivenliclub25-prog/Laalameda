@@ -14,8 +14,8 @@ function normalizeSupabaseUrl(value: string | undefined): string | undefined {
   }
 }
 
-const supabaseUrl = normalizeSupabaseUrl(import.meta.env.VITE_SUPABASE_URL);
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim().replace(/^["']|["']$/g, '');
+export const supabaseUrl = normalizeSupabaseUrl(import.meta.env.VITE_SUPABASE_URL);
+export const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim().replace(/^["']|["']$/g, '');
 
 /**
  * Si el entorno y la base de datos no casan (p. ej. en local con la URL de PRODUCCIÓN), la web no

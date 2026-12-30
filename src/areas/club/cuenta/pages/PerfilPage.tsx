@@ -16,6 +16,7 @@ import { Checkbox, ClubCard, Notice, PhoneField, SubmitButton, TextField, focusR
 import { DeleteAccountModal } from '@/areas/club/cuenta/DeleteAccountModal';
 import { useAuth, useAuthNotice } from '@/plataforma/sesion/AuthContext';
 import { signOut } from '@/areas/club/cuenta/auth';
+import { useEstadoCola } from '@/plataforma/dispositivo';
 import {
   OTRO_PREFIJO,
   PREFIJOS,
@@ -147,7 +148,17 @@ export function PerfilPage() {
     }
   };
 
+  // TPV sin conexión (SIN-CONEXION.md, F3): avisar si este ordenador tiene operaciones sin enviar.
+  const cola = useEstadoCola();
+
   const handleSignOut = async () => {
+    if (
+      cola.pendientes > 0 &&
+      !window.confirm(
+        `Este ordenador tiene ${cola.pendientes} operaciones del TPV sin enviar. Si cierras sesión, se enviarán cuando vuelva a entrar alguien del equipo en este ordenador. ¿Cerrar sesión igualmente?`
+      )
+    )
+      return;
     setSigningOut(true);
     setSignOutError(null);
     const { error } = await signOut();

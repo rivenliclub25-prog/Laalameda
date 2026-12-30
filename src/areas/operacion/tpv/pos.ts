@@ -41,6 +41,11 @@ export interface VentaResultado {
   cobrado_at: string;
   /** true si ese mismo cobro ya se había registrado (doble toque o reintento). */
   repetida: boolean;
+  /**
+   * Venta guardada en este ordenador sin conexión (SIN-CONEXION.md, F3): su referencia local
+   * «SC-0012». El número definitivo se ve en Ventas cuando llega al servidor.
+   */
+  referencia?: string;
   /** false si la cuenta sigue abierta (pago por separado con cosas aún sin cobrar). */
   cuenta_cerrada?: boolean;
   lineas: {
@@ -75,14 +80,17 @@ export async function ventaBarra(
   items: ItemPedido[],
   metodo: Metodo,
   requestId: string
-): Promise<{ venta: VentaResultado | null; error: string | null }> {
-  const { data, error } = await supabase.rpc('pos_venta_barra', {
-    p_items: items,
-    p_metodo: metodo,
-    p_client_request_id: requestId,
-  });
-  if (error) return { venta: null, error: translateTicketError(error) };
-  return { venta: data as VentaResultado, error: null };
+): Promise<{ venta: VentaResultado | null; error: string | null; deRed: boolean }> {
+  const { data, error, status } = await supabase
+    .rpc('pos_venta_barra', {
+      p_items: items,
+      p_metodo: metodo,
+      p_client_request_id: requestId,
+    })
+    .abortSignal(AbortSignal.timeout(20_000));
+  // status 0: no llegó (o no volvió) la respuesta. El TPV la guarda en la cola con este mismo id.
+  if (error) return { venta: null, error: translateTicketError(error), deRed: status === 0 };
+  return { venta: data as VentaResultado, error: null, deRed: false };
 }
 
 // ---------------------------------------------------------------------
