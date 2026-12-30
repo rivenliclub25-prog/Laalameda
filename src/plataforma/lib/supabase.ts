@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, isAuthRetryableFetchError, type Session } from '@supabase/supabase-js';
 import { publicBaseUrl } from '@/plataforma/lib/sitio';
 import { problemaDeEntorno } from '@/plataforma/lib/entornoReglas';
 
@@ -85,6 +85,24 @@ export const supabase = createClient(
     },
   }
 );
+
+/**
+ * La sesión guardada en el navegador, para cuando no hay red (SIN-CONEXION.md, F1).
+ * Si el token caduca sin red, Supabase no puede renovarlo y getSession() devuelve null aunque la sesión
+ * siga guardada. Con esto, quien ya había entrado (el camarero del TPV) sigue dentro hasta que vuelva
+ * la red; entonces Supabase la renueva sola. No da ningún permiso: la base de datos lo comprueba todo.
+ * Solo se usa si el error es de red; nunca se guardan contraseñas.
+ */
+export function sesionSinConexion(error: unknown): Session | null {
+  if (!supabaseUrl || !(isAuthRetryableFetchError(error) || !navigator.onLine)) return null;
+  try {
+    const clave = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`;
+    const guardada = JSON.parse(window.localStorage.getItem(clave) ?? 'null') as Session | null;
+    return guardada?.user?.id && guardada.access_token ? guardada : null;
+  } catch {
+    return null;
+  }
+}
 
 // Solo en local (npm run dev): permite usar `supabase` desde la consola del navegador para hacer pruebas.
 // En la web publicada no existe.

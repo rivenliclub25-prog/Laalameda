@@ -1,11 +1,42 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { consumeAuthCallback, isSupabaseConfigured, supabase } from '@/plataforma/lib/supabase';
+import { consumeAuthCallback, isSupabaseConfigured, sesionSinConexion, supabase } from '@/plataforma/lib/supabase';
+import { storageKey } from '@/plataforma/lib/entorno';
 import { translateAuthErrorCode } from '@/areas/club/cuenta/authErrors';
 import { navigate } from '@/plataforma/app/router';
 import { consumeGoogleFlag } from '@/areas/club/cuenta/auth';
 import { CAFE_GRATIS_VOLVER, consumirVueltaCafeGratis } from '@/areas/club/cafe-gratis';
 import { AuthContext, type AuthNotice } from '@/plataforma/sesion/AuthContext';
+
+/**
+ * El último rol conocido de quien entró en este navegador (SIN-CONEXION.md, F1): sin red, el TPV no
+ * puede leer el perfil y lo trataría como un cliente. Solo el id y si es admin o camarero; no da
+ * ningún permiso, porque la base de datos lo comprueba todo.
+ */
+const CLAVE_ROL = storageKey('alameda-rol-v1');
+interface RolGuardado {
+  userId: string;
+  isAdmin: boolean;
+  esCamarero: boolean;
+}
+
+function leerRolGuardado(userId: string): RolGuardado | null {
+  try {
+    const rol = JSON.parse(window.localStorage.getItem(CLAVE_ROL) ?? 'null') as RolGuardado | null;
+    return rol?.userId === userId ? rol : null;
+  } catch {
+    return null;
+  }
+}
+
+function guardarRol(rol: RolGuardado | null) {
+  try {
+    if (rol && (rol.isAdmin || rol.esCamarero)) window.localStorage.setItem(CLAVE_ROL, JSON.stringify(rol));
+    else window.localStorage.removeItem(CLAVE_ROL);
+  } catch {
+    // Sin almacenamiento: sin red, el TPV pedirá volver a entrar.
+  }
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -17,9 +48,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let active = true;
 
     // getSession espera a que el cliente procese el enlace del correo, si lo hay.
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(({ data, error }) => {
       if (!active) return;
-      setSession(data.session);
+      // Sin red y con el token caducado, la sesión guardada (SIN-CONEXION.md, F1).
+      setSession(data.session ?? (error ? sesionSinConexion(error) : null));
       setLoading(false);
 
       const callback = consumeAuthCallback();
@@ -57,8 +89,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
 
-    const { data } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      if (active) setSession(newSession);
+    const { data } = supabase.auth.onAuthStateChange((event, newSession) => {
+      if (!active) return;
+      // La primera la pone getSession() (puede ser la guardada sin red).
+      if (event === 'INITIAL_SESSION') return;
+      if (event === 'SIGNED_OUT') guardarRol(null);
+      setSession(newSession);
     });
 
     return () => {
@@ -93,8 +129,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .maybeSingle()
       .then(({ data, error }) => {
         if (!active) return;
-        // Si falla, se trata como usuario normal.
-        if (error) console.error('[club] No se pudo leer el rol:', error);
+        // Si falla (p. ej. sin red), el último rol guardado de este usuario; si no hay, usuario normal.
+        if (error) {
+          console.error('[club] No se pudo leer el rol:', error);
+          const guardado = leerRolGuardado(userId);
+          setRoleState({
+            userId,
+            isAdmin: guardado?.isAdmin === true,
+            esCamarero: guardado?.esCamarero === true,
+            privacidadPendiente: false,
+          });
+          return;
+        }
+        guardarRol({ userId, isAdmin: data?.role === 'admin', esCamarero: data?.es_camarero === true });
         setRoleState({
           userId,
           isAdmin: data?.role === 'admin',

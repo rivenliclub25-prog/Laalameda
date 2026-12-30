@@ -13,6 +13,7 @@ import { PerfilPage } from '@/areas/club/cuenta/pages/PerfilPage';
 import { useRoute } from '@/plataforma/app/router';
 import { lazyPagina } from '@/plataforma/app/lazyPagina';
 import { PaginaDiferida } from '@/plataforma/app/PaginaDiferida';
+import { dispositivo } from '@/plataforma/dispositivo';
 
 // Carga diferida (ARQUITECTURA.md, A1b): el panel, el TPV, los pedidos desde la mesa y Café gratis se descargan al entrar en ellos.
 const PanelPage = lazyPagina(() => import('@/panel/PanelPage'), 'PanelPage');
@@ -31,6 +32,12 @@ function App() {
     if (path !== '/') {
       window.scrollTo(0, 0);
     }
+  }, [path]);
+
+  // App instalable (SIN-CONEXION.md, F1): se registra al abrir el TPV; en el resto de páginas, solo si
+  // este navegador ya la tenía (el ordenador del TPV). Los clientes nunca la reciben.
+  useEffect(() => {
+    dispositivo().aplicacion.arrancar(path === '/pos');
   }, [path]);
 
   if (path === '/') {

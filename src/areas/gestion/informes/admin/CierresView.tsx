@@ -14,7 +14,7 @@ import {
 import type { AdminUser } from '@/areas/club/socios';
 import { formatEuros, formatJornada } from '@/plataforma/lib/formato';
 import { downloadCierresCsv } from '@/areas/gestion/informes/informes';
-import { printArea } from '@/plataforma/lib/imprimir';
+import { dispositivo } from '@/plataforma/dispositivo';
 
 /** Panel → Ventas → Cierres: los cierres de jornada guardados (con sus versiones), para revisar e imprimir. */
 export function CierresView({ users }: { users: AdminUser[] }) {
@@ -137,7 +137,7 @@ export function CierresView({ users }: { users: AdminUser[] }) {
                     <div className="print-area max-w-[520px]">
                       <HojaCierre jornada={c.jornada} resumen={c.resumen} cierre={c} cerradoPor={nombre(c.cerrado_por)} />
                     </div>
-                    <button type="button" onClick={printArea} className={`btn-outline-vino mt-4 ${focusRing}`}>
+                    <button type="button" onClick={() => dispositivo().impresora.area()} className={`btn-outline-vino mt-4 ${focusRing}`}>
                       <Printer size={16} aria-hidden="true" /> Imprimir
                     </button>
                   </div>

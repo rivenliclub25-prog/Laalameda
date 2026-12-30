@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useOcupada } from '@/plataforma/dispositivo';
 
 /**
  * Bloquea el desplazamiento del fondo mientras hay un menú o una ventana abierta.
@@ -57,6 +58,8 @@ function unlock() {
 }
 
 export function useScrollLock(active: boolean) {
+  // Una ventana abierta es algo a medias: «Actualizar» espera a que se cierre (SIN-CONEXION.md, F1).
+  useOcupada(active);
   useEffect(() => {
     if (!active) return;
     lock();

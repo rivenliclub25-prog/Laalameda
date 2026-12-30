@@ -37,10 +37,10 @@ const SOLO_MARCO = {
  */
 const NAVEGADOR = 'src/plataforma/dispositivo/navegador/**';
 const NO_DISPOSITIVO_DIRECTO = {
-  group: ['dexie', 'dexie/*', 'workbox-*', 'virtual:pwa-register', 'virtual:pwa-register/*'],
-  message: 'El guardado local y el service worker solo se usan desde plataforma/dispositivo (ARQUITECTURA.md, regla 7).',
+  group: ['dexie', 'dexie/*', 'workbox-*', 'virtual:pwa-register', 'virtual:pwa-register/*', '@/plataforma/lib/imprimir'],
+  message: 'El guardado local, el service worker y la impresión solo se usan desde plataforma/dispositivo (ARQUITECTURA.md, regla 7).',
 };
-const MENSAJE_CAPA = 'Las pantallas no lo usan directamente: pasa por plataforma/dispositivo o plataforma/lib/imprimir (ARQUITECTURA.md, regla 7).';
+const MENSAJE_CAPA = 'Las pantallas no lo usan directamente: pasa por plataforma/dispositivo (ARQUITECTURA.md, regla 7).';
 
 /** Prohibido entrar en otro módulo por dentro: solo por su puerta (`@/areas/club/tickets`, nunca `…/tickets/admin/…`). */
 const soloPuerta = (propio) => ({

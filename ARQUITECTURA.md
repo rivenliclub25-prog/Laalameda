@@ -116,7 +116,7 @@ src/
     sesion/         AuthContext: useAuth y los tipos de la sesión (A-D8)
     ui/             Modal, FormControls, Reveal, Placeholder, Watermark, Entorno…
     lib/            supabase, entorno, realtime, csv, xlsx, feedback, useScrollLock, formato (euros y fechas), sitio (datos fijos del bar y rutas públicas), imprimir
-    dispositivo/    (🔜 F1) capa del TPV sin conexión: tipos.ts (interfaces), cola/ (reglas puras, con pruebas), navegador/ (Dexie, service worker, impresión); regla 7
+    dispositivo/    capa del TPV sin conexión (desde F1: aplicación instalable e impresión): tipos.ts (interfaces), cola/ (reglas puras, con pruebas), navegador/ (Dexie, service worker, impresión); regla 7
   nucleo/
     catalogo/       catalog, adminCatalog (productos y categorías), promos, costes (ingredientes), recetas, ajustes; index.ts (la puerta)
   areas/
@@ -359,3 +359,4 @@ El reparto exacto de cada archivo (sobre todo `auth/` y `lib/pos.ts`) se confirm
 - **2026-11-30** — **A5b programada** en `arq-a5b-eslint`: `eslint.config.js` con un bloque `no-restricted-imports` por módulo (plataforma, núcleo y cada módulo de cada área) que vigila la sección 4: qué área puede usar a cuál, solo el marco de la web, nada del panel y solo la puerta de otro módulo. El código actual cumple todas las reglas. Probado metiendo 7 imports prohibidos a propósito (uno por regla): `lint` los marca todos con su mensaje y el uso permitido del marco no salta; se quitaron. Con A5b termina la reorganización.
 - **2026-12-02** — A5a (#57), A5b (#58) y `CLAUDE.md` (#61) mezclados y **publicados en producción con A4** (PR #62, 2026-11-30). **Reorganización terminada.** Comprobado después: Caja C1 (#69) y los cambios de Informes (#59–#72), hechos desde otras sesiones, ya siguen la estructura nueva y pasan `lint`.
 - **2026-12-30** — **Regla 7 y A-D14 (TPV sin conexión, F0):** la capa `plataforma/dispositivo` para el guardado local, la cola, el service worker y la impresión; las pantallas no la saltan y `lint` lo vigila (`eslint.config.js`). Los dos `window.print()` directos (hoja de QR del panel y `#/qr`) pasan a `imprimirPagina()` de `plataforma/lib/imprimir.ts`. Detalle en `docs/operacion/SIN-CONEXION.md`.
+- **2026-12-30** — F1 del TPV sin conexión: `plataforma/dispositivo` ya existe (`tipos.ts`, `index.ts` y `navegador/` con la app instalable, la impresión y la conexión). Las pantallas imprimen con `dispositivo().impresora`; `lint` prohíbe también importar `@/plataforma/lib/imprimir` fuera de la capa.
