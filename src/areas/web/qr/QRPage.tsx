@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Printer, ArrowLeft, Download, QrCode, FileDown } from 'lucide-react';
 import { publicBaseUrl, siteConfig } from '@/plataforma/lib/sitio';
+import { imprimirPagina } from '@/plataforma/lib/imprimir';
 
 type QRType = 'home' | 'menu' | 'reserve' | 'reviews' | 'instagram' | 'maps';
 
@@ -64,7 +65,7 @@ export function QRPage() {
   }, []);
 
   const handlePrint = () => {
-    window.print();
+    imprimirPagina();
   };
 
   const handleCopyLink = () => {

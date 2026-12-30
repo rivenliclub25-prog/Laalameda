@@ -5,6 +5,7 @@ import { Notice, SubmitButton, Switch, TextField, focusRing } from '@/plataforma
 import { Modal } from '@/plataforma/ui/Modal';
 import { reorder } from '@/nucleo/catalogo';
 import { useScrollLock } from '@/plataforma/lib/useScrollLock';
+import { imprimirPagina } from '@/plataforma/lib/imprimir';
 import { createMesa, fetchMesas, mesaQrUrl, regenerarQrMesa, updateMesa, type Mesa, type TipoMesa } from '@/areas/operacion/tpv';
 
 const iconButton = `flex h-9 w-9 items-center justify-center rounded-r-sm border border-carbon/15 bg-white text-carbon/70 transition-colors hover:border-vino hover:text-vino disabled:cursor-not-allowed disabled:opacity-30 ${focusRing}`;
@@ -283,7 +284,7 @@ function HojaQr({ mesas, onClose }: { mesas: Mesa[]; onClose: () => void }) {
       <div className="no-print sticky top-0 flex items-center justify-between gap-3 border-b border-carbon/10 bg-white px-4 py-3">
         <p className="text-sm text-carbon/70">{mesas.length === 1 ? '1 QR' : `${mesas.length} QR`} · recorta por la línea de puntos</p>
         <div className="flex gap-2">
-          <button type="button" onClick={() => window.print()} className={`btn-vino ${focusRing}`}>
+          <button type="button" onClick={imprimirPagina} className={`btn-vino ${focusRing}`}>
             <Printer size={16} aria-hidden="true" /> Imprimir
           </button>
           <button type="button" onClick={onClose} aria-label="Cerrar" className={`flex h-10 w-10 items-center justify-center rounded-full text-carbon/60 hover:bg-carbon/10 ${focusRing}`}>

@@ -29,6 +29,15 @@ export function printArea() {
   window.setTimeout(done, 1000);
 }
 
+/**
+ * Imprime la página tal cual (p. ej. la hoja de códigos QR, que ya oculta sus botones con .no-print).
+ * Las pantallas no llaman a window.print() directamente (SIN-CONEXION.md, §5.3): así, al pasar el TPV
+ * a escritorio, solo cambia este archivo.
+ */
+export function imprimirPagina() {
+  window.print();
+}
+
 function imprimirTicket(ticket: HTMLElement) {
   const root = document.documentElement;
   const altoMm = Math.ceil(ticket.getBoundingClientRect().height / PX_POR_MM) + AIRE_TICKET_MM;
