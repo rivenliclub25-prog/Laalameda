@@ -376,11 +376,14 @@ Un barril da 135 cañas (135 × 222,2 = 30.000 ml) y la web marca 0 cuando se ac
 - [ ] El IVA por defecto de cada ingrediente: confirmarlo con la gestoría.
 - [ ] Probar en PRUEBAS INV1–INV7 y Gastos (G1, G1b, efectivo de la caja) antes de publicar.
 - [ ] Corregir el Excel: precio de «Cerveza Rivera» y los repetidos «Izaguirre» y «Sipsmith».
+- [ ] **INV9: el refresco cuenta dos veces en las copas que ya lo llevan en la receta** (encontrado probando en PRUEBAS, 2026-12-30). Ejemplo: un Barceló cuya receta lleva Coca-Cola, pedido con Coca-Cola Zero, resta 1 Coca-Cola (receta) y 1 Zero (elegida); pedido sola, sigue restando la Coca-Cola; y el coste en Rentabilidad suma el refresco de la receta y el de referencia (margen más bajo de lo real). **Recomendado (opción B, pendiente de aprobar):** en una copa que pide refresco, la línea de la receta cuyo ingrediente está en la lista de refrescos no resta (resta solo el elegido) y el coste usa la receta tal cual (igual que el Excel de costes; si la receta no lleva refresco, suma el de referencia). Así da igual que se reimporte el Excel de costes. Descartada la opción A (quitar el refresco de cada receta a mano), porque al reimportar el Excel volvería. **Antes de programarla, el dueño confirma** en Rentabilidad: si el refresco de la receta es el mismo ingrediente que el de la lista (la botella pequeña) y si la cantidad es «1 ud» o va en ml (si es otro ingrediente, la regla no lo reconocería). Será una migración nueva, solo a `staging`.
 - [x] ~~¿Se mantiene la columna «Mínimo» del Excel?~~ No (2026-12-22): está vacía y la sustituye la cobertura de INV6 (aviso con menos de 5 días).
 
 ---
 
 ## Historial
+
+- **2026-12-30** — **INV9, pendiente anotado:** el refresco cuenta dos veces en las copas que ya lo llevan en la receta (stock y coste). Recomendada la opción B (la línea de refresco de la receta no resta en una copa que pide refresco; el coste usa la receta tal cual), pendiente de que el dueño confirme cómo están esas recetas. Ver «Pendientes» en §13.
 
 - **2026-12-30** — **INV9, avisos en «Refrescos de copas»** (pedido por el dueño tras probarlo): si la lista no tiene ningún refresco guardado, la ventana avisa de que el TPV no preguntará nada; el apartado «Qué copas piden refresco» enseña solo las categorías de copas (con «Ver también las demás categorías»), y si hay vinos, refrescos u otros productos marcados fuera de las copas, lo avisa con un botón para quitarlos.
 
