@@ -146,6 +146,15 @@ export interface Cola {
   exportar(): Promise<string>;
 }
 
+/**
+ * Copias de lo último que se leyó del servidor (mesas, cuentas abiertas), para trabajar sin red (F4).
+ * Si no se puede leer o guardar, no falla: devuelve null o no hace nada.
+ */
+export interface Copias {
+  leer<T>(clave: string): Promise<{ valor: T; guardada_ms: number } | null>;
+  guardar<T>(clave: string, valor: T): Promise<void>;
+}
+
 /** Cómo terminó un envío al servidor (lo devuelve quien sabe hablar con Supabase). */
 export type ResultadoEnvio =
   | { tipo: 'respuesta'; respuesta: RespuestaServidor }
@@ -163,4 +172,5 @@ export interface Dispositivo {
   impresora: Impresora;
   conexion: Conexion;
   cola: Cola;
+  copias: Copias;
 }

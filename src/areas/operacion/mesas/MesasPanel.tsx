@@ -11,8 +11,6 @@ import { playFeedback } from '@/plataforma/lib/feedback';
 import { subscribeChanges } from '@/plataforma/lib/realtime';
 import { type MenuTab } from '@/nucleo/catalogo';
 import {
-  fetchCuentasAbiertas,
-  fetchMesas,
   rondasPendientes,
   totalCuenta,
   type CuentaMesa,
@@ -23,6 +21,8 @@ import {
 import { formatEuros } from '@/plataforma/lib/formato';
 import { horaCorta, minutosDesde } from '@/areas/operacion/mesas/components/comun';
 import { CuentaView } from '@/areas/operacion/mesas/components/CuentaView';
+import { cargarMesasYCuentas } from '@/areas/operacion/mesas/sinConexion/cargar';
+import { useEnLinea, useEstadoCola } from '@/plataforma/dispositivo';
 
 const POLL_MS = 10_000;
 
@@ -45,6 +45,10 @@ export function MesasPanel({
   const [cuentas, setCuentas] = useState<CuentaMesa[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Si se enseña la copia del ordenador (sin red): la hora en que se guardó.
+  const [copiaDe, setCopiaDe] = useState<number | null>(null);
+  const enLinea = useEnLinea();
+  const cola = useEstadoCola();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const soundRef = useRef(soundOn);
@@ -53,14 +57,15 @@ export function MesasPanel({
   const knownRondas = useRef<Set<string> | null>(null);
 
   const load = useCallback(async () => {
-    const [m, c] = await Promise.all([fetchMesas(), fetchCuentasAbiertas()]);
-    setMesas(m.mesas);
-    setCuentas(c.cuentas);
-    setError(m.error ?? c.error);
+    const r = await cargarMesasYCuentas();
+    setMesas(r.mesas);
+    setCuentas(r.cuentas);
+    setError(r.error);
+    setCopiaDe(r.copiaDe);
     setLoading(false);
     setNow(Date.now());
 
-    const pendientes = new Set(c.cuentas.flatMap((cu) => rondasPendientes(cu).map((r) => r.ronda)));
+    const pendientes = new Set(r.cuentas.flatMap((cu) => rondasPendientes(cu).map((r) => r.ronda)));
     const nuevas = knownRondas.current ? [...pendientes].filter((r) => !knownRondas.current!.has(r)) : [];
     if (nuevas.length > 0) {
       playFeedback('ok', soundRef.current);
@@ -93,6 +98,11 @@ export function MesasPanel({
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [load]);
+
+  // Al cambiar la red o la cola (algo se guardó, se envió o se confirmó), se vuelve a leer.
+  useEffect(() => {
+    load();
+  }, [load, enLinea, cola.pendientes, cola.sincronizando]);
 
   const cuentaPorMesa = useMemo(() => new Map(cuentas.map((c) => [c.mesa_id, c])), [cuentas]);
   const visibles = mesas.filter((m) => m.tipo === tipo && (m.activa || cuentaPorMesa.has(m.id)));
@@ -129,6 +139,14 @@ export function MesasPanel({
           <RefreshCw size={17} />
         </button>
       </div>
+      {copiaDe !== null && (
+        <div className="mt-3">
+          <Notice kind="info">
+            Sin conexión · datos de las {new Date(copiaDe).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}. Lo que hagas se guarda en este
+            ordenador y se envía al volver Internet.
+          </Notice>
+        </div>
+      )}
       {error && (
         <div className="mt-3">
           <Notice kind="error">{error}</Notice>

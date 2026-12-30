@@ -5,6 +5,7 @@ import { Modal } from '@/plataforma/ui/Modal';
 import { ElegirRefresco, ProductPicker, TicketPromoModal, type TicketElegido } from '@/areas/operacion/tpv';
 import { nombreConRefresco, useCatalog, type MenuItem, type MenuTab, type RefrescoCopa } from '@/nucleo/catalogo';
 import { TIPOS_PROMO, newRequestId, type ItemPedido, type PromoVenta } from '@/areas/operacion/tpv';
+import type { LineaMostrada } from '@/areas/operacion/mesas/sinConexion/acciones';
 import { formatEuros } from '@/plataforma/lib/formato';
 
 // TPV, Mesas (ARQUITECTURA.md, A4c; antes dentro de MesasPanel.tsx).
@@ -50,7 +51,8 @@ export function AddLinesModal({
   catalogLoading: boolean;
   mesaNombre: string;
   onClose: () => void;
-  onConfirm: (items: ItemPedido[], requestId: string) => Promise<boolean>;
+  /** mostradas: el nombre, el precio y el tipo que vio el camarero (para trabajar sin red, F4). */
+  onConfirm: (items: ItemPedido[], requestId: string, mostradas: LineaMostrada[]) => Promise<boolean>;
 }) {
   const [draft, setDraft] = useState<Borrador[]>([]);
   const [pidiendoTicket, setPidiendoTicket] = useState<PromoVenta | null>(null);
@@ -114,7 +116,11 @@ export function AddLinesModal({
     e.preventDefault();
     if (draft.length === 0) return;
     setSaving(true);
-    const ok = await onConfirm(draft.map(borradorToItem), requestId);
+    const ok = await onConfirm(
+      draft.map(borradorToItem),
+      requestId,
+      draft.map((d) => ({ nombre: d.name, precio_centimos: d.priceCents, tipo_linea: d.kind === 'producto' ? 'producto' : (d.tipo ?? 'pack') }))
+    );
     setSaving(false);
     if (!ok) return;
   };

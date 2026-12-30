@@ -8,6 +8,7 @@ export type {
   Aplicacion,
   Cola,
   Conexion,
+  Copias,
   Dispositivo,
   EstadoAplicacion,
   EstadoCola,
