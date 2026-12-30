@@ -30,6 +30,18 @@ const SOLO_MARCO = {
   message: 'De la web solo se puede usar su marco, @/areas/web/marco (ARQUITECTURA.md, regla 5).',
 };
 
+/**
+ * TPV sin conexión (docs/operacion/SIN-CONEXION.md, §5.3): el guardado local, el service worker y la
+ * impresión van detrás de la capa plataforma/dispositivo. Solo su implementación para el navegador
+ * (dispositivo/navegador) puede usar estas librerías; al pasar a escritorio solo cambia esa carpeta.
+ */
+const NAVEGADOR = 'src/plataforma/dispositivo/navegador/**';
+const NO_DISPOSITIVO_DIRECTO = {
+  group: ['dexie', 'dexie/*', 'workbox-*', 'virtual:pwa-register', 'virtual:pwa-register/*'],
+  message: 'El guardado local y el service worker solo se usan desde plataforma/dispositivo (ARQUITECTURA.md, regla 7).',
+};
+const MENSAJE_CAPA = 'Las pantallas no lo usan directamente: pasa por plataforma/dispositivo o plataforma/lib/imprimir (ARQUITECTURA.md, regla 7).';
+
 /** Prohibido entrar en otro módulo por dentro: solo por su puerta (`@/areas/club/tickets`, nunca `…/tickets/admin/…`). */
 const soloPuerta = (propio) => ({
   group: ['@/areas/*/*/**', '@/nucleo/*/**', `!${propio}/**`],
@@ -47,12 +59,19 @@ const PROHIBIDO = {
 const bloque = (files, patterns, ignores) => ({
   files,
   ...(ignores ? { ignores } : {}),
-  rules: { 'no-restricted-imports': ['error', { patterns }] },
+  rules: { 'no-restricted-imports': ['error', { patterns: [...patterns, NO_DISPOSITIVO_DIRECTO] }] },
 });
 
 const dependencias = [
   // Plataforma (salvo plataforma/app, que es el cableado): no usa a nadie
-  bloque(['src/plataforma/**/*.{ts,tsx}'], [NO_AREAS, NO_NUCLEO, NO_PANEL], ['src/plataforma/app/**']),
+  bloque(['src/plataforma/**/*.{ts,tsx}'], [NO_AREAS, NO_NUCLEO, NO_PANEL], ['src/plataforma/app/**', NAVEGADOR]),
+  // La implementación de la capa para el navegador: igual que plataforma, pero sí puede usar dexie y el service worker
+  {
+    files: [`${NAVEGADOR}/*.{ts,tsx}`],
+    rules: { 'no-restricted-imports': ['error', { patterns: [NO_AREAS, NO_NUCLEO, NO_PANEL] }] },
+  },
+  // El cableado y el panel: pueden usar todas las áreas, pero no las librerías de la capa
+  bloque(['src/plataforma/app/**/*.{ts,tsx}', 'src/panel/**/*.{ts,tsx}'], []),
   // Núcleo: solo plataforma
   ...carpetas('src/nucleo').map((m) => bloque([`src/nucleo/${m}/**/*.{ts,tsx}`], [NO_AREAS, NO_PANEL, soloPuerta(`@/nucleo/${m}`)])),
   // Cada módulo de cada área
@@ -62,6 +81,26 @@ const dependencias = [
     )
   ),
 ];
+
+/** Ninguna pantalla imprime ni toca IndexedDB, Cache Storage o el service worker por su cuenta (SIN-CONEXION.md, §5.3). */
+const sinAccesoDirecto = {
+  files: ['src/areas/**/*.{ts,tsx}', 'src/panel/**/*.{ts,tsx}', 'src/nucleo/**/*.{ts,tsx}'],
+  rules: {
+    'no-restricted-globals': [
+      'error',
+      { name: 'print', message: MENSAJE_CAPA },
+      { name: 'indexedDB', message: MENSAJE_CAPA },
+      { name: 'caches', message: MENSAJE_CAPA },
+    ],
+    'no-restricted-properties': [
+      'error',
+      { object: 'window', property: 'print', message: MENSAJE_CAPA },
+      { object: 'window', property: 'indexedDB', message: MENSAJE_CAPA },
+      { object: 'window', property: 'caches', message: MENSAJE_CAPA },
+      { object: 'navigator', property: 'serviceWorker', message: MENSAJE_CAPA },
+    ],
+  },
+};
 
 export default tseslint.config(
   { ignores: ['dist'] },
@@ -84,5 +123,6 @@ export default tseslint.config(
       ],
     },
   },
-  ...dependencias
+  ...dependencias,
+  sinAccesoDirecto
 );

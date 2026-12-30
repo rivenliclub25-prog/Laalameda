@@ -47,6 +47,7 @@ Quien entra con Google por primera vez ve «Un último paso» (aceptar la privac
 | `ARQUITECTURA.md` | Cómo se organiza el código y dónde va cada cosa |
 | `docs/operacion/POS.md` | TPV, mesas, pedidos desde la mesa, caja |
 | `docs/operacion/EVENTOS.md` | Eventos con precio cerrado |
+| `docs/operacion/SIN-CONEXION.md` | TPV sin conexión: app instalable, cola local y sincronización |
 | `docs/gestion/RENTABILIDAD.md` | Costes, recetas y márgenes |
 | `docs/gestion/GASTOS.md` | Gastos con foto (facturas y cuentas de cobro), categorías, zonas, Respaldo y nóminas |
 | `docs/club/TICKETS.md` | Tickets de promos del club |

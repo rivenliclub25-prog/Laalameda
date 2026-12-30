@@ -99,6 +99,11 @@ El club queda por debajo de las otras tres áreas (A-D13): web, operación y ges
 **Las vigila ESLint (A5b):** `eslint.config.js` tiene un bloque `no-restricted-imports` por módulo, con estas reglas. `npm run lint` (y las «Comprobaciones» de cada PR) falla si alguien importa lo que no debe, con un mensaje que cita esta sección. Los módulos se leen de las carpetas: uno nuevo queda vigilado sin tocar la configuración. No vigila los `import()` dinámicos (solo los usan el router y el panel).
 
 6. **`plataforma/app` es el cableado:** `main.tsx`, `App.tsx` y el router pueden importar de todas las áreas para montarlas (proveedor de sesión, rutas protegidas, páginas con `lazy()`). Es la única pieza de plataforma con esa excepción.
+7. **Las pantallas no se saltan la capa del dispositivo** (A-D14, `docs/operacion/SIN-CONEXION.md` §5). El guardado local (IndexedDB, Dexie), la cola de operaciones, el service worker, Cache Storage y la impresión van detrás de `plataforma/dispositivo` (y, para imprimir, `plataforma/lib/imprimir.ts`).
+   - Solo `plataforma/dispositivo/navegador/` puede importar `dexie`, `workbox-*` o `virtual:pwa-register`.
+   - En `areas/`, `panel/` y `nucleo/` no se usa `window.print`, `indexedDB`, `caches` ni `navigator.serviceWorker`.
+   - Así, si el TPV pasa a ser una aplicación de escritorio, solo cambia la implementación de esa capa: las pantallas, las reglas de venta y la base de datos se quedan igual.
+   - **Lo vigila `npm run lint`** (`NO_DISPOSITIVO_DIRECTO` y `sinAccesoDirecto` en `eslint.config.js`).
 
 ---
 
@@ -110,7 +115,8 @@ src/
     app/            main.tsx, App.tsx, router, rutas (con carga diferida por área)
     sesion/         AuthContext: useAuth y los tipos de la sesión (A-D8)
     ui/             Modal, FormControls, Reveal, Placeholder, Watermark, Entorno…
-    lib/            supabase, entorno, realtime, csv, xlsx, feedback, useScrollLock, formato (euros y fechas), sitio (datos fijos del bar y rutas públicas)
+    lib/            supabase, entorno, realtime, csv, xlsx, feedback, useScrollLock, formato (euros y fechas), sitio (datos fijos del bar y rutas públicas), imprimir
+    dispositivo/    (🔜 F1) capa del TPV sin conexión: tipos.ts (interfaces), cola/ (reglas puras, con pruebas), navegador/ (Dexie, service worker, impresión); regla 7
   nucleo/
     catalogo/       catalog, adminCatalog (productos y categorías), promos, costes (ingredientes), recetas, ajustes; index.ts (la puerta)
   areas/
@@ -176,6 +182,7 @@ El router carga cada área con `lazy()`. Quien abre la web desde el móvil solo 
 | **Inventario** | Las existencias y sus pantallas en `gestion/inventario`; el descuento por venta, en una migración de inventario (trigger sobre las ventas). El TPV no cambia: el bar no devuelve dinero y la reposición es una baja por producto en Inventario (INV7). Gastos usa la puerta de Inventario para el editor de líneas de la entrada; Inventario no importa nada de Gastos (lee las facturas desde la base de datos) |
 | **Gastos** | `gestion/gastos`. El TPV no importa nada de gastos: «Sacar efectivo → Pagar un gasto» **navega** a `#/gasto?origen=caja`, y la función `pos_pagar_gasto_caja` crea el gasto y la salida de caja llamando a la función de caja `_caja_registrar_movimiento` (regla 2). El cierre (operación) solo suma los movimientos de caja, que son suyos |
 | **Apertura de caja** | `operacion/caja`, junto al cierre que ya existe |
+| **TPV sin conexión** | La capa técnica (guardado local, cola, sincronización, service worker, impresión) en `plataforma/dispositivo`, sin nada del bar (regla 7). Qué función llama cada operación y las pantallas, en `operacion/tpv` y `operacion/mesas`. Lo atrasado lo recibe la base de datos con una migración de operación. Detalle en `docs/operacion/SIN-CONEXION.md` |
 
 ---
 
@@ -324,6 +331,12 @@ El reparto exacto de cada archivo (sobre todo `auth/` y `lib/pos.ts`) se confirm
 - **Decisión:** operación usa la puerta del club, como ya hacían la web y gestión. El club queda por debajo de las tres áreas y nunca importa de ellas (salvo el marco de la web).
 - **Motivo:** el TPV canjea tickets de promo (buscar, escanear y canjear; canjear es una RPC, regla 2) y el cierre y los eventos muestran quién es quién (`AdminUser`). El escáner de QR, que estaba en `components/pos` y usaba `CanjearPage`, se muda a `club/tickets`: así desaparece la única flecha club → operación.
 
+#### A-D14 — La capa del dispositivo (TPV sin conexión)
+- **Estado:** 🟢 Decidida (2026-12-30)
+- **Decisión:** el guardado local, la cola, la sincronización, el service worker y la impresión van en `src/plataforma/dispositivo/`, con interfaces propias (`SIN-CONEXION.md` §5). Es técnica: no sabe nada del bar. Las pantallas nunca la saltan (regla 7, vigilada por `lint`).
+- **Motivo:** ahora el TPV es una PWA, pero más adelante puede ser una aplicación de escritorio para Windows (Tauri o Electron, por decidir). Con la capa, ese paso solo cambia su implementación (`navegador/` por otra carpeta), no las pantallas ni las reglas de venta.
+- **Descartado:** usar Dexie o `window.print` directamente desde el TPV (habría que reescribir las pantallas para pasar a escritorio).
+
 ---
 
 ## Historial
@@ -345,3 +358,4 @@ El reparto exacto de cada archivo (sobre todo `auth/` y `lib/pos.ts`) se confirm
 - **2026-11-30** — A4c mezclada (PR #56) y **probada en PRUEBAS sin problemas**: A4 cerrada. Plan de A5 aprobado (A5a documentos, A5b regla de ESLint; ensayo previo de las reglas contra el código: sin infracciones). **A5a programada** en `arq-a5a-docs`: `POS.md` y `EVENTOS.md` a `docs/operacion/`, `RENTABILIDAD.md` a `docs/gestion/`, `TICKETS.md` a `docs/club/`, `ENTORNOS.md`, `COPIAS.md` y `GUIA-EDICION.md` a `docs/equipo/` (con `git mv`); `docs/web/WEB.md` nuevo con los cambios pequeños ya hechos (Café gratis, barra de anuncio); tabla «Documentos» en `README.md` y sección en `CONTEXT.MD`.
 - **2026-11-30** — **A5b programada** en `arq-a5b-eslint`: `eslint.config.js` con un bloque `no-restricted-imports` por módulo (plataforma, núcleo y cada módulo de cada área) que vigila la sección 4: qué área puede usar a cuál, solo el marco de la web, nada del panel y solo la puerta de otro módulo. El código actual cumple todas las reglas. Probado metiendo 7 imports prohibidos a propósito (uno por regla): `lint` los marca todos con su mensaje y el uso permitido del marco no salta; se quitaron. Con A5b termina la reorganización.
 - **2026-12-02** — A5a (#57), A5b (#58) y `CLAUDE.md` (#61) mezclados y **publicados en producción con A4** (PR #62, 2026-11-30). **Reorganización terminada.** Comprobado después: Caja C1 (#69) y los cambios de Informes (#59–#72), hechos desde otras sesiones, ya siguen la estructura nueva y pasan `lint`.
+- **2026-12-30** — **Regla 7 y A-D14 (TPV sin conexión, F0):** la capa `plataforma/dispositivo` para el guardado local, la cola, el service worker y la impresión; las pantallas no la saltan y `lint` lo vigila (`eslint.config.js`). Los dos `window.print()` directos (hoja de QR del panel y `#/qr`) pasan a `imprimirPagina()` de `plataforma/lib/imprimir.ts`. Detalle en `docs/operacion/SIN-CONEXION.md`.

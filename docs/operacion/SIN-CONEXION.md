@@ -1,0 +1,320 @@
+# TPV sin conexión
+
+Especificación viva del **TPV sin conexión** (área **operación**, con la capa técnica en `src/plataforma/dispositivo/`, ver `ARQUITECTURA.md` §4 regla 7 y §6). Complementa a `CONTEXT.MD`, `docs/operacion/POS.md`, `docs/operacion/CAJA.md`, `docs/gestion/INVENTARIO.md` y `docs/equipo/ENTORNOS.md`: léelos antes.
+
+**Cómo se usa** (igual que `POS.md` y `CAJA.md`):
+
+- Las decisiones van en la sección 11, con estado 🟡 Pendiente, 🟢 Decidida o ⚪ Pospuesta.
+- No se programa ninguna fase hasta que estén 🟢 las decisiones de las que depende.
+- Cada fase: plan de archivos → aprobación → código → PR a `staging` → prueba en PRUEBAS. **Se para al final de cada fase** para que el dueño pruebe.
+- **Nada de esto va a producción por fases** (SC-D13): el cobro sin conexión se publica solo cuando estén F5 y F6.
+
+Última actualización: 2026-12-30 · Estado: **F0 (este documento y las reglas de `lint`) en curso.** F1–F6 sin empezar.
+
+---
+
+## 1. El problema
+
+Si se cae Internet en el bar, hoy el TPV deja de cobrar: todas las acciones (abrir mesa, añadir, cobrar) son llamadas a Supabase. Si además se recarga la página, ni siquiera abre.
+
+**Objetivo:** que el TPV **siga funcionando cuando se caiga Internet** y que **se sincronice solo** al volver la conexión, sin perder ni duplicar ninguna venta.
+
+- El TPV se usa en **un solo ordenador con Windows**.
+- Es una **PWA instalable** desde Edge o Chrome, con **el mismo código que la web**. No hay un segundo programa (de momento, ver §4).
+- El modo sin conexión es **solo un respaldo para las caídas**. La web y los demás módulos siguen funcionando con Internet, como ahora.
+- **VERI\*FACTU queda fuera** de este trabajo. Se hará más adelante.
+
+## 2. Qué funciona sin conexión y qué no
+
+| Sin conexión **sí** | Sin conexión **no** (botón desactivado con aviso) |
+|---|---|
+| Venta rápida | Pedidos de socios desde el móvil (aceptarlos) |
+| Abrir mesas y puestos de barra | Tickets del club (canjear) |
+| Añadir y anular líneas, servir | Membresías |
+| Imprimir la cuenta y el justificante | Eventos (sus cuentas y plazos) |
+| Cobrar una cuenta entera o por separado | Gastos, «Pagar un gasto», el panel |
+| Iniciar la caja (SC-D1) | Cerrar la jornada (§8) |
+
+El aviso dice siempre lo mismo: «Necesita Internet. Vuelve a intentarlo cuando vuelva la conexión».
+
+## 3. Cómo está hoy (comprobado en el código, 2026-12-30)
+
+- **No hay manifest ni service worker.** `public/` solo tiene `catalogo.json` (la copia de respaldo de la carta que se genera al publicar, `POS.md` D11) y las imágenes. Sin red, la app no abre al recargar.
+- **El TPV ya guarda una copia de la carta** en `localStorage` (`nucleo/catalogo/catalog.ts`, clave `alameda-catalogo-v1` con el entorno delante) y avisa de que «los cobros no funcionarán».
+- **Ya se pueden repetir sin duplicar**, porque reciben `p_client_request_id`:
+  - `pos_venta_barra` (por `orders.client_request_id`);
+  - `pos_anadir_lineas` y `_socio_pedir_ronda` (por la tabla `pos_solicitudes`);
+  - `pos_cobrar_parte` (por `sales.client_request_id`).
+- **No reciben id:**
+  - `pos_abrir_mesa`: el id de la cuenta lo crea el servidor. Si la mesa ya tiene una cuenta abierta, devuelve esa, así que repetirla no duplica; pero sin conexión el TPV no puede saber el id.
+  - `pos_cobrar_cuenta`: si la cuenta ya está pagada, devuelve la misma venta, así que tampoco cobra dos veces; pero no distingue «la cobré yo» de «la cobró otro».
+- **La jornada** sale de `_jornada_fecha()` con la hora del servidor. La función ya acepta una hora (`p_at`), pero todos la llaman sin ella: una venta enviada al día siguiente caería en otra jornada.
+- **La caja:** los disparadores `sales_exige_caja`, `orders_exige_caja` y `order_items_aceptar_exige_caja` (función `_caja_exigir_abierta`) miran la caja de la jornada **actual**. Una venta atrasada fallaría con `CAJA_NO_ABIERTA` si hoy aún no se ha iniciado la caja.
+- **El precio** lo pone la base de datos al recibir la venta, y rechaza los productos agotados (`PRODUCTO_AGOTADO`) o inactivos.
+- **El número de venta** (`sales.numero`) es único para todo el bar y lo da la base de datos: sin conexión no se puede saber.
+- **El inventario** resta una sola vez por línea al cobrar (disparador `order_items_inventario_al_cobrar`, INV4a) y nunca bloquea el cobro.
+- **Las mesas** se actualizan en tiempo real (`plataforma/lib/realtime.ts`). Al volver la red hay que pedir otra vez el estado.
+- **La sesión:** Supabase la guarda en `localStorage` con el proyecto en el nombre, así que PRUEBAS y producción ya no se mezclan. Sin red la sesión sigue en el ordenador; el token se renueva al volver la red.
+- **PRUEBAS y producción comparten dominio** (GitHub Pages): producción en `/Laalameda/` y PRUEBAS en `/Laalameda-pruebas/`. El service worker se separa solo por la ruta, pero **IndexedDB y Cache Storage son del dominio**: llevarán el entorno en el nombre, como `storageKey()` (`plataforma/lib/entorno.ts`).
+- **Imprimir:** todo pasa por `plataforma/lib/imprimir.ts`, salvo dos `window.print()` directos (la hoja de QR del panel y `#/qr`), que F0 pasa al mismo archivo.
+- **No hay herramienta de pruebas** en el proyecto (ni Vitest ni otra).
+
+## 4. Stack y evolución futura
+
+#### Lo que se usa en esta etapa
+
+| Pieza | Para qué | Versión comprobada |
+|---|---|---|
+| React, Vite, TypeScript, Supabase | Lo que ya hay | Vite 5.4, React 18.3, TS 5.6 |
+| `vite-plugin-pwa` | App instalable que abre sin red (manifest y service worker con Workbox) | 2.0 (admite Vite 3–8; pide Workbox 7.4) |
+| Dexie | Datos y cola en IndexedDB, con transacciones, índices y versiones del esquema | 4.4 (no depende de nada) |
+| Vitest | Pruebas de las reglas de la cola, sin navegador | 2.1 (la que encaja con Vite 5) |
+
+- **La impresión sigue saliendo del navegador**, como ahora (`imprimir.ts`, ticket de 80 mm).
+- **Por qué Dexie y no IndexedDB a mano o `idb`:** las tres funcionan, pero Dexie ya trae transacciones entre varias tablas, índices y migraciones del esquema; a mano habría que escribirlo y probarlo.
+- Se instala cada pieza en la fase que la usa: `vite-plugin-pwa` en F1, Dexie y Vitest en F3.
+
+#### Decisión (SC-D2, 2026-12-30)
+
+- **Ahora: PWA.** Mismo código que la web, sin instalar nada aparte, y se publica igual que la web.
+- **Más adelante: una aplicación de escritorio para Windows solo con el TPV** (Tauri o Electron, por decidir), con un guardado local más seguro (no depende de que el navegador no borre sus datos) e impresión directa en la ticketera, sin el diálogo de imprimir.
+- **El resto del software** (panel, informes, club, gastos, inventario) **seguirá necesitando Internet.** No se hará sin conexión.
+- **Motivo:** la PWA resuelve las caídas con lo que ya hay y sin un segundo programa que mantener. El escritorio solo compensa si la PWA se queda corta (borrado de datos del navegador, impresión), y pasar a él tiene que costar poco: por eso la capa de §5 existe desde el primer día.
+
+#### Lo que esto exige desde el primer día
+
+- El **guardado local, la cola, la sincronización y la impresión** van detrás de una capa propia (`src/plataforma/dispositivo/`), con interfaces claras (§5).
+- **Las pantallas nunca usan directamente** Dexie, IndexedDB, el service worker, Cache Storage ni `window.print`: siempre pasan por esa capa. **`npm run lint` lo vigila** (§5.3).
+- **Al pasar a escritorio solo cambia la implementación de la capa.** Las pantallas, las reglas de venta y la base de datos se mantienen.
+- **Las reglas de la cola** (orden, reintentos, sin duplicados) no dependen del navegador y tienen sus propias pruebas (Vitest).
+- **No se programa ahora nada de Tauri ni Electron.** Solo se deja el camino preparado.
+
+## 5. La capa `plataforma/dispositivo`
+
+### 5.1 Carpetas
+
+```
+src/plataforma/dispositivo/
+  tipos.ts        las interfaces (abajo); no importa nada
+  cola/           reglas de la cola en TypeScript puro: orden, reintentos, dependencias, sin duplicados
+                  (con sus pruebas *.test.ts en Vitest; no usa el navegador)
+  navegador/      la implementación de hoy: Dexie, service worker, navigator.locks, storage.persist(),
+                  window.print. Lo ÚNICO que puede importar dexie, workbox-* y virtual:pwa-register
+  index.ts        la puerta: tipos y el dispositivo ya montado
+```
+
+`plataforma/app` (el cableado) elige la implementación: hoy `navegador/`; con escritorio, otra carpeta (`escritorio/`) con las mismas interfaces.
+
+### 5.2 Interfaces (borrador; se cierran en F1 y F3)
+
+```ts
+/** Una operación del TPV guardada en el ordenador antes de confirmarla en pantalla. */
+interface Operacion {
+  id: string;                 // uuid creado en el ordenador: el mismo en cada reintento
+  tipo: TipoOperacion;        // 'abrir_caja' | 'venta_rapida' | 'abrir_mesa' | 'anadir' | 'anular' | 'servir'
+                              // | 'cuenta_impresa' | 'cobrar_cuenta' | 'cobrar_parte'
+  datos: unknown;             // lo que necesita la función de la base de datos
+  hechaAt: string;            // hora real del ordenador (ISO)
+  camareroId: string;         // quién la hizo
+  mostrado: unknown;          // nombres y precios que vio el camarero (para revisar diferencias)
+  dependeDe?: string[];       // p. ej. cobrar una cuenta abierta sin conexión depende de 'abrir_mesa'
+  referenciaLocal?: string;   // «SC-0012» en el justificante (SC-D9)
+}
+
+type EstadoOperacion = 'pendiente' | 'enviando' | 'aplicada' | 'por_revisar' | 'rechazada';
+
+interface AlmacenLocal {
+  leer<T>(clave: ClaveCopia): Promise<T | null>;      // carta, mesas, cuentas abiertas, caja
+  guardar<T>(clave: ClaveCopia, valor: T): Promise<void>;
+  persistente(): Promise<boolean>;                    // pide almacenamiento persistente
+}
+
+interface ColaOperaciones {
+  encolar(op: Operacion): Promise<void>;             // falla si no se puede guardar: la venta NO se da por hecha
+  pendientes(): Promise<OperacionGuardada[]>;
+  marcar(id: string, estado: EstadoOperacion, resultado?: unknown): Promise<void>;
+  exportar(): Promise<Blob>;                         // copia de seguridad (JSON)
+  alCambiar(fn: () => void): () => void;
+}
+
+interface Conexion {
+  estado(): 'en_linea' | 'sin_conexion' | 'comprobando';
+  comprobar(): Promise<boolean>;                     // ping corto a Supabase, no navigator.onLine
+  alCambiar(fn: () => void): () => void;
+}
+
+interface Sincronizador {
+  arrancar(enviar: (op: Operacion) => Promise<RespuestaServidor>): void;  // solo sincroniza una pestaña
+  reintentar(id?: string): void;
+  estado(): { pendientes: number; porRevisar: number; enviando: boolean };
+}
+
+interface Impresora {
+  ticket(elemento: HTMLElement): void;               // justificante y cuenta (80 mm)
+  hoja(): void;                                      // cierre, evento, hoja de QR
+}
+
+interface Aplicacion {
+  hayVersionNueva(): boolean;
+  actualizarCuandoSePueda(): void;                   // nunca a mitad de una venta ni con pendientes
+  instalable(): boolean;
+  instalar(): Promise<void>;
+}
+```
+
+**Quién usa qué:**
+- **`operacion/tpv`** decide qué función de la base de datos llama cada `tipo` (el «enviar» del sincronizador) y crea las operaciones. Las reglas de venta se quedan en operación.
+- **La capa** no sabe nada del bar: guarda, ordena, reintenta, imprime.
+- **`nucleo/catalogo`** guarda su copia de la carta por `AlmacenLocal` desde F3 (hoy usa `localStorage`).
+
+### 5.3 Lo que vigila `lint` (desde F0)
+
+En `eslint.config.js`:
+
+- **Importar `dexie`, `workbox-*` o `virtual:pwa-register`** da error en todo `src/` salvo en `src/plataforma/dispositivo/navegador/`.
+- **Usar `window.print`, `indexedDB`, `navigator.serviceWorker` o `caches`** da error en `src/areas/**`, `src/panel/**` y `src/nucleo/**`. La única pieza que los usa es la capa (y, hasta F1, `plataforma/lib/imprimir.ts`, que pasa a ella).
+
+### 5.4 Qué cambiaría al pasar a escritorio
+
+| Pieza | PWA (hoy) | Escritorio (más adelante) |
+|---|---|---|
+| Guardado local y cola | Dexie (IndexedDB) | Archivo o SQLite del programa |
+| Abrir sin red | Service worker | El programa ya trae el código |
+| Una sola pestaña | `navigator.locks` | No hace falta (una ventana) |
+| Imprimir | `window.print` con la hoja de 80 mm | Directo a la ticketera, sin diálogo |
+| Versiones nuevas | El service worker avisa | El instalador del programa |
+| **No cambia** | Pantallas, reglas de venta, `cola/` y sus pruebas, base de datos | |
+
+## 6. La cola de operaciones
+
+1. **Todo el TPV pasa por la cola, también con red** (SC-D3). Con red se envía al momento y la pantalla espera la respuesta, como hoy; sin red se queda guardada. Así hay un solo camino y se prueba cada día.
+2. **Guardar antes de confirmar.** La operación se guarda en IndexedDB (con id, hora real, camarero y lo que se mostró) **antes** de la pantalla verde. Si no se puede guardar, avisa «No se ha podido guardar en este ordenador» y la venta **no** se da por hecha.
+3. **En orden.** Se envían en el orden en que se hicieron. Una operación que depende de otra (cobrar una mesa abierta sin conexión) espera a que la otra esté aplicada.
+4. **Reintentos** con espera creciente (1 s, 2 s, 5 s, 15 s, 30 s, 60 s…). **Solo sale de la cola cuando el servidor confirma.**
+5. **Mismo id en cada reintento.** Si se corta la red a mitad de un cobro, el reintento usa el mismo id y la base de datos devuelve lo que ya hizo (§7).
+6. **Errores:** un error de red o de sesión → se reintenta. Un error de negocio (p. ej. «la mesa ya está cobrada») → la operación queda «por revisar» y **no bloquea** las que no dependen de ella.
+7. **Conexión real:** `navigator.onLine` no basta. Se hace un ping corto a Supabase (con tiempo máximo) al arrancar, cada cierto tiempo sin conexión y antes de enviar.
+8. **Una sola pestaña sincroniza** (`navigator.locks`). Las demás ven el mismo estado.
+9. **Almacenamiento persistente:** se pide al navegador (`navigator.storage.persist()`). Si lo niega, sale un aviso en «Pendientes».
+10. **Sesión:** si el token caduca sin red, el camarero sigue trabajando con la sesión guardada. Al volver la red se renueva; si no se puede (contraseña cambiada, sesión cerrada), la cola espera y el TPV pide volver a entrar. **Nunca se guardan contraseñas.**
+11. **Quién la hizo** (SC-D8): cada operación lleva el camarero que la hizo; si la envía otro (porque entró otro al volver la red), la base de datos guarda los dos.
+
+## 7. Base de datos (F2)
+
+Solo migraciones nuevas (`…_operacion_tpv_sin_conexion…sql`). **Se añade antes de quitar:** las funciones de hoy siguen igual para el TPV publicado.
+
+- **Tabla `pos_operaciones`:** id (el del ordenador), tipo, camarero que la hizo, quién la envió, hora real, hora de llegada, jornada, estado (`aplicada`, `por_revisar`, `rechazada`), resultado y motivo. **Cualquier operación repetida devuelve el mismo resultado sin hacer nada.**
+- **Función de entrada `pos_sincronizar(p_operacion jsonb)`:** solo camarero o admin. Reparte cada operación a la lógica de siempre, pero con **la hora y la jornada del cobro**, y le dice a los disparadores de caja **qué jornada comprobar** (la de la operación, no la de hoy).
+- **Abrir mesa con el id del ordenador** y **cobrar cuenta con su id** (versiones nuevas).
+- **Precio cobrado sin conexión** (SC-D4): se respeta el que vio el camarero; en `order_items` se guarda también el de la carta y se marca «precio distinto». Igual con «agotado o inactivo al recibirlo». Solo para camareros y admins.
+- **Límites a la hora** (SC-D5): se aceptan hasta 72 h atrás y 5 min adelante de la hora del servidor. Fuera de eso se registra con la hora de llegada y se marca «hora sospechosa».
+- **Una venta cobrada nunca se pierde:** si no se puede registrar de forma normal, queda en `pos_operaciones` como `por_revisar`, con todos sus datos, para el admin.
+- **La venta** guarda su hora real y la de llegada.
+- **El inventario** no cambia: resta una vez por línea al poner la venta y nunca bloquea el cobro (INV4a).
+- **Pruebas** en el Postgres local con todas las migraciones reales (como INV9).
+
+## 8. Caja
+
+- **Iniciar la caja sin Internet** (SC-D1): se permite. Es la primera operación de la cola, con su hora real; llega antes que las ventas, así que la caja de esa jornada ya existe cuando llegan.
+- **No se puede cerrar la jornada desde el TPV con operaciones pendientes:** «Cerrar jornada» se desactiva con «Hay N operaciones por enviar».
+- **Si un admin cierra desde otro dispositivo** con operaciones pendientes en el TPV (SC-D6): se deja, y el TPV avisa. Lo que llega después se trata como abajo.
+- **Una venta que llega a una jornada ya cerrada** (SC-D7): se registra en su jornada; **el cierre guardado no cambia** (los cierres son inmutables) y aparece en «Por revisar» y en el cierre como «+X € llegaron después del cierre». Si hace falta, el admin cierra otra vez.
+
+## 9. Mesas y conflictos (SC-D10)
+
+**Nunca se cobra ni se borra nada automáticamente para resolver un conflicto.**
+
+- **El TPV abre sin conexión una mesa que en el servidor ya tiene cuenta** (p. ej. la abrió un socio pidiendo desde el móvil): las líneas del TPV se juntan con esa cuenta y la cuenta local pasa a apuntar a la del servidor.
+- **El TPV cobra entera sin conexión una cuenta que en el servidor tiene más líneas** (una ronda del socio que el TPV no veía): se cobran **solo las líneas que veía el TPV** (como un cobro por separado), el resto queda abierto y la mesa sale en «Por revisar».
+- **La cuenta ya estaba cobrada o cancelada en el servidor:** la operación queda «por revisar» con su importe; no se cobra dos veces.
+- **Anular o servir una línea que ya no existe:** «por revisar», sin bloquear lo demás.
+
+## 10. Pantalla
+
+- **Indicador siempre visible** en el TPV: «En línea», «Sin conexión · 3 por enviar», «Sincronizando…» o «1 por revisar».
+- **«Pendientes»:** lista de operaciones con su estado y motivo, botón «Reintentar» y «Exportar copia» (archivo JSON para guardar en un USB si algo va mal).
+- **Cerrar sesión con operaciones por enviar:** aviso antes («Hay N operaciones sin enviar. Si cierras sesión, se enviarán cuando vuelva a entrar alguien en este ordenador»).
+- **Justificante sin conexión:** lleva la referencia local «SC-0012» (SC-D9). El número definitivo se ve después en Ventas.
+- **Panel → Ventas → «Por revisar»** (admin): precios distintos, horas sospechosas, ventas después del cierre y conflictos de mesas, con «Revisado».
+- **Versión nueva:** «Hay una versión nueva · Actualizar». Solo se aplica cuando no hay una venta a medias ni operaciones por enviar.
+
+## 11. Decisiones
+
+| Id | Decisión | Estado |
+|---|---|---|
+| SC-D1 | Se puede iniciar la caja sin Internet; va la primera en la cola | 🟢 2026-12-30 |
+| SC-D2 | PWA ahora; escritorio (Tauri o Electron) más adelante solo para el TPV; el resto siempre con Internet (§4) | 🟢 2026-12-30 |
+| SC-D3 | Todo el TPV pasa por la cola, también con red | 🟢 2026-12-30 |
+| SC-D4 | Se respeta el precio cobrado sin conexión (y el producto agotado o inactivo), marcado para revisar | 🟢 2026-12-30 |
+| SC-D5 | Hora del ordenador aceptada entre 72 h atrás y 5 min adelante; fuera, hora de llegada y «hora sospechosa» | 🟢 2026-12-30 |
+| SC-D6 | Si el admin cierra desde otro dispositivo con pendientes en el TPV, se deja con aviso | 🟢 2026-12-30 |
+| SC-D7 | Venta que llega a una jornada cerrada: se registra en su jornada, el cierre no cambia, «Por revisar» y «+X € después del cierre» | 🟢 2026-12-30 |
+| SC-D8 | La venta queda a nombre de quien la hizo; se guarda también quién la envió | 🟢 2026-12-30 |
+| SC-D9 | Referencia local del justificante: «SC-0012» (correlativo del ordenador) | 🟢 2026-12-30 |
+| SC-D10 | Conflictos de mesas según §9: juntar con la cuenta del servidor; cobrar solo lo que veía el TPV; nunca cobrar ni borrar solo | 🟢 2026-12-30 |
+| SC-D11 | Pruebas de la cola con Vitest y `npm test` en la comprobación de GitHub, desde F3 | 🟢 2026-12-30 |
+| SC-D12 | `lint` vigila la capa en todas las pantallas (`areas`, `panel` y `nucleo`), no solo el TPV | 🟢 2026-12-30 |
+| SC-D13 | Todo solo a `staging` hasta F6, incluida F1 | 🟢 2026-12-30 |
+| SC-D14 | Escritorio: Tauri o Electron | ⚪ Pospuesta |
+| SC-D15 | Cuánto tiempo se guardan en el ordenador las operaciones ya aplicadas (propuesta: 30 días, para poder exportarlas) | 🟡 Pendiente (F3) |
+| SC-D16 | Cobro con tarjeta sin conexión: depende de si el datáfono funciona sin Internet | 🟡 Pendiente (comprobar en el bar) |
+
+## 12. Riesgos
+
+- **El datáfono.** Si también necesita Internet, sin conexión solo se podrá cobrar en efectivo (SC-D16).
+- **Borrado de los datos del navegador** (limpieza de Edge, «borrar historial»): se perdería lo pendiente. Mitigación: almacenamiento persistente, «Exportar copia» y la guía del camarero. Es la razón principal para pasar a escritorio algún día.
+- **La sesión no se puede renovar** al volver la red: la cola espera hasta que alguien vuelva a entrar.
+- **Hora del ordenador mal puesta:** límites de SC-D5 y marca «hora sospechosa».
+- **Precio o carta cambiados durante el corte:** se respeta lo cobrado y se marca (SC-D4).
+- **Dos pestañas o dos ventanas** del TPV: solo una sincroniza (`navigator.locks`).
+- **Una versión nueva a mitad de servicio:** solo se aplica sin venta a medias ni pendientes.
+- **PRUEBAS y producción en el mismo dominio:** IndexedDB y cachés con el entorno en el nombre; el service worker, separado por la ruta.
+
+## 13. Casos de prueba
+
+**Pruebas mínimas (del encargo):**
+1. Cortar la red **antes, durante y después** de cobrar: siempre queda **una sola venta**.
+2. Cerrar la app y **reiniciar el ordenador** con ventas pendientes: siguen ahí y se envían.
+3. Vender a las **23:00 sin red** y sincronizar **al día siguiente**: hora, jornada, precio y caja correctos.
+4. **Cambiar un precio o agotar un producto** durante el corte.
+5. **Abrir una mesa, añadir, cobrar una parte y luego el resto**, todo sin red.
+6. Una operación **rechazada no bloquea** las ventas que no dependen de ella.
+7. **Repetir toda la cola dos veces:** no se duplica nada, tampoco el inventario.
+
+**Además:**
+- Iniciar la caja sin red y vender: al volver la red, la caja y las ventas caen en la misma jornada.
+- Venta que llega a una jornada ya cerrada desde otro dispositivo: sale en «Por revisar» y en el cierre.
+- Socio que pide desde el móvil en una mesa que el TPV abrió o cobró sin red (§9).
+- Dos pestañas abiertas: una sola sincroniza y no hay duplicados.
+- Recargar sin red: abre el TPV con la carta guardada.
+- Versión nueva publicada con ventas pendientes: no recarga ni borra nada.
+- PRUEBAS y producción en el mismo navegador: no se ven las colas la una a la otra.
+- Hora del ordenador adelantada un día: «hora sospechosa».
+- `npm run lint` falla si una pantalla usa `window.print` o importa `dexie`.
+
+## 14. Fases
+
+| Fase | Qué | Archivos principales |
+|---|---|---|
+| **F0** 🟡 | Este documento; reglas de `lint` de la capa; los dos `window.print()` directos pasan a `imprimir.ts` | `docs/operacion/SIN-CONEXION.md`, `ARQUITECTURA.md`, `eslint.config.js`, `plataforma/lib/imprimir.ts` |
+| F1 | App instalable que abre sin red (todavía no cobra sin conexión): manifest, iconos, service worker con todo el código (también lo de carga diferida), cachés por entorno, versión nueva sin recargar a mitad de venta; `Impresora` y `Aplicacion` | `vite.config.ts`, `plataforma/dispositivo/{tipos,index}.ts`, `dispositivo/navegador/{aplicacion,impresora}.ts`, `plataforma/app` |
+| F2 | Base de datos preparada para operaciones atrasadas (§7) | `supabase/migrations/…_operacion_tpv_sin_conexion.sql` |
+| F3 | Cola local y venta rápida sin conexión; justificante «SC-»; indicador | `dispositivo/cola/` (+ pruebas), `dispositivo/navegador/{almacen,conexion,sincronizador}.ts`, `operacion/tpv/sincronizar.ts`, `package.json` (Dexie, Vitest) |
+| F4 | Mesas y puestos de barra sin conexión; botones que necesitan Internet desactivados | `operacion/mesas`, `operacion/tpv` |
+| F5 | Caja (iniciar sin red, no cerrar con pendientes), conflictos, «Pendientes» y «Por revisar» | `operacion/caja`, `operacion/tpv`, `gestion/informes` |
+| F6 | Prueba completa en PRUEBAS y guía corta para el camarero | Guía del camarero, este documento |
+
+**No se publica en producción cobrar sin conexión hasta terminar F5 y F6** (SC-D13).
+
+## 15. Pospuesto
+
+- **Aplicación de escritorio** (Tauri o Electron, SC-D14), con guardado local más seguro e impresión directa en la ticketera.
+- **VERI\*FACTU.**
+- **El resto del software sin conexión** (panel, informes, club, gastos, inventario, eventos): no se hará.
+- **Pedidos de socios sin conexión:** el móvil del socio necesita Internet siempre.
+
+---
+
+## Historial
+
+- **2026-12-30** — **F0.** Encargo del dueño (TPV sin conexión y el stack con capa propia) revisado contra el código (§3): confirmado que no hay service worker, qué funciones ya reciben id, la jornada y la caja con la hora del servidor, el precio y los agotados, y que PRUEBAS y producción comparten dominio (con IndexedDB y cachés del dominio). Plan de F0–F6 y decisiones SC-D1 a SC-D13 aprobados con las recomendaciones. Documento creado; reglas de `lint` de la capa (§5.3) en `eslint.config.js`; los dos `window.print()` directos pasan a `imprimirPagina()` de `plataforma/lib/imprimir.ts`. Rama `tpv-sin-conexion`, PR a `staging`.
