@@ -8,7 +8,7 @@ Especificación viva del módulo **Gastos** (área **gestión**, `src/areas/gest
 - No se programa ninguna fase hasta que estén 🟢 las decisiones de las que depende.
 - Cada fase: plan de archivos → aprobación → código → prueba en PRUEBAS → producción con aprobación.
 
-Última actualización: 2026-12-26 · Estado: **G1 (con C2 de `CAJA.md`), G1b y el pago con efectivo de la caja desde el formulario y el panel, en `staging`** (#77–#79, reaplicados con #85), pendientes de probar en PRUEBAS. **Nada en producción:** se publica junto con Inventario (`INVENTARIO.md`, INV-D34) cuando el equipo lo decida. Pendiente: G1c (copia de las fotos).
+Última actualización: 2026-12-30 · Estado: **G1 (con C2 de `CAJA.md`), G1b, el pago con efectivo de la caja y G2a (factura rápida) en `staging`**, pendientes de probar en PRUEBAS. **Nada en producción:** se publica junto con Inventario (`INVENTARIO.md`, INV-D34) cuando el equipo lo decida. Pendiente: G1c (copia de las fotos).
 
 > **Datos reales fuera del repositorio (R-D13).** El repositorio es público. Los documentos de gasto, los importes, el personal y las nóminas viven solo en Supabase (tablas solo para admin y un bucket privado). En este documento solo hay ejemplos inventados.
 
@@ -116,11 +116,26 @@ Las zonas son **donde se produce o se usa**, no donde se sienta el cliente. La t
 
 ## 6. Cómo funcionará
 
-### Registrar un gasto (móvil del camarero o del admin)
+### Factura rápida (G2a, lo que se abre por defecto en `#/gasto`)
+
+La factura que llega con la mercancía, ya repartida y con lo que toque sumado al inventario, en una pantalla y con un solo botón (G-D20). Se abre también desde el TPV («Pagar un gasto», con «Efectivo de la caja» ya elegido).
+
+1. **📷 Foto de la factura** (obligatoria).
+2. **Proveedor** (de la lista o uno nuevo, con CIF opcional), **nº de factura** (obligatorio, G-D19) y **fecha** (hoy).
+3. **Líneas**, una por producto: **producto**, **categoría** y **zona** (sale sola, se puede cambiar), **valor** (el total de la línea) y, en las de Mercancía, **«Sumar al inventario»** con el ingrediente y la cantidad («3 cajas + 5»). Un ingrediente no puede ir en dos líneas. Hasta 30 líneas.
+4. **¿Los valores llevan IVA?** Sí / No. Con «No», el **IVA total de la factura** (0 vale).
+5. **¿Cómo se pagó?**
+6. **Total**, calculado (suma de las líneas + IVA aparte): «Comprueba que coincide con el total de la factura». **Guardar.**
+
+**Centro y subcentro** (G-D21): el centro es la zona (Barra, Cocina, General; Personal solo admin); el subcentro, el tipo y la categoría (Mercancía → Refrescos). No hay otra clasificación.
+
+«Otro tipo de gasto» abre el formulario de abajo (cuenta de cobro de un DJ, Respaldo…).
+
+### Otro tipo de gasto (formulario de siempre)
 
 1. **📷 Foto** (obligatoria; abre la cámara trasera) y **¿qué es?**: Factura · Cuenta de cobro.
 2. **¿En qué se ha gastado?** Botones grandes con las categorías, una o varias. La zona sale sola.
-3. **Proveedor o quién cobra** (se autocompleta), **fecha** (hoy por defecto) y **total**.
+3. **Proveedor o quién cobra** (se autocompleta), **nº de factura** (obligatorio en las facturas, G-D19), **fecha** (hoy por defecto) y **total**.
 4. **¿Cómo se pagó?** Efectivo de la caja · Tarjeta · Transferencia · Domiciliación · Efectivo (fuera de la caja) · Pendiente de pagar. *«Efectivo de la caja» crea también la salida de caja (como desde el TPV, abajo) y solo vale con la fecha de hoy: la salida se apunta en la jornada abierta.*
 5. **Guardar.** Aviso si parece repetido (mismo proveedor, fecha y total).
 
@@ -258,6 +273,17 @@ Lista de **personal**, solo para el admin:
 | G-D17 | **Personal registrado** en una lista propia (nombre, zona, al mes o por hora, importe). La nómina se calcula desde ahí |
 | G-D18 | **Inventario:** solo documentado (§8); se hará en su propio módulo |
 
+### 🟢 Decididas (2026-12-30, dueño): G2a, factura rápida
+
+| Id | Decisión |
+|---|---|
+| G-D19 | **Nº de factura obligatorio** en toda factura nueva (formulario, factura rápida y TPV), comprobado por la base de datos (`GASTO_SIN_NUMERO`); al corregir una factura no se puede dejar vacío. Las antiguas sin número siguen valiendo (se ven, se reparten y se pagan). La cuenta de cobro y la nómina no lo piden. En un ticket del súper, el número del ticket |
+| G-D20 | **Factura rápida por defecto en `#/gasto`:** una línea por producto con categoría, zona y valor; total calculado; un solo botón. La guarda `registrar_factura_rapida` en una transacción (gasto, salida de caja si toca, reparto completo y entrada): si algo falla, no queda nada |
+| G-D21 | **Centro = zona; subcentro = tipo y categoría.** Sin clasificación nueva |
+| G-D22 | **IVA:** las líneas del gasto suman el total con IVA. Con «sin IVA», el IVA de la factura se reparte en proporción al valor de cada línea (céntimos sobrantes a la mayor) y la entrada recibe el valor sin IVA. Con «con IVA», la entrada recibe el valor con IVA; si el ingrediente no tiene IVA por defecto, suma stock sin cambiar el precio y avisa |
+| G-D23 | **La mercancía siempre llega con su factura:** la factura rápida solo registra facturas; «Sumar al inventario» solo en Mercancía (consumibles y menaje, por ahora no dejan stock). El enlace con el ingrediente vive en `entrada_lineas`, no en `gasto_lineas` (INV-D15) |
+| G-D24 | **El camarero** registra la factura rápida igual que el admin, sin Respaldo, nóminas ni zona Personal, y sin recibir costes de ingredientes. Cambiar un reparto ya guardado, solo el admin (INV-D44) |
+
 ### Pospuestas
 
 | Id | Tema |
@@ -334,7 +360,7 @@ La copia nocturna (`COPIAS.md`) vuelca **solo la base de datos**: las fotos de S
 | **G1** Registro y caja · 🟡 en PRUEBAS (#77, #79) | Tablas, categorías y zonas de partida, bucket privado, `registrar_gasto`, formulario con foto (factura / cuenta de cobro), Panel → Gastos (lista, detalle, repartir, pagar, anular, resumen, Excel), C2 de Caja y pagar con efectivo de la caja desde el formulario y el panel | — | Las pruebas de PRUEBAS |
 | **G1b** Personal y nóminas · 🟡 en PRUEBAS (#78) | Lista de personal, nómina al mes o por hora, recibo sin miniatura | G1 | Una nómina por horas calcula bien y un camarero no la ve |
 | **G1c** Copia de las fotos | Usuario de copias y workflow nocturno | G1 | Una foto nueva aparece cifrada en `Laalameda-facturas` a la mañana siguiente |
-| **G2** Artículos y precios | Catálogo ampliado (consumibles, menaje). **El precio desde la factura ya lo hace la entrada de Inventario (INV5a)** | G1 | — |
+| **G2** Artículos y precios | **G2a ✅ en PRUEBAS:** factura rápida con reparto y entrada (G-D19 a G-D24). Pendiente: leer la foto automáticamente (la pantalla ya acepta un borrador), catálogo ampliado (consumibles, menaje) | G1 | — |
 | **G3** Fijos | «Repetir del mes pasado» y aviso de los fijos que faltan este mes | G1 | — |
 | **G4** Beneficio real | Ventas − coste de lo vendido − gastos del bar, por mes y por zona, con el Respaldo aparte | G1, (mejor con R4 de `RENTABILIDAD.md` e Inventario) | El beneficio de un mes cuadra con un cálculo a mano |
 
@@ -344,6 +370,7 @@ La copia nocturna (`COPIAS.md`) vuelca **solo la base de datos**: las fotos de S
 
 ## Historial
 
+- **2026-12-30** — **G2a programada** (rama `gastos-rapido`, PR solo a `staging`). Migraciones `20261231130000_gestion_gastos_numero_factura.sql` (`_gasto_crear` y `admin_corregir_gasto` con `GASTO_SIN_NUMERO`) y `20261231140000_gestion_gastos_factura_rapida.sql` (`registrar_factura_rapida`: comprueba las líneas, calcula el total, reparte el IVA, crea el gasto con `_gasto_crear` o `pos_pagar_gasto_caja`, guarda el reparto con `_gasto_guardar_lineas` y la entrada con `inventario_entrada_con_factura`, todo en una transacción; doble toque = un gasto, una entrada y una salida). Web: `components/FacturaRapida.tsx` (por defecto en `#/gasto`, acepta un borrador), `factura.ts` (reparto del IVA), «Otro tipo de gasto» con el formulario de siempre y el nº de factura visible y obligatorio. 315 comprobaciones en Postgres local (48 nuevas: las 11 pruebas del encargo y más).
 - **2026-12-26** — **Cambios por Inventario (INV5a y INV5b, solo en `staging`, PR #108 y #111).** Migraciones `20261228130000_gestion_gastos_con_entrada.sql` (`_gasto_json` con `es_mercancia` y `entradas`) y `20261229120000_gestion_gastos_reparto_personal.sql` (`gastos_por_repartir()` y `repartir_gasto()` para el camarero). En `#/gasto`: importe por categoría, mercancía dentro de la factura (factura y después entrada, con reintento) y «Por repartir». En Panel → Gastos: marca y filtro «Con entrada / Sin entrada», «Sumar al inventario» y aviso al anular una factura con entrada. Las tablas de Gastos no cambian.
 - **2026-12-03** — **Pagar con el efectivo de la caja desde el formulario y desde el panel** (rama `gastos-caja-formulario`, pedido por el dueño). Ejemplo: se inicia la caja con 120 €, se paga Mercadona con 20 € de la caja desde `#/gasto` y el cierre espera 100 € y muestra «Gasto: Mercadona −20,00 €». Migración `20261203150000_gestion_gastos_caja_fecha.sql`: `pos_pagar_gasto_caja` exige la fecha de la jornada (o la de hoy) y `admin_pagar_gasto_caja` paga un pendiente con la caja. La hoja de un cierre guardado (impresa y Panel → Ventas → Cierres) lista los movimientos hasta la hora del cierre, con quién los hizo.
 - **2026-12-03** — **G1b programada** (rama `gastos-g1b`). El dueño aprobó: nota obligatoria si el importe no coincide con el calculado; una segunda nómina de la misma persona y mes avisa y se puede guardar igualmente (anticipo y resto); el «mes» es el trabajado y la «fecha», la del pago. Panel → Gastos → «Personal y nóminas»: alta, edición y baja, y «Registrar nómina» con la foto del recibo (sin miniatura en la lista ni vista previa; en la ficha, solo el enlace). El selector de fotos pasa a `components/SelectorArchivos.tsx`, compartido por los dos formularios. Probado en local con PGlite: 42 h × 9,50 € = 399,00 €, ajuste sin nota, nómina repetida, sin foto, camarero sin acceso, de baja, y que los nombres del personal no salen en el autocompletado del camarero.

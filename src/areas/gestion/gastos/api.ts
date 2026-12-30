@@ -1,6 +1,6 @@
 import { supabase } from '@/plataforma/lib/supabase';
 import { translateTicketError, ticketErrorCode } from '@/plataforma/lib/ticketErrors';
-import type { DatosGasto, DatosNomina, FormaPago, Gasto, GastoDeHoy, GastoPorRepartir, OpcionesGasto, Persona, Proveedor, Zona, ZonaPersonal } from '@/areas/gestion/gastos/types';
+import type { DatosFacturaRapida, DatosGasto, DatosNomina, FormaPago, Gasto, GastoDeHoy, GastoPorRepartir, OpcionesGasto, Persona, Proveedor, Zona, ResultadoFacturaRapida, ZonaPersonal } from '@/areas/gestion/gastos/types';
 
 // Llamadas de Gastos (docs/gestion/GASTOS.md). Funciones de 20261202150000_gestion_gastos.sql y
 // 20261202170000_gestion_gastos_caja.sql. Las fotos van al bucket privado «facturas».
@@ -181,3 +181,12 @@ export async function enlacesTemporales(rutas: string[], segundos = 3600): Promi
   for (const d of data) if (d.path && d.signedUrl) out[d.path] = d.signedUrl;
   return out;
 }
+
+/** Factura rápida (G2a): gasto + reparto + entrada de mercancía (y salida de caja), en una sola transacción. */
+export const registrarFacturaRapida = (id: string, datos: DatosFacturaRapida, rutas: string[], entradaId: string) =>
+  rpc<ResultadoFacturaRapida>('registrar_factura_rapida', {
+    p_id: id,
+    p_datos: datos,
+    p_archivos: rutas.map((ruta) => ({ ruta })),
+    p_entrada_id: entradaId,
+  });

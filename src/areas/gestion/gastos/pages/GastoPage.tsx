@@ -7,6 +7,7 @@ import { getHashParams, navigate, routeHref } from '@/plataforma/app/router';
 import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { fetchMisGastosHoy, fetchOpcionesGasto } from '@/areas/gestion/gastos/api';
 import { FormularioGasto, type GastoGuardado } from '@/areas/gestion/gastos/components/FormularioGasto';
+import { FacturaRapida } from '@/areas/gestion/gastos/components/FacturaRapida';
 import { PorRepartir } from '@/areas/gestion/gastos/components/PorRepartir';
 import { ResumenEntrada } from '@/areas/gestion/inventario';
 import { MisGastosHoy } from '@/areas/gestion/gastos/components/MisGastosHoy';
@@ -14,6 +15,8 @@ import type { GastoDeHoy, OpcionesGasto } from '@/areas/gestion/gastos/types';
 
 /**
  * #/gasto: registrar un gasto con su foto (GASTOS.md §6), desde el móvil del camarero o del admin.
+ * Por defecto, la factura rápida (G2a): la factura de la mercancía, repartida por líneas y con lo que toque sumado al
+ * inventario. «Otro tipo de gasto» abre el formulario de siempre (cuenta de cobro, Respaldo…).
  * #/gasto?origen=caja: lo abre el TPV («Sacar efectivo → Pagar un gasto»); al guardar se crea también la
  * salida de caja y se vuelve al TPV. El TPV no importa nada de Gastos: solo navega aquí (ARQUITECTURA.md §4).
  */
@@ -25,6 +28,7 @@ export function GastoPage() {
   const [error, setError] = useState<string | null>(null);
   const [hecho, setHecho] = useState<GastoGuardado | null>(null);
   const [vuelta, setVuelta] = useState(0);
+  const [modo, setModo] = useState<'factura' | 'otro'>('factura');
 
   const cargarHoy = useCallback(async () => {
     const { data } = await fetchMisGastosHoy();
@@ -78,7 +82,16 @@ export function GastoPage() {
                   <ResumenEntrada lineas={hecho.entrada} />
                 </div>
               )}
+              {hecho.preciosCambiados && hecho.preciosCambiados.length > 0 && !isAdmin && (
+                <span className="block">Precio actualizado: {hecho.preciosCambiados.join(', ')}.</span>
+              )}
             </Notice>
+            {hecho.sinPrecio && hecho.sinPrecio.length > 0 && (
+              <Notice kind="info">
+                Sumado al stock sin cambiar el precio (no tiene IVA por defecto): {hecho.sinPrecio.join(', ')}. Un admin puede ponerle el IVA en Panel → Inventario →
+                Ajustes.
+              </Notice>
+            )}
             {hecho.repartoFallo && <Notice kind="error">El reparto no se guardó ({hecho.repartoFallo}): la factura queda «Por repartir».</Notice>}
             {hecho.mercanciaPendiente && (
               <Notice kind="info">
@@ -117,16 +130,41 @@ export function GastoPage() {
             </div>
           )
         ) : (
-          <FormularioGasto
-            key={vuelta}
-            opciones={opciones}
-            desdeCaja={desdeCaja}
-            onGuardado={(info) => {
-              setHecho(info);
-              window.scrollTo(0, 0);
-              cargarHoy();
-            }}
-          />
+          <>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="font-semibold text-carbon/80">{modo === 'factura' ? 'Factura de proveedor' : 'Otro tipo de gasto'}</span>
+              <button
+                type="button"
+                onClick={() => setModo((m) => (m === 'factura' ? 'otro' : 'factura'))}
+                className={`font-semibold text-vino hover:underline ${focusRing}`}
+              >
+                {modo === 'factura' ? 'Otro tipo de gasto (cuenta de cobro, Respaldo…)' : '← Factura de proveedor'}
+              </button>
+            </div>
+            {modo === 'factura' ? (
+              <FacturaRapida
+                key={`f${vuelta}`}
+                opciones={opciones}
+                desdeCaja={desdeCaja}
+                onGuardado={(info) => {
+                  setHecho(info);
+                  window.scrollTo(0, 0);
+                  cargarHoy();
+                }}
+              />
+            ) : (
+              <FormularioGasto
+                key={`o${vuelta}`}
+                opciones={opciones}
+                desdeCaja={desdeCaja}
+                onGuardado={(info) => {
+                  setHecho(info);
+                  window.scrollTo(0, 0);
+                  cargarHoy();
+                }}
+              />
+            )}
+          </>
         )}
 
         {opciones && !desdeCaja && (

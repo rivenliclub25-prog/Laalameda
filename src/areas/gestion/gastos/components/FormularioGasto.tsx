@@ -57,6 +57,10 @@ export interface GastoGuardado {
   entrada: LineaEntradaResultado[] | null;
   /** Si el reparto escrito no se pudo guardar (la factura queda «Por repartir»). */
   repartoFallo: string | null;
+  /** Factura rápida: ingredientes cuyo precio se actualizó. */
+  preciosCambiados?: string[];
+  /** Factura rápida: ingredientes que sumaron stock sin cambiar el precio (valores con IVA y sin IVA por defecto). */
+  sinPrecio?: string[];
 }
 
 export function FormularioGasto({
@@ -140,6 +144,7 @@ export function FormularioGasto({
     const sinZona = elegidas.find((e) => !e.zona);
     if (sinZona) return `Elige la zona de «${porId.get(sinZona.categoria_id)?.nombre ?? 'la categoría'}».`;
     if (!proveedor.trim()) return esCuentaCobro ? 'Escribe quién cobra.' : 'Escribe el proveedor.';
+    if (!esCuentaCobro && !numero.trim()) return 'Escribe el número de la factura (en un ticket del súper, el número del ticket).';
     if (!fecha) return 'Elige la fecha.';
     if (typeof totalCents !== 'number' || totalCents <= 0) return 'Escribe el total, por ejemplo 23,40.';
     if (ivaCents === undefined || (typeof ivaCents === 'number' && ivaCents > totalCents)) return 'El IVA no es válido (no puede ser mayor que el total).';
@@ -393,6 +398,12 @@ export function FormularioGasto({
             ))}
           </datalist>
         </div>
+        {!esCuentaCobro && (
+          <div>
+            <label htmlFor="g-numero" className="mb-1 block text-xs font-semibold text-carbon/80">Nº de factura</label>
+            <input id="g-numero" value={numero} onChange={(e) => setNumero(e.target.value)} maxLength={60} className={inputClass} />
+          </div>
+        )}
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label htmlFor="g-fecha" className="mb-1 block text-xs font-semibold text-carbon/80">Fecha del documento</label>
@@ -423,16 +434,10 @@ export function FormularioGasto({
         </div>
 
         <button type="button" onClick={() => setVerMas((v) => !v)} aria-expanded={verMas} className={`text-sm font-semibold text-vino hover:underline ${focusRing}`}>
-          {verMas ? 'Ocultar los datos opcionales' : esCuentaCobro ? '+ Documento de identidad y concepto (opcional)' : '+ Nº de factura, IVA y concepto (opcional)'}
+          {verMas ? 'Ocultar los datos opcionales' : esCuentaCobro ? '+ Documento de identidad y concepto (opcional)' : '+ CIF, IVA y concepto (opcional)'}
         </button>
         {verMas && (
           <div className="grid gap-3 sm:grid-cols-2">
-            {!esCuentaCobro && (
-              <div>
-                <label htmlFor="g-numero" className="mb-1 block text-xs font-semibold text-carbon/80">Nº de factura</label>
-                <input id="g-numero" value={numero} onChange={(e) => setNumero(e.target.value)} maxLength={60} className={inputClass} />
-              </div>
-            )}
             <div>
               <label htmlFor="g-doc" className="mb-1 block text-xs font-semibold text-carbon/80">{esCuentaCobro ? 'DNI / NIE' : 'CIF / NIF'}</label>
               <input id="g-doc" value={proveedorDoc} onChange={(e) => setProveedorDoc(e.target.value)} maxLength={30} className={inputClass} />
