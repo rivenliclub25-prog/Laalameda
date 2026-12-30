@@ -202,6 +202,14 @@ const messages: Record<string, string> = {
   PLAN_NO_EXISTE: 'Ese plan de membresía no existe o está desactivado.',
   SOCIO_NO_EXISTE: 'Ese socio no existe.',
   FECHA_INVALIDA: 'La fecha no es válida.',
+  // Refrescos de las copas (INV9: 20261231150000_nucleo_catalogo_refrescos.sql y 20261231160000_operacion_tpv_refresco_copa.sql)
+  REFRESCO_NO_ADMITIDO: 'Este producto no se sirve con refresco. Recarga el TPV.',
+  REFRESCO_NO_EXISTE: 'Ese refresco ya no está en la lista. Recarga el TPV y elígelo otra vez.',
+  REFRESCO_LISTA: 'La lista de refrescos no es válida. Recarga la página.',
+  REFRESCO_NOMBRE: 'Escribe el nombre de cada refresco (máximo 40 letras).',
+  REFRESCO_INGREDIENTE: 'El ingrediente de ese refresco no vale: tiene que estar activo y contarse por unidades (lata o botella).',
+  REFRESCO_REPETIDO: 'Ese ingrediente ya está en la lista de refrescos.',
+  REFRESCO_SUPLEMENTO: 'El suplemento tiene que estar entre 0 y 10 €.',
 };
 
 /** Errores donde el detalle es la promo o el ticket: se pone delante («Pack Partido»: …). */
@@ -230,6 +238,11 @@ const detailFirst = new Set([
   'TICKET_NO_VALIDO',
   'TICKET_EN_PEDIDO',
   'MEMBRESIA_SIN_SOCIO',
+  'REFRESCO_NO_ADMITIDO',
+  'REFRESCO_NO_EXISTE',
+  'REFRESCO_INGREDIENTE',
+  'REFRESCO_REPETIDO',
+  'REFRESCO_SUPLEMENTO',
 ]);
 
 const fallback = 'Algo ha salido mal. Inténtalo de nuevo en unos minutos.';

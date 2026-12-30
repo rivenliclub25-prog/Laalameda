@@ -27,7 +27,7 @@ export const TIPOS_PROMO: Record<Exclude<TipoLinea, 'producto'>, string> = {
  * datos). Las promos de club llevan el código del ticket del socio (solo desde el TPV).
  */
 export type ItemPedido =
-  | { product_id: number; cantidad: number; notas?: string | null }
+  | { product_id: number; cantidad: number; notas?: string | null; /** Copa (INV9): el refresco, o null = sola. */ refresco_id?: number | null }
   | { promo_id: string; cantidad: number; ticket_codigo?: string; notas?: string | null };
 
 /** Respuesta de pos_venta_barra(), pos_cobrar_cuenta() y pos_cobrar_parte(): la venta con SUS líneas. */

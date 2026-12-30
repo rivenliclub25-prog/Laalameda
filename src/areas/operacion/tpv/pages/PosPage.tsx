@@ -28,10 +28,13 @@ import { JustificanteModal } from '@/areas/operacion/tpv/Justificante';
 import { justificanteDeVenta, lugarDeVenta } from '@/areas/operacion/tpv/justificanteDatos';
 import { BotonEfectivoCaja, CajaProvider, CierreJornadaModal, EstadoCajaTpv, useAsegurarCaja } from '@/areas/operacion/caja';
 import { TicketPromoModal, type TicketElegido } from '@/areas/operacion/tpv/TicketPromoModal';
+import { ElegirRefresco } from '@/areas/operacion/tpv/ElegirRefresco';
 import {
+  nombreConRefresco,
   useCatalog,
   type MenuItem,
   type MenuTab,
+  type RefrescoCopa,
   usePromoStates,
 } from '@/nucleo/catalogo';
 import { loadSoundEnabled, playFeedback, saveSoundEnabled } from '@/plataforma/lib/feedback';
@@ -63,7 +66,7 @@ const MODOS: { id: Modo; label: string }[] = [
 ];
 
 interface CartLine {
-  /** Producto: "p:15". Promo: "promo:<id>", o "promo:<id>:<ticket>" si es de club. */
+  /** Producto: "p:15" (copa: "p:15:<refresco>" o "p:15:sola"). Promo: "promo:<id>", o "promo:<id>:<ticket>" si es de club. */
   key: string;
   kind: 'producto' | 'promo';
   /** Código del producto o id de la promo. */
@@ -73,11 +76,14 @@ interface CartLine {
   qty: number;
   tipo?: PromoVenta['tipo'];
   ticket?: TicketElegido;
+  /** Copa (INV9): se eligió refresco (refrescoId) o «Sola» (null). */
+  pideRefresco?: boolean;
+  refrescoId?: number | null;
 }
 
 function toItem(l: CartLine): ItemPedido {
   return l.kind === 'producto'
-    ? { product_id: Number(l.id), cantidad: l.qty }
+    ? { product_id: Number(l.id), cantidad: l.qty, ...(l.pideRefresco ? { refresco_id: l.refrescoId ?? null } : {}) }
     : { promo_id: l.id, cantidad: l.qty, ...(l.ticket ? { ticket_codigo: l.ticket.codigo } : {}) };
 }
 
@@ -273,6 +279,10 @@ function VentaRapidaPanel({
 }) {
   const [cart, setCart] = useState<CartLine[]>([]);
   const [pidiendoTicket, setPidiendoTicket] = useState<PromoVenta | null>(null);
+  /** Copa esperando su refresco (INV9). */
+  const [eligiendo, setEligiendo] = useState<MenuItem | null>(null);
+  const { catalog } = useCatalog();
+  const refrescos = catalog?.refrescos ?? [];
   const [metodo, setMetodo] = useState<Metodo | null>(null);
   /** Efectivo: lo que entrega el cliente (céntimos), para el cambio. */
   const [entregado, setEntregado] = useState<number | null>(null);
@@ -290,7 +300,12 @@ function VentaRapidaPanel({
 
   const total = cart.reduce((sum, l) => sum + l.priceCents * l.qty, 0);
   const units = cart.reduce((sum, l) => sum + l.qty, 0);
-  const qtyById = useMemo(() => new Map(cart.filter((l) => l.kind === 'producto').map((l) => [l.id, l.qty])), [cart]);
+  // Una copa puede estar en varias líneas (una por refresco): se suman.
+  const qtyById = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const l of cart) if (l.kind === 'producto') map.set(l.id, (map.get(l.id) ?? 0) + l.qty);
+    return map;
+  }, [cart]);
   const promoQty = useMemo(() => {
     const map = new Map<string, number>();
     for (const l of cart) if (l.kind === 'promo') map.set(l.id, (map.get(l.id) ?? 0) + l.qty);
@@ -308,7 +323,25 @@ function VentaRapidaPanel({
 
   const add = (item: MenuItem) => {
     if (!item.id || item.priceCents === undefined || item.available === false) return;
+    if (item.pideRefresco && refrescos.length > 0) {
+      setEligiendo(item);
+      return;
+    }
     addLine({ key: `p:${item.id}`, kind: 'producto', id: item.id, name: item.name ?? '', priceCents: item.priceCents });
+  };
+
+  const addCopa = (item: MenuItem, refresco: RefrescoCopa | null) => {
+    setEligiendo(null);
+    if (!item.id || item.priceCents === undefined) return;
+    addLine({
+      key: `p:${item.id}:${refresco?.id ?? 'sola'}`,
+      kind: 'producto',
+      id: item.id,
+      name: nombreConRefresco(item.name ?? '', refresco),
+      priceCents: item.priceCents + (refresco?.suplementoCents ?? 0),
+      pideRefresco: true,
+      refrescoId: refresco?.id ?? null,
+    });
   };
 
   // Las promos del club piden antes el ticket del socio; las demás se añaden sin más.
@@ -405,6 +438,15 @@ function VentaRapidaPanel({
             onAddPromo={addPromo}
             promoQty={promoQty}
           />
+          {eligiendo && (
+            <ElegirRefresco
+              producto={eligiendo.name ?? ''}
+              precioCents={eligiendo.priceCents}
+              refrescos={refrescos}
+              onElegir={(r) => addCopa(eligiendo, r)}
+              onClose={() => setEligiendo(null)}
+            />
+          )}
           <UltimasVentas recarga={recargaUltimas} />
         </section>
         <aside className={`hidden lg:sticky lg:block ${completa ? 'lg:top-3' : 'lg:top-24'}`} aria-label="Pedido">

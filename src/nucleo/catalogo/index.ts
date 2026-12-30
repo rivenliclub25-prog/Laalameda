@@ -5,3 +5,4 @@ export * from '@/nucleo/catalogo/costes';
 export * from '@/nucleo/catalogo/recetas';
 export * from '@/nucleo/catalogo/promos';
 export * from '@/nucleo/catalogo/ajustes';
+export * from '@/nucleo/catalogo/refrescos';

@@ -9,7 +9,7 @@ Especificación viva del módulo **Inventario** (área **gestión**, `src/areas/
 - Cada fase: plan de archivos → aprobación → código → PR a `staging` → prueba en PRUEBAS.
 - **Solo PRUEBAS hasta terminar** (dueño, 2026-12-21): ninguna fase de Inventario va a producción por separado. Producción, una sola vez, con INV1–INV7 y Gastos juntos (INV-D34). Si mientras tanto hay que publicar otra cosa, va en una rama desde `main` con solo ese cambio, nunca `staging` entero.
 
-Última actualización: 2026-12-26 · Estado: **INV1 a INV7 programadas y en PRUEBAS** (PR #97 a #113), pendientes de probar. **Nada en producción:** se publica con Gastos cuando el equipo lo decida. INV8 (producción), después.
+Última actualización: 2026-12-30 · Estado: **INV1 a INV7 e INV9 programadas y en PRUEBAS** (PR #97 a #113 e INV9), pendientes de probar. **Nada en producción:** se publica con Gastos cuando el equipo lo decida. INV8 (producción), después.
 
 > **Datos reales fuera del repositorio (R-D13).** El repositorio es público. El Excel del bar, los costes, el stock y las pérdidas reales viven solo en Supabase (tablas solo para admin). En este documento solo hay ejemplos inventados. El Excel nunca se sube (`*.xlsx` está en `.gitignore`).
 
@@ -333,6 +333,12 @@ Un barril da 135 cañas (135 × 222,2 = 30.000 ml) y la web marca 0 cuando se ac
 | INV-D42 | **Exportar con las mismas columnas que importar:** hoja para contar (ciega), catálogo e informe |
 | INV-D43 | **La web es quien calcula;** el Excel sirve para meter y sacar datos |
 | INV-D44 | **Gastos: el camarero reparte** las facturas mezcladas «Por repartir» que paga el bar (no Respaldo ni nóminas); cambiar un reparto ya hecho, solo el admin (2026-12-28) |
+| INV-D45 | **Refresco de las copas (INV9):** cada refresco es un ingrediente que ya existe (lata o botella pequeña, unidad «ud») y se usa **entero**: 1 ud por copa, venga sola o en la copa. Un solo stock por refresco (2026-12-30) |
+| INV-D46 | **La copa resta su receta más el refresco elegido al pedirla.** La copa no lleva el refresco en la receta: lo lleva la línea del pedido (`order_items.refresco_id`), y la línea se llama «Ron Barceló con Coca-Cola» |
+| INV-D47 | **Hay que elegir siempre**, «Sola» incluida: al tocar una copa sale «¿con qué refresco?» en el TPV (venta rápida y añadir a una cuenta) y en el pedido del socio desde la mesa. Un TPV sin recargar que no manda refresco cobra la copa como sola |
+| INV-D48 | **Lista de refrescos en la Carta** (Panel → Carta → «Refrescos de copas»): ingrediente, nombre en el TPV, orden y **suplemento opcional (0 € por defecto)**. Nunca se borra un refresco: se apaga. Qué copas lo piden se marca por producto o por grupo |
+| INV-D49 | **Rentabilidad:** el coste de una copa que pide refresco suma el del **refresco de referencia** (el primero de la lista), para que el margen no salga inflado |
+| INV-D50 | **Promos, packs, eventos y bajas por producto con copas, sin refresco por ahora** (INV9 solo cubre el pedido normal). Lo que falte saldrá como pérdida en el recuento |
 
 ### Pospuestas
 
@@ -358,10 +364,11 @@ Un barril da 135 cañas (135 × 222,2 = 30.000 ml) y la web marca 0 cuando se ac
 | **INV6** Cobertura y avisos ✅ en PRUEBAS | Días que quedan (solo ventas del TPV), pestaña Cobertura con Excel, recuadro de avisos | INV4 | #112 |
 | **INV7** Baja por producto ✅ en PRUEBAS | Baja por producto con «Reposición» (el bar no devuelve dinero). El TPV no cambia | INV4 | #113 |
 | **INV8** Producción | Montados y pinchos «Se prepara antes», producción, stock de preparados | INV4 | El ejemplo de §11: 5 preparados, 4 vendidos, 1 que se cuenta o se da de baja |
+| **INV9** Refresco de las copas ✅ en PRUEBAS | Lista de refrescos en la Carta, copas que piden refresco, «¿con qué refresco?» en el TPV y en la mesa, la copa resta también 1 ud del refresco, coste de referencia en Rentabilidad (INV-D45 a D50) | INV4 | Un Barceló con Coca-Cola resta 60 ml de ron y 1 Coca-Cola; «Sola» solo el ron |
 
 **Siguiente paso, cuando el equipo lo decida:** probar todo en PRUEBAS → PR de `staging` a `main` con Inventario y Gastos (y lo demás que haya en `staging`, por E-D21) → PR a `main` → publicar con el bar cerrado → recargar el TPV → importar el stock del Excel y confirmarlo (o contar) antes de abrir (INV-D28). R4 de Rentabilidad, después (INV-P4).
 
-**Coordinación:** al final INV7 no tocó el TPV; INV4 sí añade un disparador al cobro (sin cambiar su código). Antes de publicar, por E-D21 (`ENTORNOS.md`), se pregunta antes de publicar si hay trabajo de otra persona en `staging`.
+**Coordinación:** al final INV7 no tocó el TPV; INV4 sí añade un disparador al cobro (sin cambiar su código). **INV9 sí cambia el TPV:** la ventana del refresco y las funciones que crean y parten las líneas (`POS.md`). Antes de publicar, por E-D21 (`ENTORNOS.md`), se pregunta antes de publicar si hay trabajo de otra persona en `staging`.
 
 **Pendientes que no bloquean INV1:**
 
@@ -374,6 +381,8 @@ Un barril da 135 cañas (135 × 222,2 = 30.000 ml) y la web marca 0 cuando se ac
 ---
 
 ## Historial
+
+- **2026-12-30** — **INV9 programada: refresco de las copas** (rama `inventario-inv9`, PR solo a `staging`). Pedido por el dueño: la Coca-Cola (y demás refrescos) se vende sola y también con las copas, y **se usa la botella pequeña entera** en un vaso grande. Migraciones: `20261231150000_nucleo_catalogo_refrescos.sql` (tabla `refrescos_copa`, `products.pide_refresco`, `catalogo()` con la lista sin ingrediente ni coste, `_coste_producto()` con el refresco de referencia, `admin_refrescos_copa` y `admin_guardar_refrescos_copa`), `20261231160000_operacion_tpv_refresco_copa.sql` (`order_items.refresco_id`; `pos_venta_barra`, `pos_anadir_lineas`, `_socio_pedir_ronda` y `pos_cobrar_parte` copiadas tal cual y con el refresco: lo comprueban, separan las líneas por refresco, nombre «X con Y», suplemento y lo copian al partir una línea; errores `REFRESCO_NO_ADMITIDO` y `REFRESCO_NO_EXISTE`) y `20261231170000_gestion_inventario_refresco_copa.sql` (el disparador resta también 1 ud del refresco). Web: «Refrescos de copas» y la casilla «Se sirve con refresco a elegir» en Panel → Carta; la ventana «¿con qué refresco?» en el TPV (`operacion/tpv/ElegirRefresco.tsx`, venta rápida y añadir a una cuenta) y en el pedido del socio desde la mesa. Decidido con el dueño: suplemento preparado a 0 €, hay que elegir siempre («Sola» incluida), el socio también elige, promos y packs sin refresco en esta fase. Probado con **todas las migraciones reales** en un Postgres local (48 comprobaciones): lista y permisos, carta pública sin ingrediente, coste, venta rápida (4 líneas: 2 con Coca-Cola, 1 con tónica con suplemento, 1 sola, 1 caña; ron −240 ml, Coca-Cola −2, tónica −1), refresco en una caña o inexistente o apagado, TPV sin recargar, doble toque, cuenta de mesa con cobro por separado (la línea partida conserva el refresco), pedido del socio y una venta sin copas igual que antes.
 
 - **2026-12-30** — **G2a de Gastos** (factura rápida): la entrada de mercancía se crea también desde la factura rápida, en la misma transacción que la factura (`registrar_factura_rapida` llama a `inventario_entrada_con_factura`). Inventario no cambia.
 
