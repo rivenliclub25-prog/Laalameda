@@ -1,24 +1,13 @@
 // Cola de operaciones en el navegador (docs/operacion/SIN-CONEXION.md §6): IndexedDB con Dexie y
 // envío en orden desde UNA sola pestaña (Web Locks). Las reglas (orden, reintentos, limpieza) están en
 // dispositivo/cola/reglas.ts; aquí solo se guarda, se envía y se avisa a la pantalla.
-import Dexie, { liveQuery, type Table } from 'dexie';
+import { liveQuery } from 'dexie';
 import { storageKey } from '@/plataforma/lib/entorno';
 import { decidir, operacionNueva, paraBorrar, pendientesEnOrden, proximaRonda, resumen } from '@/plataforma/dispositivo/cola/reglas';
 import type { Cola, EstadoCola, NuevaOperacion, Operacion, Servidor } from '@/plataforma/dispositivo/tipos';
+import { abrirBaseDatos, NOMBRE_BASE, type BaseDatos } from '@/plataforma/dispositivo/navegador/baseDatos';
 
-interface Meta {
-  clave: string;
-  valor: number;
-}
-
-class Almacen extends Dexie {
-  operaciones!: Table<Operacion, string>;
-  meta!: Table<Meta, string>;
-  constructor(nombre: string) {
-    super(nombre);
-    this.version(1).stores({ operaciones: 'id, orden, estado', meta: 'clave' });
-  }
-}
+type Almacen = BaseDatos;
 
 /** Con esta marca, otras páginas del mismo ordenador (p. ej. «Mi perfil») saben que hay cola. */
 const MARCA = storageKey('alameda-cola-usada-v1');
@@ -27,7 +16,7 @@ const COMPROBAR_MS = 30_000;
 const COMPROBAR_SIN_RED_MS = 10_000;
 
 export function crearCola(servidor: Servidor, alCambiarServidor: (responde: boolean | null) => void): Cola {
-  const nombre = storageKey('alameda-tpv');
+  const nombre = NOMBRE_BASE;
   let db: Almacen | null = null;
   let abriendo: Promise<Almacen> | null = null;
   let soyQuienEnvia = false;
@@ -55,8 +44,7 @@ export function crearCola(servidor: Servidor, alCambiarServidor: (responde: bool
     if (db) return Promise.resolve(db);
     if (!abriendo) {
       abriendo = (async () => {
-        const nueva = new Almacen(nombre);
-        await nueva.open();
+        const nueva = await abrirBaseDatos();
         db = nueva;
         localStorage.setItem(MARCA, '1');
         // También avisa de los cambios hechos en otra pestaña del mismo ordenador.

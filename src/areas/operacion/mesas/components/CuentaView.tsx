@@ -27,15 +27,10 @@ import {
   efectivoInsuficiente,
   abrirMesa,
   anadirLineas,
-  anularLinea,
   cambiarMesa,
   cancelarCuenta,
-  cobrarCuenta,
-  cobrarParte,
-  registrarCuentaImpresa,
   lineaPorCobrar,
   newRequestId,
-  servirLineas,
   aceptarRonda,
   rechazarRonda,
   rondasPendientes,
@@ -55,6 +50,7 @@ import { PagoSeparadoModal } from '@/areas/operacion/mesas/components/PagoSepara
 import { AddLinesModal } from '@/areas/operacion/mesas/components/AddLinesModal';
 import { MotivoModal } from '@/areas/operacion/mesas/components/MotivoModal';
 import { SocioCuenta } from '@/areas/operacion/mesas/components/SocioCuenta';
+import { useAccionesCuenta } from '@/areas/operacion/mesas/sinConexion/acciones';
 
 // TPV, Mesas (ARQUITECTURA.md, A4c; antes dentro de MesasPanel.tsx).
 
@@ -108,6 +104,9 @@ export function CuentaView({
   const busyRef = useRef(false);
   // Caja C1: la primera venta del día pide iniciar la caja.
   const asegurarCaja = useAsegurarCaja();
+  // Sin red o con operaciones por enviar, las acciones van a la cola (SIN-CONEXION.md, F4). Un evento, no.
+  const acc = useAccionesCuenta({ conRed: !!evento });
+  const sinRed = acc.sinRed;
 
   // Las líneas pendientes (rondas de socios sin aceptar) van aparte, arriba.
   const rondas = cuenta ? rondasPendientes(cuenta) : [];
@@ -190,7 +189,7 @@ export function CuentaView({
     setBusy(true);
     setError(null);
     const clientTotal = total;
-    const { data, error: err } = await cobrarCuenta(cuenta.id, metodo);
+    const { data, error: err } = await acc.cobrarEntera(cuenta, metodo);
     busyRef.current = false;
     setBusy(false);
     if (!data) {
@@ -238,7 +237,13 @@ export function CuentaView({
             <span className="font-display text-3xl font-bold text-vino tabular-nums">{formatEuros(total)}</span>
           </span>
         </header>
-        {!evento && (cuenta || mesa.activa) && (
+        {sinRed && (
+          <p className="border-b border-carbon/10 bg-[#fdecec] px-4 py-2 text-sm text-[#9b2c2c]">
+            Sin conexión: se guarda en este ordenador y se envía sola. El socio de la cuenta, las rondas del móvil, cambiar de mesa y
+            cancelar necesitan Internet.
+          </p>
+        )}
+        {!evento && !sinRed && (cuenta || mesa.activa) && (
           <SocioCuenta
             orderId={cuenta?.id ?? null}
             socioId={cuenta?.socio_id ?? null}
@@ -283,7 +288,7 @@ export function CuentaView({
                 <div className="mt-3 flex gap-2">
                   <button
                     type="button"
-                    disabled={busy}
+                    disabled={busy || sinRed}
                     onClick={async () => {
                       if (!(await asegurarCaja())) return;
                       const ok = await run(() => aceptarRonda(cuenta.id, r.ronda));
@@ -293,7 +298,7 @@ export function CuentaView({
                   >
                     <Check size={18} aria-hidden="true" /> Aceptar
                   </button>
-                  <button type="button" disabled={busy} onClick={() => setRechazando(r.ronda)} className={`btn-outline-vino min-h-12 flex-1 ${focusRing}`}>
+                  <button type="button" disabled={busy || sinRed} onClick={() => setRechazando(r.ronda)} className={`btn-outline-vino min-h-12 flex-1 ${focusRing}`}>
                     <XCircle size={18} aria-hidden="true" /> Rechazar
                   </button>
                 </div>
@@ -332,7 +337,7 @@ export function CuentaView({
                 {l.estado !== 'anulada' && (
                   <div className="flex gap-1.5">
                     {l.estado === 'aceptada' && (
-                      <button type="button" disabled={busy} onClick={() => run(() => servirLineas([l.id]))} aria-label={`Servir ${l.nombre}`} className={`flex h-10 w-10 items-center justify-center rounded-full border border-[#2f6b3f]/40 text-[#1f4a2b] hover:bg-[#2f6b3f]/10 ${focusRing}`}>
+                      <button type="button" disabled={busy} onClick={() => run(() => acc.servir([l.id]))} aria-label={`Servir ${l.nombre}`} className={`flex h-10 w-10 items-center justify-center rounded-full border border-[#2f6b3f]/40 text-[#1f4a2b] hover:bg-[#2f6b3f]/10 ${focusRing}`}>
                         <Check size={18} />
                       </button>
                     )}
@@ -353,7 +358,7 @@ export function CuentaView({
             <Plus size={18} aria-hidden="true" /> {evento ? 'Añadir extra' : 'Añadir'}
           </button>
           {porServir.length > 0 && (
-            <button type="button" disabled={busy} onClick={() => run(() => servirLineas(porServir.map((l) => l.id)))} className={`btn-outline-vino min-h-12 flex-1 ${focusRing}`}>
+            <button type="button" disabled={busy} onClick={() => run(() => acc.servir(porServir.map((l) => l.id)))} className={`btn-outline-vino min-h-12 flex-1 ${focusRing}`}>
               <CheckCheck size={18} aria-hidden="true" /> Servir todo ({porServir.length})
             </button>
           )}
@@ -419,10 +424,10 @@ export function CuentaView({
 
       {cuenta && !evento && (
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" onClick={() => setMoviendo(true)} disabled={busy || mesasLibres.length === 0} className={`btn-outline-vino flex-1 disabled:opacity-50 ${focusRing}`}>
+          <button type="button" onClick={() => setMoviendo(true)} disabled={busy || sinRed || mesasLibres.length === 0} className={`btn-outline-vino flex-1 disabled:opacity-50 ${focusRing}`}>
             <ArrowRightLeft size={16} aria-hidden="true" /> Cambiar de mesa
           </button>
-          <button type="button" onClick={() => setCancelando(true)} disabled={busy} className={`btn flex-1 border border-carbon/20 bg-white text-carbon/70 hover:border-vino hover:text-vino ${focusRing}`}>
+          <button type="button" onClick={() => setCancelando(true)} disabled={busy || sinRed} className={`btn flex-1 border border-carbon/20 bg-white text-carbon/70 hover:border-vino hover:text-vino ${focusRing}`}>
             <XCircle size={16} aria-hidden="true" /> Cancelar cuenta
           </button>
         </div>
@@ -436,16 +441,16 @@ export function CuentaView({
           catalogLoading={catalogLoading}
           mesaNombre={mesa.nombre}
           onClose={() => setAdding(false)}
-          onConfirm={async (items, requestId) => {
+          onConfirm={async (items, requestId, mostradas) => {
             if (!cuenta?.id && !(await asegurarCaja())) return false;
             const ok = await run(async () => {
               let orderId = cuenta?.id;
               if (!orderId) {
-                const opened = await abrirMesa(mesa.id);
+                const opened = await acc.abrir(mesa.id);
                 if (!opened.data) return { error: opened.error };
                 orderId = opened.data;
               }
-              return anadirLineas(orderId, items, requestId);
+              return acc.anadir(orderId, items, requestId, mostradas);
             });
             if (ok) {
               playFeedback('ok', soundOn);
@@ -464,7 +469,7 @@ export function CuentaView({
           confirmLabel="Anular línea"
           onClose={() => setAnulando(null)}
           onConfirm={async (motivo) => {
-            const ok = await run(() => anularLinea(anulando.id, motivo));
+            const ok = await run(() => acc.anular(anulando.id, motivo));
             if (ok) setAnulando(null);
           }}
         />
@@ -548,7 +553,7 @@ export function CuentaView({
             return onChanged();
           }}
           cobrar={async (items, metodoParte, requestId) =>
-            (await asegurarCaja()) ? cobrarParte(cuenta.id, items, metodoParte, requestId) : { data: null, error: 'Inicia la caja para poder cobrar.' }
+            (await asegurarCaja()) ? acc.cobrarParte(cuenta, items, metodoParte, requestId) : { data: null, error: 'Inicia la caja para poder cobrar.' }
           }
         />
       )}
@@ -570,7 +575,7 @@ export function CuentaView({
             return onChanged();
           }}
           cobrar={async (items, metodoParte, requestId) =>
-            (await asegurarCaja()) ? cobrarParte(cuenta.id, items, metodoParte, requestId) : { data: null, error: 'Inicia la caja para poder cobrar.' }
+            (await asegurarCaja()) ? acc.cobrarParte(cuenta, items, metodoParte, requestId) : { data: null, error: 'Inicia la caja para poder cobrar.' }
           }
         />
       )}
@@ -581,7 +586,7 @@ export function CuentaView({
           onImprimir={() => {
             // Se apunta «cuenta entregada»; la impresión no espera ni depende de esto.
             setImpresaAt(new Date().toISOString());
-            registrarCuentaImpresa(cuenta.id).then(() => onChanged());
+            acc.cuentaImpresa(cuenta.id).then(() => onChanged());
           }}
           onClose={() => setPrecuenta(null)}
         />

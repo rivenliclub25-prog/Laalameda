@@ -207,11 +207,12 @@ export function PosPage() {
       {cerrando && <CierreJornadaModal onClose={() => setCerrando(false)} />}
 
       {!enLinea ? (
-        // F3 (SIN-CONEXION.md): sin red, la venta rápida se guarda en el ordenador; mesas y barra, en F4.
+        // F3 y F4 (SIN-CONEXION.md): sin red, la venta rápida, las mesas y la barra se guardan en el ordenador.
         <div className="mb-4">
           <Notice kind="error">
-            Sin conexión a Internet. La <strong>venta rápida</strong> sigue funcionando: se guarda en este ordenador y se envía sola
-            cuando vuelva. Mesas, barra y eventos necesitan Internet.
+            Sin conexión a Internet. La <strong>venta rápida</strong>, las <strong>mesas</strong> y la <strong>barra</strong> siguen
+            funcionando: se guarda en este ordenador y se envía solo cuando vuelva. Eventos, pedidos de socios y tickets del club
+            necesitan Internet.
           </Notice>
         </div>
       ) : (
@@ -236,7 +237,11 @@ export function PosPage() {
         </>
       ) : modo === 'eventos' ? (
         <>
-          <EventosPanel tabs={tabs} promos={promos} catalogLoading={!catalog} soundOn={soundOn} />
+          {enLinea ? (
+            <EventosPanel tabs={tabs} promos={promos} catalogLoading={!catalog} soundOn={soundOn} />
+          ) : (
+            <Notice kind="info">Eventos necesita Internet. Vuelve a esta pestaña cuando vuelva la conexión.</Notice>
+          )}
           <UltimasVentas />
         </>
       ) : (
