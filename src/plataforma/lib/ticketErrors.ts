@@ -103,6 +103,10 @@ const messages: Record<string, string> = {
   // Caja C2 (20261202160000_operacion_caja_movimientos.sql)
   CAJA_GASTO_CON_FOTO: 'Para pagar un gasto con la caja usa «Pagar un gasto»: lleva la foto de la factura.',
   // Gastos (20261202150000_gestion_gastos.sql, docs/gestion/GASTOS.md)
+  // Gastos G2a (20261231130000_gestion_gastos_numero_factura.sql, 20261231140000_gestion_gastos_factura_rapida.sql)
+  GASTO_SIN_NUMERO: 'Escribe el número de la factura (en un ticket del súper, el número del ticket).',
+  GASTO_SIN_PRODUCTO: 'Escribe qué es cada línea (el producto).',
+  INVENTARIO_SOLO_MERCANCIA: 'Solo la mercancía (comida y bebida) se suma al inventario.',
   // Inventario (20261221120000_gestion_inventario_base.sql, docs/gestion/INVENTARIO.md)
   INVENTARIO_SIN_CONTROL: 'Este ingrediente no tiene «Controlar stock» encendido (se enciende en Panel → Inventario → Ajustes).',
   INVENTARIO_INGREDIENTE: 'Ese ingrediente ya no existe. Recarga la página.',
@@ -203,6 +207,7 @@ const messages: Record<string, string> = {
 /** Errores donde el detalle es la promo o el ticket: se pone delante («Pack Partido»: …). */
 const detailFirst = new Set([
   'INVENTARIO_SIN_CONTROL',
+  'INVENTARIO_SOLO_MERCANCIA',
   'INVENTARIO_PRODUCTO',
   'INVENTARIO_CANTIDAD',
   'INVENTARIO_LINEA_REPETIDA',

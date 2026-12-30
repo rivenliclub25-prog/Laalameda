@@ -5,10 +5,15 @@ export * from '@/areas/gestion/inventario/types';
 export {
   formatBase,
   textoCantidad,
+  aBase,
+  textoEscrito,
+  CANTIDAD_VACIA,
+  type CantidadEscrita,
   lineaEntradaVacia,
   lineaEntradaUsada,
   prepararLineasEntrada,
   type LineaEntradaEscrita,
 } from '@/areas/gestion/inventario/logica';
 export { LineasEntrada, ResumenEntrada } from '@/areas/gestion/inventario/components/LineasEntrada';
+export { CantidadFormato } from '@/areas/gestion/inventario/components/CantidadFormato';
 export { fetchStock, nuevoId as nuevoIdInventario, registrarEntradaConFactura } from '@/areas/gestion/inventario/api';

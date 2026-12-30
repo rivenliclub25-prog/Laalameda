@@ -123,7 +123,7 @@ Las invitaciones no se meten en el TPV: se apuntan como baja «Invitación».
 1. **Inventario → «Entrada de mercancía»:** registrar una factura nueva (abre el formulario de Gastos con la foto y vuelve), elegir una factura ya registrada, o hacer una entrada sin factura con motivo (INV-D20, solo admin).
 2. **Gastos → detalle de la factura → «Sumar al inventario»:** abre la entrada con la factura ya elegida. El botón **navega** a la página de Inventario; Gastos no importa nada de Inventario.
 
-**La registran el camarero y el admin, con precios** (dueño, 2026-12-28). Lo normal es hacerla al llegar el pedido, el mismo día que se registra la factura. **Desde INV5b se puede apuntar dentro del propio formulario de la factura** en `#/gasto` («5. ¿Ha llegado ya la mercancía?»): se guarda la factura y después su entrada; si la entrada falla, la factura queda guardada y se puede reintentar o hacer luego con «Sumar al inventario».
+**La registran el camarero y el admin, con precios** (dueño, 2026-12-28). **Desde G2a** (`GASTOS.md` G-D20) lo normal es la **factura rápida** de `#/gasto`: cada línea de Mercancía lleva «Sumar al inventario» con su ingrediente y cantidad, y la factura, el reparto y la entrada se guardan juntos en una transacción. Lo normal es hacerla al llegar el pedido, el mismo día que se registra la factura. **Desde INV5b se puede apuntar dentro del propio formulario de la factura** en `#/gasto` («5. ¿Ha llegado ya la mercancía?»): se guarda la factura y después su entrada; si la entrada falla, la factura queda guardada y se puede reintentar o hacer luego con «Sumar al inventario».
 
 **Reglas:**
 
@@ -374,6 +374,8 @@ Un barril da 135 cañas (135 × 222,2 = 30.000 ml) y la web marca 0 cuando se ac
 ---
 
 ## Historial
+
+- **2026-12-30** — **G2a de Gastos** (factura rápida): la entrada de mercancía se crea también desde la factura rápida, en la misma transacción que la factura (`registrar_factura_rapida` llama a `inventario_entrada_con_factura`). Inventario no cambia.
 
 - **2026-12-26** — **Documentación al día tras INV1–INV7**, todo solo en PRUEBAS. Actualizados §4 (bajas por producto, el bar no devuelve dinero), §5 (camarero con precios, mercancía en el formulario de la factura, reparto por el camarero), §8, §9, §10, decisiones (INV-D12, D15, D30, D31, D32 cambiadas; D44 nueva) y fases.
 

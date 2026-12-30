@@ -228,3 +228,75 @@ export interface GastoPorRepartir {
   creado_por_nombre: string | null;
   lineas: { id: string; categoria_id: string; categoria: string; tipo_id: string; zona: Zona; descripcion: string | null; importe_centimos: number | null }[];
 }
+
+// ---------------------------------------------------------------------
+// Factura rápida (G2a, GASTOS.md G-D19 a G-D24): una línea por producto, con su categoría, zona y valor, y
+// «Sumar al inventario» en las de Mercancía. Lo guarda registrar_factura_rapida en una sola transacción.
+// ---------------------------------------------------------------------
+
+export interface InventarioLineaFactura {
+  insumo_id: number;
+  /** En unidad base (ml, g, ud). */
+  cantidad: number;
+  unidad: 'base' | 'formato';
+  cantidad_texto: string | null;
+}
+
+export interface LineaFacturaRapida {
+  descripcion: string;
+  categoria_id: string;
+  zona: Zona | null;
+  /** Valor de la línea tal como se escribió (sin IVA si iva_incluido = false). */
+  importe_centimos: number;
+  inventario: InventarioLineaFactura | null;
+}
+
+export interface DatosFacturaRapida {
+  fecha: string;
+  proveedor: string;
+  proveedor_documento: string | null;
+  numero: string;
+  metodo_pago: MetodoPago;
+  iva_incluido: boolean;
+  /** Solo con iva_incluido = false (0 vale). */
+  iva_centimos: number | null;
+  notas: string | null;
+  confirmar_repetido: boolean;
+  lineas: LineaFacturaRapida[];
+}
+
+export interface ResultadoFacturaRapida {
+  id: string;
+  estado: 'completo' | 'por_repartir';
+  repetido: boolean;
+  total_centimos?: number;
+  entrada_id?: string | null;
+  /** Lo que se sumó. El admin recibe también los precios; el camarero, solo si cambió. */
+  entrada?:
+    | {
+        insumo_id: number;
+        nombre: string;
+        unidad: 'ml' | 'g' | 'ud';
+        formato: string | null;
+        cantidad_formato: number;
+        cantidad_base: number;
+        precio_anterior?: number;
+        precio_nuevo?: number | null;
+        precio_cambiado?: boolean;
+      }[]
+    | null;
+  /** Ingredientes que sumaron stock sin cambiar el precio (valores con IVA y sin IVA por defecto). */
+  sin_precio?: string[];
+}
+
+/** Factura ya rellena (por ejemplo, leída de la foto más adelante). Todo opcional. */
+export interface BorradorFactura {
+  proveedor?: string;
+  proveedor_documento?: string;
+  numero?: string;
+  fecha?: string;
+  iva_incluido?: boolean;
+  /** Texto en euros, «4,61». */
+  iva?: string;
+  lineas?: { descripcion?: string; categoria_id?: string; zona?: Zona; valor?: string }[];
+}
