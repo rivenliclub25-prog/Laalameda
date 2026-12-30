@@ -96,10 +96,15 @@ export function RefrescosCopa({
     cambiar(key, { insumo_id: insumoId, ...(nombreActual.trim() === '' && ing ? { nombre: ing.nombre } : {}) });
   };
 
+  // Las categorías de copas (por su nombre o código). Las demás (vinos, refrescos…) se esconden para no marcarlas sin querer.
+  const esCategoriaCopas = (c: CategoryRow) => /copa/i.test(`${c.id} ${c.nombre}`);
+  const [verTodas, setVerTodas] = useState(false);
+
   // Copas por categoría y separador, para marcar cuáles piden refresco.
   const grupos = useMemo(() => {
     const out: { key: string; titulo: string; productos: ProductRow[] }[] = [];
     for (const c of [...categories].sort(byOrder)) {
+      if (!verTodas && !esCategoriaCopas(c)) continue;
       const prods = products.filter((p) => p.categoria_id === c.id && p.activo).sort(byOrder);
       if (prods.length === 0) continue;
       const secs = sections.filter((s) => s.categoria_id === c.id).sort(byOrder);
@@ -112,7 +117,7 @@ export function RefrescosCopa({
       }
     }
     return out;
-  }, [categories, sections, products]);
+  }, [categories, sections, products, verTodas]);
   const [grupoAbierto, setGrupoAbierto] = useState<string | null>(null);
 
   const marcar = (ids: number[], valor: boolean) => {
@@ -159,6 +164,18 @@ export function RefrescosCopa({
   };
 
   const sinControl = filas.filter((f) => f.insumo_id && controlados.get(Number(f.insumo_id)) === false);
+  // El TPV solo pregunta si hay algún refresco activo ya guardado.
+  const hayGuardados = filas.some((f) => f.id && f.activo);
+  // Marcados fuera de las categorías de copas (un vino o una Coca-Cola no llevan refresco).
+  const fueraDeCopas = useMemo(() => {
+    const copas = new Set(categories.filter(esCategoriaCopas).map((c) => c.id));
+    const porCategoria = new Map<string, number[]>();
+    for (const p of products) {
+      if (!marcados.has(p.id) || copas.has(p.categoria_id)) continue;
+      porCategoria.set(p.categoria_id, [...(porCategoria.get(p.categoria_id) ?? []), p.id]);
+    }
+    return [...porCategoria].map(([id, ids]) => ({ nombre: categories.find((c) => c.id === id)?.nombre ?? id, ids }));
+  }, [categories, products, marcados]);
 
   return (
     <Modal open title="Refrescos de las copas" onClose={onClose} busy={guardando} maxWidth="760px">
@@ -230,6 +247,13 @@ export function RefrescosCopa({
             {ingredientes.length === 0 && (
               <p className="mt-2 text-sm text-carbon/60">No hay ingredientes que se cuenten por unidades. Créalos en Rentabilidad (unidad «ud»).</p>
             )}
+            {!hayGuardados && (
+              <div className="mt-3">
+                <Notice kind="error">
+                  Hasta que añadas al menos un refresco y pulses «Guardar», el TPV no pregunta «¿con qué refresco?»: las copas se cobran como siempre.
+                </Notice>
+              </div>
+            )}
             {sinControl.length > 0 && (
               <div className="mt-3">
                 <Notice kind="info">
@@ -244,7 +268,23 @@ export function RefrescosCopa({
             <h3 className="font-display text-lg font-semibold text-vino">2. Qué copas piden refresco</h3>
             <p className="mt-1 text-sm text-carbon/65">
               Marcadas: {marcados.size}. Abre un grupo para marcar sus copas (también se marca una a una al editar el producto).
+              {!verTodas && ' Solo se enseñan las categorías de copas.'}
             </p>
+            {fueraDeCopas.length > 0 && (
+              <div className="mt-3">
+                <Notice kind="error">
+                  Hay productos marcados fuera de las copas: {fueraDeCopas.map((g) => `${g.nombre} (${g.ids.length})`).join(', ')}. Un vino o un refresco no
+                  llevan refresco: si se quedan marcados, el TPV preguntará «¿con qué refresco?» al venderlos.
+                  <button
+                    type="button"
+                    onClick={() => marcar(fueraDeCopas.flatMap((g) => g.ids), false)}
+                    className={`mt-2 block rounded-full border border-vino/40 bg-white px-3 py-1 text-xs font-semibold text-vino ${focusRing}`}
+                  >
+                    Quitar los de fuera de las copas
+                  </button>
+                </Notice>
+              </div>
+            )}
             <ul className="mt-3 divide-y divide-carbon/10 rounded-r-sm border border-carbon/15 bg-white">
               {grupos.map((g) => {
                 const ids = g.productos.map((p) => p.id);
@@ -278,6 +318,12 @@ export function RefrescosCopa({
                 );
               })}
             </ul>
+            {!verTodas && grupos.length === 0 && (
+              <p className="mt-2 text-sm text-carbon/60">No hay ninguna categoría que se llame «Copas».</p>
+            )}
+            <button type="button" onClick={() => setVerTodas((v) => !v)} className={`mt-2 text-sm font-semibold text-vino underline-offset-2 hover:underline ${focusRing}`}>
+              {verTodas ? 'Ver solo las copas' : 'Ver también las demás categorías'}
+            </button>
           </section>
 
           {error && <Notice kind="error">{error}</Notice>}
