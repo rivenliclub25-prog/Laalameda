@@ -38,6 +38,14 @@ interface RawProducto {
   recomendado: boolean;
   disponible: boolean;
   orden: number;
+  /** INV9: la copa pide elegir refresco. Las copias antiguas no lo traen. */
+  pide_refresco?: boolean;
+}
+interface RawRefresco {
+  id: number;
+  nombre: string;
+  suplemento_centimos: number;
+  orden: number;
 }
 interface RawFranja {
   id: string;
@@ -76,6 +84,8 @@ export interface RawCatalog {
   productos: RawProducto[];
   franjas: RawFranja[];
   promos: RawPromo[];
+  /** INV9: refrescos para las copas. Las copias antiguas no lo traen. */
+  refrescos?: RawRefresco[];
 }
 
 // ---------------------------------------------------------------------
@@ -93,6 +103,21 @@ export interface MenuItem {
   available?: boolean;
   sectionHeader?: string;
   sectionSub?: string;
+  /** Copa: al pedirla se elige refresco o «Sola» (INV9). */
+  pideRefresco?: boolean;
+}
+
+/** Refresco que se elige con una copa (INV9). Resta 1 ud de su ingrediente. */
+export interface RefrescoCopa {
+  id: number;
+  nombre: string;
+  /** Lo que suma al precio de la copa (0 casi siempre). */
+  suplementoCents: number;
+}
+
+/** Nombre de la línea, como lo guarda la base de datos: «Ron Barceló con Coca-Cola». */
+export function nombreConRefresco(nombre: string, refresco: RefrescoCopa | null): string {
+  return refresco ? `${nombre} con ${refresco.nombre}` : nombre;
 }
 
 export interface MenuTab {
@@ -140,6 +165,8 @@ export interface Catalog {
   menuTabs: MenuTab[];
   segments: PromoSegment[];
   promotions: Promotion[];
+  /** Refrescos activos para las copas, en su orden. */
+  refrescos: RefrescoCopa[];
 }
 
 /** "3€" o "3,50€", como en la carta de siempre. */
@@ -175,6 +202,7 @@ export function toCatalog(raw: RawCatalog): Catalog {
       priceCents: p.precio_centimos ?? undefined,
       recommended: p.recomendado || undefined,
       available: p.disponible,
+      pideRefresco: p.pide_refresco || undefined,
     });
     const products = raw.productos.filter((p) => p.categoria_id === cat.id).sort(byOrder);
     const sections = raw.secciones.filter((s) => s.categoria_id === cat.id).sort(byOrder);
@@ -222,7 +250,11 @@ export function toCatalog(raw: RawCatalog): Catalog {
     },
   }));
 
-  return { generatedAt: raw.generado_at, menuTabs, segments, promotions };
+  const refrescos: RefrescoCopa[] = [...(raw.refrescos ?? [])]
+    .sort(byOrder)
+    .map((r) => ({ id: r.id, nombre: r.nombre, suplementoCents: r.suplemento_centimos ?? 0 }));
+
+  return { generatedAt: raw.generado_at, menuTabs, segments, promotions, refrescos };
 }
 
 // ---------------------------------------------------------------------

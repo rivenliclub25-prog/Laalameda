@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
+  CupSoda,
   Loader2,
   Pencil,
   Plus,
@@ -24,6 +25,7 @@ import { type InfoCostes, byOrder, iconButton, type Result, type ProductEditorSt
 import { ProductList } from '@/areas/gestion/carta/components/ProductList';
 import { ProductEditor } from '@/areas/gestion/carta/components/ProductEditor';
 import { SectionEditor, CategoryEditor } from '@/areas/gestion/carta/components/SeccionCategoriaEditor';
+import { RefrescosCopa } from '@/areas/gestion/carta/components/RefrescosCopa';
 
 /** Pestaña "Carta" del panel: categorías, separadores y productos (precio, visibilidad, agotado, orden). */
 export function CartaSection() {
@@ -37,6 +39,7 @@ export function CartaSection() {
   const [productEditor, setProductEditor] = useState<ProductEditorState | null>(null);
   const [sectionEditor, setSectionEditor] = useState<SectionEditorState | null>(null);
   const [categoryEditor, setCategoryEditor] = useState<CategoryEditorState | null>(null);
+  const [refrescosAbierto, setRefrescosAbierto] = useState(false);
   const [info, setInfo] = useState<InfoCostes>({ costes: new Map(), ajustes: AJUSTES_POR_DEFECTO });
 
   const load = useCallback(async () => {
@@ -129,6 +132,9 @@ export function CartaSection() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => setRefrescosAbierto(true)} disabled={loading} className={`btn-outline-vino disabled:opacity-60 ${focusRing}`}>
+            <CupSoda size={16} aria-hidden="true" /> Refrescos de copas
+          </button>
           <button type="button" onClick={() => setCategoryEditor({ mode: 'create' })} className={`btn-outline-vino ${focusRing}`}>
             <Plus size={16} aria-hidden="true" /> Categoría
           </button>
@@ -309,6 +315,20 @@ export function CartaSection() {
           setSectionEditor(null);
         }}
       />
+      {refrescosAbierto && (
+        <RefrescosCopa
+          categories={categories}
+          sections={sections}
+          products={products}
+          onClose={() => setRefrescosAbierto(false)}
+          onProductos={(cambios) =>
+            setProducts((ps) => ps.map((p) => {
+              const c = cambios.find((x) => x.id === p.id);
+              return c ? { ...p, pide_refresco: c.pide_refresco } : p;
+            }))
+          }
+        />
+      )}
       <CategoryEditor
         state={categoryEditor}
         categories={categories}

@@ -2,8 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { Minus, Plus, Ticket, Trash2 } from 'lucide-react';
 import { SubmitButton, focusRing } from '@/plataforma/ui/FormControls';
 import { Modal } from '@/plataforma/ui/Modal';
-import { ProductPicker, TicketPromoModal, type TicketElegido } from '@/areas/operacion/tpv';
-import { type MenuItem, type MenuTab } from '@/nucleo/catalogo';
+import { ElegirRefresco, ProductPicker, TicketPromoModal, type TicketElegido } from '@/areas/operacion/tpv';
+import { nombreConRefresco, useCatalog, type MenuItem, type MenuTab, type RefrescoCopa } from '@/nucleo/catalogo';
 import { TIPOS_PROMO, newRequestId, type ItemPedido, type PromoVenta } from '@/areas/operacion/tpv';
 import { formatEuros } from '@/plataforma/lib/formato';
 
@@ -23,12 +23,15 @@ interface Borrador {
   notas: string;
   tipo?: PromoVenta['tipo'];
   ticket?: TicketElegido;
+  /** Copa (INV9): se eligió refresco (refrescoId) o «Sola» (null). */
+  pideRefresco?: boolean;
+  refrescoId?: number | null;
 }
 
 function borradorToItem(d: Borrador): ItemPedido {
   const notas = d.notas.trim() || null;
   return d.kind === 'producto'
-    ? { product_id: Number(d.id), cantidad: d.qty, notas }
+    ? { product_id: Number(d.id), cantidad: d.qty, notas, ...(d.pideRefresco ? { refresco_id: d.refrescoId ?? null } : {}) }
     : { promo_id: d.id, cantidad: d.qty, notas, ...(d.ticket ? { ticket_codigo: d.ticket.codigo } : {}) };
 }
 
@@ -51,6 +54,10 @@ export function AddLinesModal({
 }) {
   const [draft, setDraft] = useState<Borrador[]>([]);
   const [pidiendoTicket, setPidiendoTicket] = useState<PromoVenta | null>(null);
+  /** Copa esperando su refresco (INV9). */
+  const [eligiendo, setEligiendo] = useState<MenuItem | null>(null);
+  const { catalog } = useCatalog();
+  const refrescos = catalog?.refrescos ?? [];
   const [saving, setSaving] = useState(false);
   // El mismo id hasta que se añade: si se reintenta tras un fallo de red, no se duplica.
   const [requestId] = useState(newRequestId);
@@ -65,14 +72,35 @@ export function AddLinesModal({
 
   const addLine = (line: Omit<Borrador, 'qty' | 'notas'>) =>
     setDraft((prev) => {
-      const found = !line.ticket && prev.find((d) => d.kind === line.kind && d.id === line.id && d.notas === '' && !d.ticket);
+      const found =
+        !line.ticket &&
+        prev.find(
+          (d) => d.kind === line.kind && d.id === line.id && d.notas === '' && !d.ticket && (d.refrescoId ?? null) === (line.refrescoId ?? null)
+        );
       if (found) return prev.map((d) => (d === found ? { ...d, qty: Math.min(99, d.qty + 1) } : d));
       return [...prev, { ...line, qty: 1, notas: '' }];
     });
 
   const add = (item: MenuItem) => {
     if (!item.id || item.priceCents === undefined || item.available === false) return;
+    if (item.pideRefresco && refrescos.length > 0) {
+      setEligiendo(item);
+      return;
+    }
     addLine({ kind: 'producto', id: item.id, name: item.name ?? '', priceCents: item.priceCents });
+  };
+
+  const addCopa = (item: MenuItem, refresco: RefrescoCopa | null) => {
+    setEligiendo(null);
+    if (!item.id || item.priceCents === undefined) return;
+    addLine({
+      kind: 'producto',
+      id: item.id,
+      name: nombreConRefresco(item.name ?? '', refresco),
+      priceCents: item.priceCents + (refresco?.suplementoCents ?? 0),
+      pideRefresco: true,
+      refrescoId: refresco?.id ?? null,
+    });
   };
 
   // Las promos del club piden antes el ticket del socio; las demás se añaden sin más.
@@ -92,7 +120,7 @@ export function AddLinesModal({
   };
 
   return (
-    <Modal open title={`Añadir a ${mesaNombre}`} onClose={onClose} busy={saving || !!pidiendoTicket} maxWidth="760px">
+    <Modal open title={`Añadir a ${mesaNombre}`} onClose={onClose} busy={saving || !!pidiendoTicket || !!eligiendo} maxWidth="760px">
       <ProductPicker
         tabs={tabs}
         loading={catalogLoading}
@@ -103,6 +131,15 @@ export function AddLinesModal({
         onAddPromo={addPromo}
         promoQty={promoQty}
       />
+      {eligiendo && (
+        <ElegirRefresco
+          producto={eligiendo.name ?? ''}
+          precioCents={eligiendo.priceCents}
+          refrescos={refrescos}
+          onElegir={(r) => addCopa(eligiendo, r)}
+          onClose={() => setEligiendo(null)}
+        />
+      )}
       {pidiendoTicket && (
         <TicketPromoModal
           promo={pidiendoTicket}

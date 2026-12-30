@@ -4,8 +4,8 @@ import { PageShell } from '@/areas/web/marco';
 import { ClubCard, Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { useAuth } from '@/plataforma/sesion/AuthContext';
 import { getHashParams, navigate, routeHref } from '@/plataforma/app/router';
-import { useCatalog, usePromoStates } from '@/nucleo/catalogo';
-import { TIPOS_PROMO, newRequestId, promosParaVender, type PromoVenta } from '@/areas/operacion/tpv';
+import { nombreConRefresco, useCatalog, usePromoStates, type MenuItem, type RefrescoCopa } from '@/nucleo/catalogo';
+import { ElegirRefresco, TIPOS_PROMO, newRequestId, promosParaVender, type PromoVenta } from '@/areas/operacion/tpv';
 import { formatEuros } from '@/plataforma/lib/formato';
 import { fetchMisPedidos, mesaInfo, mesasParaPedir, pedirRonda, pedirRondaMesa, type MesaInfo, type MiPedido } from '@/areas/operacion/pedidos/mesaPedido';
 import { fetchMiMembresia, type ResumenMembresia } from '@/areas/club/membresias';
@@ -16,10 +16,11 @@ import { storageKey } from '@/plataforma/lib/entorno';
 /** Mismos límites que socio_pedir_ronda (supabase/pos-pedidos.sql). */
 const MAX_UNIDADES_RONDA = 20;
 
-/** Clave: código del producto ("15") o "promo:<id>". */
+/** Clave: código del producto ("15"), una copa con su refresco ("15:3" o "15:sola", INV9) o "promo:<id>". */
 type Carrito = Record<string, number>;
 
 const PROMO_KEY = /^promo:([a-z0-9-]+)$/;
+const COPA_KEY = /^(\d+):(sola|\d+)$/;
 
 /** Una línea del carrito, ya con su nombre y precio de la carta. */
 interface LineaCarrito {
@@ -28,6 +29,8 @@ interface LineaCarrito {
   priceCents: number;
   cantidad: number;
   promo?: PromoVenta;
+  /** Copa: código del producto y su refresco (null = sola). */
+  copa?: { productId: string; refresco: RefrescoCopa | null };
 }
 
 const cartKey = (token: string) => storageKey(`alameda-mesa-carrito-${token}`);
@@ -40,7 +43,7 @@ function loadCart(token: string): Carrito {
     if (!parsed || typeof parsed !== 'object') return {};
     const cart: Carrito = {};
     for (const [id, qty] of Object.entries(parsed as Record<string, unknown>)) {
-      if ((/^\d+$/.test(id) || PROMO_KEY.test(id)) && typeof qty === 'number' && qty > 0) cart[id] = Math.min(Math.floor(qty), MAX_UNIDADES_RONDA);
+      if ((/^\d+$/.test(id) || PROMO_KEY.test(id) || COPA_KEY.test(id)) && typeof qty === 'number' && qty > 0) cart[id] = Math.min(Math.floor(qty), MAX_UNIDADES_RONDA);
     }
     return cart;
   } catch {
@@ -209,10 +212,14 @@ export function MesaPage() {
     [catalog]
   );
   const productos = useMemo(() => {
-    const map = new Map<string, { nombre: string; priceCents: number }>();
-    for (const t of tabs) for (const i of t.items) map.set(i.id!, { nombre: i.name!, priceCents: i.priceCents! });
+    const map = new Map<string, { nombre: string; priceCents: number; pideRefresco: boolean }>();
+    for (const t of tabs) for (const i of t.items) map.set(i.id!, { nombre: i.name!, priceCents: i.priceCents!, pideRefresco: !!i.pideRefresco });
     return map;
   }, [tabs]);
+  const refrescos = useMemo(() => catalog?.refrescos ?? [], [catalog]);
+  const refrescoPorId = useMemo(() => new Map(refrescos.map((r) => [String(r.id), r])), [refrescos]);
+  /** Copa esperando su refresco (INV9). */
+  const [eligiendo, setEligiendo] = useState<MenuItem | null>(null);
   // Promos que el socio puede pedir: encendidas y con precio (fuera de horario se ven, pero no se piden).
   const promos = useMemo(
     () => [
@@ -234,9 +241,19 @@ export function MesaPage() {
       const promo = promoPorId.get(promoId);
       return promo && promo.enHorario ? [{ key, nombre: promo.nombre, priceCents: promo.priceCents ?? 0, cantidad, promo }] : [];
     }
+    const copa = key.match(COPA_KEY);
+    if (copa) {
+      const p = productos.get(copa[1]);
+      const refresco = copa[2] === 'sola' ? null : refrescoPorId.get(copa[2]);
+      // Un refresco que ya no está en la lista desaparece del carrito, como un producto retirado.
+      if (!p || !p.pideRefresco || refresco === undefined) return [];
+      return [{ key, nombre: nombreConRefresco(p.nombre, refresco), priceCents: p.priceCents + (refresco?.suplementoCents ?? 0), cantidad, copa: { productId: copa[1], refresco } }];
+    }
     const p = productos.get(key);
     return p ? [{ key, nombre: p.nombre, priceCents: p.priceCents, cantidad }] : [];
   });
+  /** Unidades de un producto en el carrito, sumando sus refrescos. */
+  const cantidadProducto = (id: string) => lineas.reduce((s, l) => s + (l.key === id || l.copa?.productId === id ? l.cantidad : 0), 0);
   const unidades = lineas.reduce((s, l) => s + l.cantidad, 0);
   const total = lineas.reduce((s, l) => s + l.cantidad * l.priceCents, 0);
 
@@ -267,7 +284,11 @@ export function MesaPage() {
     setEnviando(true);
     setEnvioError(null);
     const items = lineas.map((l) =>
-      l.promo ? { promo_id: l.promo.id, cantidad: l.cantidad } : { product_id: Number(l.key), cantidad: l.cantidad }
+      l.promo
+        ? { promo_id: l.promo.id, cantidad: l.cantidad }
+        : l.copa
+          ? { product_id: Number(l.copa.productId), cantidad: l.cantidad, refresco_id: l.copa.refresco?.id ?? null }
+          : { product_id: Number(l.key), cantidad: l.cantidad }
     );
     const { ok, error } =
       origen.kind === 'qr'
@@ -508,8 +529,10 @@ export function MesaPage() {
               </div>
               <ul className="mt-4 divide-y divide-carbon/10 rounded-r-sm border border-carbon/15 bg-white">
                 {visibles.map((item) => {
-                  const qty = cart[item.id!] ?? 0;
+                  const esCopa = !!item.pideRefresco && refrescos.length > 0;
+                  const qty = esCopa ? cantidadProducto(item.id!) : (cart[item.id!] ?? 0);
                   const agotado = item.available === false;
+                  const variantes = esCopa ? lineas.filter((l) => l.copa?.productId === item.id) : [];
                   return (
                     <li key={item.id} className="flex items-center gap-3 px-3 py-3">
                       <div className="min-w-0 flex-1">
@@ -518,10 +541,29 @@ export function MesaPage() {
                         <p className="mt-1 text-sm font-semibold text-vino">
                           {agotado ? <span className="text-carbon/50">Agotado</span> : item.price}
                         </p>
+                        {variantes.length > 0 && (
+                          <ul className="mt-2 space-y-1">
+                            {variantes.map((v) => (
+                              <li key={v.key} className="flex items-center gap-2 text-sm text-carbon/80">
+                                <button
+                                  type="button"
+                                  onClick={() => changeQty(v.key, -1)}
+                                  aria-label={`Quitar un ${v.nombre}`}
+                                  className={`flex h-8 w-8 items-center justify-center rounded-full border border-carbon/25 text-carbon ${focusRing}`}
+                                >
+                                  <Minus size={14} aria-hidden="true" />
+                                </button>
+                                <span>
+                                  {v.cantidad} × {v.copa?.refresco ? `con ${v.copa.refresco.nombre}` : 'sola'}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
                       {!agotado && (
                         <div className="flex shrink-0 items-center gap-1">
-                          {qty > 0 && (
+                          {qty > 0 && !esCopa && (
                             <>
                               <button
                                 type="button"
@@ -538,7 +580,7 @@ export function MesaPage() {
                           )}
                           <button
                             type="button"
-                            onClick={() => changeQty(item.id!, 1)}
+                            onClick={() => (esCopa ? setEligiendo(item) : changeQty(item.id!, 1))}
                             disabled={unidades >= MAX_UNIDADES_RONDA}
                             aria-label={`Añadir un ${item.name}`}
                             className={`flex h-10 w-10 items-center justify-center rounded-full bg-vino text-marfil disabled:opacity-40 ${focusRing}`}
@@ -553,6 +595,19 @@ export function MesaPage() {
               </ul>
               {unidades >= MAX_UNIDADES_RONDA && (
                 <p className="mt-2 text-center text-sm text-carbon/65">Máximo {MAX_UNIDADES_RONDA} unidades por ronda.</p>
+              )}
+              {eligiendo && (
+                <ElegirRefresco
+                  producto={eligiendo.name ?? ''}
+                  precioCents={eligiendo.priceCents}
+                  refrescos={refrescos}
+                  onElegir={(r) => {
+                    const item = eligiendo;
+                    setEligiendo(null);
+                    changeQty(`${item.id}:${r?.id ?? 'sola'}`, 1);
+                  }}
+                  onClose={() => setEligiendo(null)}
+                />
               )}
             </>
           )}

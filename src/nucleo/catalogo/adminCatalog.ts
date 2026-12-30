@@ -35,6 +35,8 @@ export interface ProductRow {
   activo: boolean;
   disponible: boolean;
   orden: number;
+  /** Copa: se elige refresco al pedirla (INV9). */
+  pide_refresco: boolean;
 }
 
 export interface SegmentRow {
@@ -120,7 +122,7 @@ export async function fetchCarta(): Promise<{
     supabase.from('menu_sections').select('id, categoria_id, nombre, subtitulo, orden, visible').order('orden').order('id'),
     supabase
       .from('products')
-      .select('id, categoria_id, seccion_id, nombre, descripcion, precio_centimos, recomendado, activo, disponible, orden')
+      .select(PRODUCT_COLS)
       .order('orden')
       .order('id'),
   ]);
@@ -159,7 +161,7 @@ export async function saveOrder(table: Table, changes: { key: string | number; o
 
 const CATEGORY_COLS = 'id, nombre, orden, visible';
 const SECTION_COLS = 'id, categoria_id, nombre, subtitulo, orden, visible';
-const PRODUCT_COLS = 'id, categoria_id, seccion_id, nombre, descripcion, precio_centimos, recomendado, activo, disponible, orden';
+const PRODUCT_COLS = 'id, categoria_id, seccion_id, nombre, descripcion, precio_centimos, recomendado, activo, disponible, orden, pide_refresco';
 const SEGMENT_COLS = 'id, nombre, publico, orden, visible';
 
 export const createCategory = (row: CategoryRow) => insertRow<CategoryRow>('menu_categories', { ...row }, CATEGORY_COLS);

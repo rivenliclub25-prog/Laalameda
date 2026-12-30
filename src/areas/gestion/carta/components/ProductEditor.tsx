@@ -50,6 +50,7 @@ export function ProductEditor({
   const [recomendado, setRecomendado] = useState(false);
   const [activo, setActivo] = useState(true);
   const [disponible, setDisponible] = useState(true);
+  const [pideRefresco, setPideRefresco] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -64,6 +65,7 @@ export function ProductEditor({
     setRecomendado(row?.recomendado ?? false);
     setActivo(row?.activo ?? true);
     setDisponible(row?.disponible ?? true);
+    setPideRefresco(row?.pide_refresco ?? false);
     setError(null);
   }, [state]);
 
@@ -89,6 +91,7 @@ export function ProductEditor({
       recomendado,
       activo,
       disponible,
+      pide_refresco: pideRefresco,
     };
     setSaving(true);
     setError(null);
@@ -159,6 +162,9 @@ export function ProductEditor({
           <Checkbox checked={activo} onChange={setActivo}>Sale en la carta</Checkbox>
           <Checkbox checked={disponible} onChange={setDisponible}>Disponible hoy (si no, aparece como «Agotado»)</Checkbox>
           <Checkbox checked={recomendado} onChange={setRecomendado}>Recomendado (★ en la carta)</Checkbox>
+          <Checkbox checked={pideRefresco} onChange={setPideRefresco}>
+            Se sirve con refresco a elegir (copa): en el TPV se elige «Sola», «Coca-Cola», «Tónica»… y resta también ese refresco
+          </Checkbox>
         </div>
         {state.mode === 'create' && (
           <p className="text-xs text-carbon/60">El código del producto se asigna solo: el siguiente número libre.</p>
