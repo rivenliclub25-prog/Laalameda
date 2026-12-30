@@ -204,7 +204,7 @@ En `eslint.config.js`:
 
 Solo migraciones nuevas (`…_operacion_tpv_sin_conexion…sql`). **Se añade antes de quitar:** las funciones de hoy siguen igual para el TPV publicado.
 
-- **Tabla `pos_operaciones`:** id (el del ordenador), tipo, camarero que la hizo, quién la envió, hora real, hora de llegada, jornada, estado (`aplicada`, `por_revisar`, `rechazada`), resultado y motivo. **Cualquier operación repetida devuelve el mismo resultado sin hacer nada.**
+- **Tabla `pos_operaciones`:** id (el del ordenador), tipo, camarero que la hizo, quién la envió, hora real, hora de llegada, jornada, estado (`aplicada` o `por_revisar`), avisos, resultado y motivo. **Cualquier operación repetida devuelve el mismo resultado sin hacer nada.**
 - **Función de entrada `pos_sincronizar(p_operacion jsonb)`:** solo camarero o admin. Reparte cada operación a la lógica de siempre, pero con **la hora y la jornada del cobro**, y le dice a los disparadores de caja **qué jornada comprobar** (la de la operación, no la de hoy).
 - **Abrir mesa con el id del ordenador** y **cobrar cuenta con su id** (versiones nuevas).
 - **Precio cobrado sin conexión** (SC-D4): se respeta el que vio el camarero; en `order_items` se guarda también el de la carta y se marca «precio distinto». Igual con «agotado o inactivo al recibirlo». Solo para camareros y admins.
@@ -298,8 +298,8 @@ Solo migraciones nuevas (`…_operacion_tpv_sin_conexion…sql`). **Se añade an
 | Fase | Qué | Archivos principales |
 |---|---|---|
 | **F0** ✅ | Este documento; reglas de `lint` de la capa; los dos `window.print()` directos pasan a `imprimir.ts` | `docs/operacion/SIN-CONEXION.md`, `ARQUITECTURA.md`, `eslint.config.js`, `plataforma/lib/imprimir.ts` |
-| **F1** 🟡 | App instalable que abre sin red (todavía no cobra sin conexión): manifest, iconos, service worker con todo el código (también lo de carga diferida), cachés por entorno, versión nueva sin recargar a mitad de venta; `Impresora` y `Aplicacion` | `vite.config.ts`, `plataforma/dispositivo/{tipos,index}.ts`, `dispositivo/navegador/{aplicacion,impresora}.ts`, `plataforma/app` |
-| F2 | Base de datos preparada para operaciones atrasadas (§7) | `supabase/migrations/…_operacion_tpv_sin_conexion.sql` |
+| **F1** ✅ | App instalable que abre sin red (todavía no cobra sin conexión): manifest, iconos, service worker con todo el código (también lo de carga diferida), cachés por entorno, versión nueva sin recargar a mitad de venta; `Impresora` y `Aplicacion` | `vite.config.ts`, `plataforma/dispositivo/{tipos,index}.ts`, `dispositivo/navegador/{aplicacion,impresora}.ts`, `plataforma/app` |
+| **F2** 🟡 | Base de datos preparada para operaciones atrasadas (§7) | `supabase/migrations/20261231180000_operacion_tpv_sin_conexion.sql` |
 | F3 | Cola local y venta rápida sin conexión; justificante «SC-»; indicador | `dispositivo/cola/` (+ pruebas), `dispositivo/navegador/{almacen,conexion,sincronizador}.ts`, `operacion/tpv/sincronizar.ts`, `package.json` (Dexie, Vitest) |
 | F4 | Mesas y puestos de barra sin conexión; botones que necesitan Internet desactivados | `operacion/mesas`, `operacion/tpv` |
 | F5 | Caja (iniciar sin red, no cerrar con pendientes), conflictos, «Pendientes» y «Por revisar» | `operacion/caja`, `operacion/tpv`, `gestion/informes` |
@@ -318,6 +318,35 @@ Solo migraciones nuevas (`…_operacion_tpv_sin_conexion…sql`). **Se añade an
 - **Impresión** por la capa (`dispositivo().impresora`): justificante, cuenta, cierre (TPV y panel), hoja del evento y hojas de QR. Imprimen igual que antes.
 - **Comprobado:** `typecheck`, `lint` y `build`; con la build servida en local y Chrome: el TPV registra el service worker, se guarda el código, y **con el servidor apagado la app abre** (también una página de carga diferida).
 
+### F2 hecha (2026-12-30)
+
+Migración `20261231180000_operacion_tpv_sin_conexion.sql`. **El TPV de hoy no cambia** (sigue llamando a las funciones de siempre); la usa la cola a partir de F3.
+
+- **Hora y jornada del cobro.** Nueva `_pos_ahora()`: devuelve la hora real de la operación mientras se sincroniza y `now()` el resto del tiempo. La usan `_jornada_fecha()` y, por defecto, `sales.cobrado_at`, `orders.created_at`, `order_items.created_at`, `pos_events.at` y `caja_aperturas.abierta_at`. Así la venta, su caja y el movimiento de inventario quedan con la hora y la jornada del cobro, sin tocar cada función.
+- **Caja.** Fuera de la sincronización, sin caja se sigue bloqueando (`CAJA_NO_ABIERTA`). Al sincronizar, una venta de una jornada sin caja **se registra igual** con el aviso `sin_caja` (el dinero ya se cobró).
+- **Entrada única: `pos_sincronizar(p_operacion)`**, solo camarero o admin. Recibe `{id, tipo, hecha_at, hecha_por, datos, mostrado}`; `hecha_por` tiene que ser personal (la venta queda a su nombre y se guarda también quién la envió, SC-D8). Una operación por llamada.
+
+  | Tipo | `datos` |
+  |---|---|
+  | `abrir_caja` | `efectivo_centimos`, `desglose`, `notas` (por defecto «Iniciada sin conexión»). Si ya había caja, se queda la que había (aviso `caja_ya_iniciada`) |
+  | `venta_rapida` | `order_id` (del ordenador), `metodo`, `items` |
+  | `abrir_cuenta` | `order_id` (del ordenador), `mesa_id`. Si la mesa ya tiene cuenta en el servidor, el id local pasa a apuntar a ella (`pos_cuentas_alias`, aviso `mesa_ya_abierta`) |
+  | `anadir` | `order_id`, `items` |
+  | `anular` | `item_id`, `motivo` |
+  | `servir` | `item_ids` |
+  | `cuenta_impresa` | `order_id` |
+  | `cobrar` | `order_id`, `item_ids`, `metodo`, `entera`. Cobra **solo esas líneas**; si era «entera» y quedan otras (las que el TPV no veía), avisa `quedan_lineas_sin_cobrar` y la cuenta sigue abierta |
+
+  Cada línea de `items` lleva su `id` (del ordenador), `product_id` o `promo_id`, `cantidad`, `precio_centimos` (el que vio el camarero), `refresco_id` y `notas`.
+- **Sin duplicados.** Una operación con un id ya recibido devuelve el resultado guardado (`repetida: true`) y no hace nada. Las cuentas y las líneas llevan el id del ordenador, así que tampoco se duplican aunque llegaran por otro camino. Unas líneas ya cobradas no se cobran otra vez (`CUENTA_YA_COBRADA`).
+- **Precio y agotados** (SC-D4): se cobra el precio que vio el camarero. Si no coincide con la carta, la línea guarda también `precio_carta_centimos` (aviso `precio_distinto`); un producto agotado o inactivo se registra igual (aviso `producto_no_disponible`). Las promos del club no se aceptan sin conexión (necesitan comprobar el ticket): `PROMO_CLUB_SIN_CONEXION`.
+- **Hora** (SC-D5): de 72 h atrás a 5 min adelante. Fuera de eso se usa la hora de llegada, con el aviso `hora_sospechosa`.
+- **Jornada ya cerrada** (SC-D7): se registra en su jornada con el aviso `despues_del_cierre`; el cierre guardado no cambia.
+- **Nada se pierde.** Si una operación no se puede aplicar, no queda nada a medias y la operación se guarda en `pos_operaciones` como `por_revisar`, con su motivo y todos sus datos; la siguiente se aplica con normalidad. Los errores de permisos o de la propia base de datos (caída, bloqueo) no se guardan: la cola los reintenta.
+- **Para el admin:** `admin_pos_operaciones(p_solo_revisar, p_desde)` (las que tienen avisos o están por revisar, con el nombre de quién la hizo y quién la envió) y `admin_pos_operacion_revisada(p_id, p_nota)`. La pantalla llega en F5.
+- **Inventario:** sin cambios; resta una vez por línea, con la hora del cobro, y nunca bloquea (INV4a).
+- **Comprobado** en el Postgres local con **todas las migraciones reales**: 63 comprobaciones (la venta de ayer enviada hoy con su hora, jornada, caja e inventario; repetir toda la cola dos veces sin duplicar nada; mesa entera sin red con cobro en dos partes; precio cambiado y agotado; una rechazada no bloquea la siguiente; mesa abierta antes en el servidor; jornada cerrada; jornada sin caja; horas fuera de límite; permisos; y el TPV de siempre igual que antes). Las de INV9 siguen pasando.
+
 ## 15. Pospuesto
 
 - **Aplicación de escritorio** (Tauri o Electron, SC-D14), con guardado local más seguro e impresión directa en la ticketera.
@@ -331,3 +360,4 @@ Solo migraciones nuevas (`…_operacion_tpv_sin_conexion…sql`). **Se añade an
 
 - **2026-12-30** — **F0.** Encargo del dueño (TPV sin conexión y el stack con capa propia) revisado contra el código (§3): confirmado que no hay service worker, qué funciones ya reciben id, la jornada y la caja con la hora del servidor, el precio y los agotados, y que PRUEBAS y producción comparten dominio (con IndexedDB y cachés del dominio). Plan de F0–F6 y decisiones SC-D1 a SC-D13 aprobados con las recomendaciones. Documento creado; reglas de `lint` de la capa (§5.3) en `eslint.config.js`; los dos `window.print()` directos pasan a `imprimirPagina()` de `plataforma/lib/imprimir.ts`. Rama `tpv-sin-conexion`, PR a `staging`.
 - **2026-12-30** — F0 mezclada (#121). Plan de F1 aprobado con las recomendaciones (icono provisional, service worker solo desde el TPV, «Actualizar» siempre con botón, sesión guardada sin red; Google Fonts guardadas por ahora porque el diseño cambiará). **F1 programada** en `tpv-sin-conexion-f1` (§14, «F1 hecha»). Pendiente de probar en PRUEBAS.
+- **2026-12-30** — F1 mezclada (#122). Plan de F2 aprobado con las recomendaciones (venta de una jornada sin caja: se registra con aviso; caja ya iniciada: se queda la que había; una operación por llamada; `pos_operaciones` se guarda siempre). **F2 programada** en `tpv-sin-conexion-f2` (§14, «F2 hecha»).

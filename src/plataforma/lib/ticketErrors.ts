@@ -65,6 +65,11 @@ const messages: Record<string, string> = {
   MESA_INACTIVA: 'Esa mesa está desactivada.',
   MESA_OCUPADA: 'Esa mesa ya tiene una cuenta abierta.',
   CUENTA_NO_EXISTE: 'Esa cuenta no existe.',
+  // TPV sin conexión (docs/operacion/SIN-CONEXION.md, F2)
+  OPERACION_INVALIDA: 'La operación guardada sin conexión no es válida.',
+  OPERACION_NO_EXISTE: 'Esa operación ya está revisada o no existe.',
+  PROMO_CLUB_SIN_CONEXION: 'Las promos del club necesitan Internet para comprobar el ticket.',
+  CUENTA_YA_COBRADA: 'Esas líneas ya estaban cobradas.',
   CUENTA_CERRADA: 'Esa cuenta ya está cerrada (cobrada o cancelada). Actualiza la pantalla.',
   CUENTA_VACIA: 'La cuenta no tiene nada que cobrar.',
   CUENTA_CON_SERVIDAS: 'Hay consumiciones servidas: anúlalas con su motivo o cobra la cuenta.',
