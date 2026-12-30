@@ -53,7 +53,7 @@ export function VentaHecha({
       <div className="mx-auto flex w-full max-w-[460px] flex-1 flex-col items-center justify-center text-center">
         <CheckCircle2 size={88} aria-hidden="true" />
         <p className="mt-4 text-sm font-semibold uppercase tracking-[0.28em] opacity-85">
-          {titulo} · Venta nº {venta.numero}
+          {titulo} · {venta.referencia ? `Ref. ${venta.referencia}` : `Venta nº ${venta.numero}`}
         </p>
         <p className="mt-3 font-display text-[3.2rem] font-semibold leading-none" aria-live="assertive">
           {formatEuros(venta.total_centimos)}
@@ -71,6 +71,11 @@ export function VentaHecha({
               <p className="mt-1 text-lg font-bold text-[#7a4e00]">El total cambió: faltan {formatEuros(-cambio)}</p>
             )}
           </div>
+        )}
+        {venta.referencia && (
+          <p className="mt-4 rounded-r-sm bg-white/15 px-3 py-2 text-sm">
+            Sin conexión: la venta está guardada en este ordenador y se enviará sola cuando vuelva Internet.
+          </p>
         )}
         {venta.cuenta_cerrada === false && (
           <p className="mt-4 rounded-r-sm bg-white/15 px-3 py-2 text-sm">Pago por separado: la cuenta sigue abierta con lo que falta.</p>

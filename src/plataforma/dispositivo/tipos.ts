@@ -1,7 +1,7 @@
 // Interfaces de la capa del dispositivo (docs/operacion/SIN-CONEXION.md, §5; ARQUITECTURA.md, regla 7).
 // Las pantallas solo conocen estas interfaces. Hoy las implementa el navegador (dispositivo/navegador);
 // si el TPV pasa a ser una aplicación de escritorio, solo cambia esa implementación.
-// F1: Aplicacion, Impresora y una Conexion básica. F3 añade AlmacenLocal, ColaOperaciones y Sincronizador.
+// F1: Aplicacion, Impresora y Conexion. F3: la cola de operaciones (Cola) y la conexión real con el servidor.
 
 /** Algo que se puede escuchar: devuelve la función para dejar de escuchar. */
 export type Suscribir = (aviso: () => void) => () => void;
@@ -38,15 +38,129 @@ export interface Impresora {
 
 export interface Conexion {
   /**
-   * Si el ordenador dice tener red. F1 solo usa lo que dice el navegador; F3 añade comprobar que
-   * Supabase responde de verdad (`navigator.onLine` no basta para enviar la cola).
+   * Si se puede hablar con el servidor: el ordenador tiene red **y** Supabase responde (F3).
+   * `navigator.onLine` solo dice lo primero.
    */
   enLinea(): boolean;
   suscribir: Suscribir;
+}
+
+// ---------------------------------------------------------------------
+// Cola de operaciones (SIN-CONEXION.md §6). Cada operación se guarda en el ordenador ANTES de
+// confirmarla en pantalla y solo sale de la cola cuando el servidor la confirma.
+// ---------------------------------------------------------------------
+
+export type TipoOperacion =
+  | 'abrir_caja'
+  | 'venta_rapida'
+  | 'abrir_cuenta'
+  | 'anadir'
+  | 'anular'
+  | 'servir'
+  | 'cuenta_impresa'
+  | 'cobrar';
+
+/**
+ * pendiente: por enviar. aplicada / por_revisar: lo que respondió el servidor (pos_sincronizar).
+ * error: el servidor la rechazó por mal formada (no se reintenta; se guarda para exportarla).
+ */
+export type EstadoOperacion = 'pendiente' | 'aplicada' | 'por_revisar' | 'error';
+
+/** Lo que devuelve pos_sincronizar (F2). */
+export interface RespuestaServidor {
+  id: string;
+  estado: 'aplicada' | 'por_revisar';
+  avisos: string[];
+  resultado: unknown;
+  motivo: string | null;
+  repetida: boolean;
+}
+
+/** Lo que pone la pantalla al guardar una operación. */
+export interface NuevaOperacion {
+  /** uuid de la operación (la clave para no duplicar al reintentar). */
+  id: string;
+  tipo: TipoOperacion;
+  /** Hora real en que se hizo (ISO). */
+  hecha_at: string;
+  /** Camarero que la hizo (auth.uid). */
+  hecha_por: string;
+  datos: Record<string, unknown>;
+  /** Lo que vio el camarero (nombres, precios, total), para revisar. */
+  mostrado: Record<string, unknown>;
+}
+
+export interface Operacion extends NuevaOperacion {
+  /** Orden de llegada en este ordenador (1, 2, 3…): se envían en este orden. */
+  orden: number;
+  /** Referencia local para el justificante: «SC-0012». */
+  referencia: string;
+  estado: EstadoOperacion;
+  intentos: number;
+  /** No antes de esta hora (ms) se vuelve a intentar. */
+  proximo_ms: number;
+  ultimo_error: string | null;
+  respuesta: RespuestaServidor | null;
+  creada_ms: number;
+  /** Cuándo la confirmó el servidor (ms). */
+  confirmada_ms: number | null;
+  /** El camarero ya vio el aviso «por revisar» en este ordenador. */
+  vista: boolean;
+}
+
+export interface EstadoCola {
+  /** La cola está lista (se abrió el almacén del ordenador). */
+  lista: boolean;
+  pendientes: number;
+  /** Por revisar o rechazadas que el camarero aún no ha visto. */
+  porRevisar: number;
+  sincronizando: boolean;
+  /** true / false según el último intento de hablar con el servidor; null si aún no se sabe. */
+  servidorResponde: boolean | null;
+  /** El navegador garantiza no borrar la cola (almacenamiento persistente). null si no se sabe. */
+  persistente: boolean | null;
+  /** Último error al enviar (texto para el camarero). */
+  error: string | null;
+}
+
+export interface Cola {
+  /**
+   * Abre el almacén y empieza a enviar (solo el TPV la llama). Pide almacenamiento persistente.
+   * Si hay varias pestañas abiertas, solo una envía.
+   */
+  preparar(): Promise<void>;
+  /**
+   * Guarda la operación en el ordenador. Si falla (no hay almacén), lanza un error: la pantalla NO
+   * debe dar la operación por hecha. Si ya existía ese id, devuelve la guardada.
+   */
+  guardar(op: NuevaOperacion): Promise<Operacion>;
+  /** Todas las operaciones guardadas, de la más reciente a la más antigua. */
+  lista(): Promise<Operacion[]>;
+  estado(): EstadoCola;
+  suscribir: Suscribir;
+  /** Intenta enviar ya (sin esperar al siguiente reintento). */
+  reintentar(): void;
+  /** El camarero vio los avisos «por revisar». */
+  marcarVistas(): Promise<void>;
+  /** Copia de seguridad: todas las operaciones en JSON. */
+  exportar(): Promise<string>;
+}
+
+/** Cómo terminó un envío al servidor (lo devuelve quien sabe hablar con Supabase). */
+export type ResultadoEnvio =
+  | { tipo: 'respuesta'; respuesta: RespuestaServidor }
+  | { tipo: 'fallo'; red: boolean; codigo: string | null; mensaje: string };
+
+/** Lo que la cola necesita del servidor; lo pone plataforma/app al montar el dispositivo. */
+export interface Servidor {
+  enviar(op: Operacion): Promise<ResultadoEnvio>;
+  /** Una comprobación corta de que el servidor responde. */
+  responde(): Promise<boolean>;
 }
 
 export interface Dispositivo {
   aplicacion: Aplicacion;
   impresora: Impresora;
   conexion: Conexion;
+  cola: Cola;
 }

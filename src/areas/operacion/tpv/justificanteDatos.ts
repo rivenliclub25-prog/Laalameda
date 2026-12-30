@@ -3,6 +3,8 @@ import { devueltoVenta, type Metodo, type Venta, type VentaResultado } from '@/a
 /** Lo que sale en el justificante de pago (no es una factura: el TPV no emite tickets fiscales, POS.md D1). */
 export interface DatosJustificante {
   numero: number;
+  /** Sin conexión: la referencia local «SC-0012» en lugar del número (SIN-CONEXION.md, F3). */
+  referencia?: string | null;
   fecha: string;
   /** "Mesa 2", "Barra 1" o "Venta rápida". */
   lugar: string;
@@ -24,6 +26,7 @@ export interface DatosJustificante {
 export function justificanteDeResultado(v: VentaResultado, lugar: string): DatosJustificante {
   return {
     numero: v.numero,
+    referencia: v.referencia ?? null,
     fecha: v.cobrado_at,
     lugar,
     metodo: v.metodo,

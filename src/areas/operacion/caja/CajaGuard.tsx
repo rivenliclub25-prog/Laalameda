@@ -5,6 +5,9 @@ import { formatEuros } from '@/plataforma/lib/formato';
 import { AbrirCajaModal } from '@/areas/operacion/caja/AbrirCaja';
 import { fetchEstadoCaja, type EstadoCaja } from '@/areas/operacion/caja/apertura';
 import { MovimientoCajaModal } from '@/areas/operacion/caja/MovimientoCaja';
+import { abrirCajaSinConexion, estadoCajaSinConexion, guardarEstadoCaja } from '@/areas/operacion/caja/cajaSinConexion';
+import { fetchAppSettings } from '@/nucleo/catalogo';
+import { useAuth } from '@/plataforma/sesion/AuthContext';
 
 // Caja C1 (CAJA.md, C-D1): antes de la primera venta de la jornada se pide iniciar la caja. La base de datos
 // lo exige igualmente (CAJA_NO_ABIERTA); esto solo evita que el camarero se encuentre el error.
@@ -24,6 +27,10 @@ const VIGENCIA_MS = 2 * 60_000;
 export function CajaProvider({ children }: { children: ReactNode }) {
   const [estado, setEstado] = useState<EstadoCaja | null>(null);
   const [ventana, setVentana] = useState<null | 'venta' | 'manual'>(null);
+  /** Sin red: la ventana guarda la apertura en la cola (SIN-CONEXION.md, F3). */
+  const [sinRed, setSinRed] = useState(false);
+  const { user } = useAuth();
+  const horaCierreLeida = useRef(false);
   const esperando = useRef<((ok: boolean) => void)[]>([]);
   const vistaAbierta = useRef(0);
 
@@ -32,6 +39,16 @@ export function CajaProvider({ children }: { children: ReactNode }) {
     if (data) {
       setEstado(data);
       vistaAbierta.current = data.abierta ? Date.now() : 0;
+      // Se guarda en el ordenador para saber, sin red, si la caja de la jornada está iniciada.
+      let horaCierre: string | undefined;
+      if (!horaCierreLeida.current) {
+        horaCierre = (await fetchAppSettings()).settings?.hora_cierre;
+        horaCierreLeida.current = horaCierre !== undefined;
+      }
+      guardarEstadoCaja(data, horaCierre);
+    } else {
+      // Sin respuesta del servidor: lo que sabe el ordenador.
+      setEstado(estadoCajaSinConexion());
     }
     return data;
   }, []);
@@ -45,10 +62,13 @@ export function CajaProvider({ children }: { children: ReactNode }) {
   const asegurar = useCallback(async () => {
     if (Date.now() - vistaAbierta.current < VIGENCIA_MS) return true;
     const ahora = await recargar();
-    // Sin conexión: que decida la base de datos al vender.
-    if (!ahora || ahora.abierta) return true;
+    if (ahora?.abierta) return true;
+    // Sin red (F3): si este ordenador ya sabe que la caja de la jornada está iniciada, se vende.
+    const sinConexion = !ahora;
+    if (sinConexion && estadoCajaSinConexion().abierta) return true;
     return new Promise<boolean>((resolve) => {
       esperando.current.push(resolve);
+      setSinRed(sinConexion);
       setVentana('venta');
     });
   }, [recargar]);
@@ -60,7 +80,14 @@ export function CajaProvider({ children }: { children: ReactNode }) {
     pendientes.forEach((r) => r(ok));
   };
 
-  const valor = useMemo(() => ({ estado, asegurar, pedir: () => setVentana('manual') }), [estado, asegurar]);
+  const pedir = useCallback(async () => {
+    const ahora = await recargar();
+    if (ahora?.abierta) return;
+    setSinRed(!ahora);
+    setVentana('manual');
+  }, [recargar]);
+
+  const valor = useMemo(() => ({ estado, asegurar, pedir }), [estado, asegurar, pedir]);
 
   return (
     <Ctx.Provider value={valor}>
@@ -68,6 +95,12 @@ export function CajaProvider({ children }: { children: ReactNode }) {
       {ventana && (
         <AbrirCajaModal
           porVenta={ventana === 'venta'}
+          estadoInicial={sinRed ? estadoCajaSinConexion() : undefined}
+          sinConexion={
+            sinRed && user
+              ? (efectivo, desglose, notas) => abrirCajaSinConexion({ efectivo, desglose, notas, hechaPor: user.id })
+              : undefined
+          }
           onClose={() => terminar(false)}
           onHecho={(e) => {
             setEstado(e);

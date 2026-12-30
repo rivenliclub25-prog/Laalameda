@@ -24,7 +24,7 @@ export function Justificante({ datos }: { datos: DatosJustificante }) {
       <div className="t-separador" />
       <p className="t-destacado text-center">Justificante de pago</p>
       <div className="mt-1 flex justify-between">
-        <span>Venta nº {datos.numero}</span>
+        <span>{datos.referencia ? `Ref. ${datos.referencia} · sin conexión` : `Venta nº ${datos.numero}`}</span>
         <span>{datos.lugar}</span>
       </div>
       <p>
@@ -80,7 +80,7 @@ export function Justificante({ datos }: { datos: DatosJustificante }) {
 /** Ventana con el justificante y el botón de imprimir. */
 export function JustificanteModal({ datos, onClose }: { datos: DatosJustificante; onClose: () => void }) {
   return (
-    <Modal open title={`Justificante · venta nº ${datos.numero}`} onClose={onClose} maxWidth="380px">
+    <Modal open title={datos.referencia ? `Justificante · ${datos.referencia}` : `Justificante · venta nº ${datos.numero}`} onClose={onClose} maxWidth="380px">
       <div className="rounded-r-sm border border-carbon/15">
         <Justificante datos={datos} />
       </div>

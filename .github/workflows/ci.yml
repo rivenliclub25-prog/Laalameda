@@ -37,6 +37,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      # Pruebas sin navegador (p. ej. las reglas de la cola del TPV sin conexión, SIN-CONEXION.md §6).
+      - run: npm test
       # Sin claves de Supabase: entorno local y el club desactivado. Solo comprueba que compila.
       - run: npm run build
 
