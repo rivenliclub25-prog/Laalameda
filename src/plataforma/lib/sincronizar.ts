@@ -42,4 +42,18 @@ async function responde(): Promise<boolean> {
   }
 }
 
-export const servidorSupabase: Servidor = { enviar, responde };
+/** F5: lo que este ordenador tiene por enviar, para el aviso al cerrar la jornada desde otro dispositivo. */
+async function informar(dispositivo: string, informe: { pendientes: number; porRevisar: number; masAntiguaAt: string | null }): Promise<boolean> {
+  if (!isSupabaseConfigured) return false;
+  const { error } = await supabase
+    .rpc('pos_informar_pendientes', {
+      p_dispositivo: dispositivo,
+      p_pendientes: informe.pendientes,
+      p_por_revisar: informe.porRevisar,
+      p_mas_antigua_at: informe.masAntiguaAt,
+    })
+    .abortSignal(AbortSignal.timeout(ESPERA_COMPROBAR_MS));
+  return !error;
+}
+
+export const servidorSupabase: Servidor = { enviar, responde, informar };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decidir, esperaReintento, operacionNueva, paraBorrar, pendientesEnOrden, proximaRonda, referencia, resumen } from './reglas';
+import { debeInformar, decidir, esperaReintento, informeDe, INFORMAR_CADA_MS, operacionNueva, paraBorrar, pendientesEnOrden, proximaRonda, referencia, resumen } from './reglas';
 import type { Operacion, ResultadoEnvio } from '@/plataforma/dispositivo/tipos';
 
 const AHORA = Date.parse('2026-12-31T22:00:00Z');
@@ -106,5 +106,20 @@ describe('resumen', () => {
   it('cuenta pendientes y por revisar sin ver', () => {
     const ops = [op(1), op(2), op(3, { estado: 'por_revisar' }), op(4, { estado: 'error' }), op(5, { estado: 'por_revisar', vista: true }), op(6, { estado: 'aplicada' })];
     expect(resumen(ops)).toEqual({ pendientes: 2, porRevisar: 2 });
+  });
+});
+
+describe('informar al servidor (F5)', () => {
+  const vacio = { pendientes: 0, porRevisar: 0, masAntiguaAt: null };
+  it('la operación pendiente más antigua manda', () => {
+    const ops = [op(2, { hecha_at: '2026-12-31T21:00:00Z' }), op(1, { hecha_at: '2026-12-31T20:00:00Z' }), op(3, { estado: 'aplicada', hecha_at: '2026-12-31T19:00:00Z' })];
+    expect(informeDe(ops)).toEqual({ pendientes: 2, porRevisar: 0, masAntiguaAt: '2026-12-31T20:00:00Z' });
+    expect(informeDe([])).toEqual(vacio);
+  });
+  it('informa la primera vez, al cambiar algo y cada cierto tiempo', () => {
+    expect(debeInformar(null, vacio, AHORA)).toBe(true);
+    expect(debeInformar({ informe: vacio, ms: AHORA - 1000 }, vacio, AHORA)).toBe(false);
+    expect(debeInformar({ informe: vacio, ms: AHORA - 1000 }, { ...vacio, pendientes: 1 }, AHORA)).toBe(true);
+    expect(debeInformar({ informe: vacio, ms: AHORA - INFORMAR_CADA_MS }, vacio, AHORA)).toBe(true);
   });
 });

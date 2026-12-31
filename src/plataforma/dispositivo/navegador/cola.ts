@@ -3,7 +3,17 @@
 // dispositivo/cola/reglas.ts; aquí solo se guarda, se envía y se avisa a la pantalla.
 import { liveQuery } from 'dexie';
 import { storageKey } from '@/plataforma/lib/entorno';
-import { decidir, operacionNueva, paraBorrar, pendientesEnOrden, proximaRonda, resumen } from '@/plataforma/dispositivo/cola/reglas';
+import {
+  debeInformar,
+  decidir,
+  informeDe,
+  operacionNueva,
+  paraBorrar,
+  pendientesEnOrden,
+  proximaRonda,
+  resumen,
+  type Informe,
+} from '@/plataforma/dispositivo/cola/reglas';
 import type { Cola, EstadoCola, NuevaOperacion, Operacion, Servidor } from '@/plataforma/dispositivo/tipos';
 import { abrirBaseDatos, NOMBRE_BASE, type BaseDatos } from '@/plataforma/dispositivo/navegador/baseDatos';
 
@@ -23,6 +33,7 @@ export function crearCola(servidor: Servidor, alCambiarServidor: (responde: bool
   let enviando = false;
   let temporizador = 0;
   let ops: Operacion[] = [];
+  let ultimoInforme: { informe: Informe; ms: number } | null = null;
   let estado: EstadoCola = {
     lista: false,
     pendientes: 0,
@@ -70,6 +81,27 @@ export function crearCola(servidor: Servidor, alCambiarServidor: (responde: bool
     cambiar({ lista: true, ...resumen(ops) });
   }
 
+  /** Id fijo de este ordenador (para el aviso al cerrar, F5). */
+  async function idDispositivo(almacen: Almacen): Promise<string> {
+    const guardado = (await almacen.meta.get('dispositivo'))?.valor;
+    if (typeof guardado === 'string') return guardado;
+    const nuevo = crypto.randomUUID();
+    await almacen.meta.put({ clave: 'dispositivo', valor: nuevo });
+    return nuevo;
+  }
+
+  /** Cuenta al servidor lo que queda por enviar, si cambió o si hace rato. Nunca falla. */
+  async function informar() {
+    if (!db || estado.servidorResponde === false || !navigator.onLine) return;
+    const actual = informeDe(ops);
+    if (!debeInformar(ultimoInforme, actual, Date.now())) return;
+    try {
+      if (await servidor.informar(await idDispositivo(db), actual)) ultimoInforme = { informe: actual, ms: Date.now() };
+    } catch {
+      // Solo es un aviso: se intenta en la siguiente ronda.
+    }
+  }
+
   const programar = (ms: number) => {
     window.clearTimeout(temporizador);
     temporizador = window.setTimeout(() => void ronda(), ms);
@@ -104,6 +136,7 @@ export function crearCola(servidor: Servidor, alCambiarServidor: (responde: bool
       enviando = false;
       await recargar();
       cambiar({ sincronizando: false });
+      await informar();
       const siguiente = proximaRonda(ops, Date.now());
       programar(siguiente ?? (estado.servidorResponde === false ? COMPROBAR_SIN_RED_MS : COMPROBAR_MS));
     }
@@ -142,7 +175,7 @@ export function crearCola(servidor: Servidor, alCambiarServidor: (responde: bool
       const guardada = await almacen.transaction('rw', almacen.operaciones, almacen.meta, async () => {
         const existe = await almacen.operaciones.get(nueva.id);
         if (existe) return existe;
-        const orden = ((await almacen.meta.get('orden'))?.valor ?? 0) + 1;
+        const orden = Number((await almacen.meta.get('orden'))?.valor ?? 0) + 1;
         await almacen.meta.put({ clave: 'orden', valor: orden });
         const op = operacionNueva(nueva, orden, Date.now());
         await almacen.operaciones.add(op);

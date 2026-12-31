@@ -6,7 +6,7 @@ import type { Operacion } from '@/plataforma/dispositivo/tipos';
 
 export interface Meta {
   clave: string;
-  valor: number;
+  valor: number | string;
 }
 
 export interface Copia {

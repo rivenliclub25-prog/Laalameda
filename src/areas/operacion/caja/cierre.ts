@@ -106,6 +106,19 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<{ dat
 
 export const fetchJornadasSinCerrar = () => rpc<JornadaSinCerrar[]>('pos_jornadas_sin_cerrar');
 
+/** Un TPV y lo que tenía por enviar la última vez que habló con el servidor (SIN-CONEXION.md, F5). */
+export interface PendientesTpv {
+  id: string;
+  pendientes: number;
+  por_revisar: number;
+  /** Jornada de su operación pendiente más antigua. */
+  desde_jornada: string | null;
+  informado_at: string;
+  informado_por: string | null;
+}
+
+export const fetchPendientesTpv = () => rpc<PendientesTpv[]>('pos_pendientes_tpv');
+
 export const fetchEstadoJornada = (jornada: string) => rpc<EstadoJornada>('pos_estado_jornada', { p_jornada: jornada });
 
 export const cerrarJornada = (jornada: string, efectivoContado: number, notas: string | null, fondoSiguiente: number | null) =>

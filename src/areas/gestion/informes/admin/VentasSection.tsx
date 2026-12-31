@@ -4,6 +4,8 @@ import { Notice, SubmitButton, TextField, focusRing } from '@/plataforma/ui/Form
 import { Modal } from '@/plataforma/ui/Modal';
 import { CierresView } from '@/areas/gestion/informes/admin/CierresView';
 import { InformesView } from '@/areas/gestion/informes/admin/InformesView';
+import { PorRevisarView } from '@/areas/gestion/informes/admin/PorRevisarView';
+import { fetchPorRevisar } from '@/areas/gestion/informes/porRevisar';
 import { downloadVentasCsv } from '@/areas/gestion/informes/informes';
 import { JustificanteModal, justificanteDeVenta, lugarDeVenta } from '@/areas/operacion/tpv';
 import { fetchAppSettings, jornadaInicio, centsToInput } from '@/nucleo/catalogo';
@@ -66,20 +68,29 @@ function detalleEvento(e: PosEvento): string {
   return partes.join(' · ');
 }
 
-type Vista = 'ventas' | 'cierres' | 'informes';
+type Vista = 'ventas' | 'cierres' | 'revisar' | 'informes';
 
 const VISTAS: { id: Vista; label: string }[] = [
   { id: 'ventas', label: 'Ventas' },
   { id: 'cierres', label: 'Cierres' },
+  { id: 'revisar', label: 'Por revisar' },
   { id: 'informes', label: 'Informes' },
 ];
 
 /** Pestaña "Ventas" del panel: lista de ventas, cierres de jornada e informes (P6b). */
 export function VentasSection({ users }: { users: AdminUser[] }) {
   const [vista, setVista] = useState<Vista>('ventas');
+  // F5 (SIN-CONEXION.md): cuántas operaciones del TPV sin conexión faltan por revisar.
+  const [porRevisar, setPorRevisar] = useState(0);
+  const contar = useCallback(() => {
+    fetchPorRevisar(true).then(({ data }) => setPorRevisar(data?.length ?? 0));
+  }, []);
+  useEffect(() => {
+    contar();
+  }, [contar]);
   return (
     <>
-      <div role="tablist" aria-label="Ventas, cierres e informes" className="mb-5 grid max-w-[420px] grid-cols-3 rounded-r-sm bg-piedra-suave p-1">
+      <div role="tablist" aria-label="Ventas, cierres, por revisar e informes" className="mb-5 grid max-w-[560px] grid-cols-4 rounded-r-sm bg-piedra-suave p-1">
         {VISTAS.map((v) => (
           <button
             key={v.id}
@@ -92,11 +103,15 @@ export function VentasSection({ users }: { users: AdminUser[] }) {
             }`}
           >
             {v.label}
+            {v.id === 'revisar' && porRevisar > 0 && (
+              <span className="ml-1.5 rounded-full bg-[#b3261e] px-1.5 py-0.5 text-[11px] font-bold text-white">{porRevisar}</span>
+            )}
           </button>
         ))}
       </div>
       {vista === 'ventas' && <VentasLista users={users} />}
       {vista === 'cierres' && <CierresView users={users} />}
+      {vista === 'revisar' && <PorRevisarView onCambio={contar} />}
       {vista === 'informes' && <InformesView />}
     </>
   );

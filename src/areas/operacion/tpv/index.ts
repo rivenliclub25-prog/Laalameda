@@ -9,3 +9,4 @@ export * from '@/areas/operacion/tpv/efectivo';
 export { ProductPicker } from '@/areas/operacion/tpv/ProductPicker';
 export { TicketPromoModal, type TicketElegido } from '@/areas/operacion/tpv/TicketPromoModal';
 export { ElegirRefresco } from '@/areas/operacion/tpv/ElegirRefresco';
+export { AVISOS, TIPOS_OPERACION } from '@/areas/operacion/tpv/avisosSinConexion';
