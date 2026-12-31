@@ -43,7 +43,7 @@ function pwa(mode: string) {
   return VitePWA({
     registerType: 'prompt',
     injectRegister: false,
-    includeAssets: ['iconos/icono.svg', 'iconos/apple-touch-icon.png'],
+    includeAssets: ['favicon.ico', 'iconos/apple-touch-icon.png'],
     manifest: {
       name: `${etiqueta}TPV La Alameda`,
       short_name: entorno === 'produccion' ? 'TPV Alameda' : `TPV ${entorno}`,

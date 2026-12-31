@@ -15,6 +15,7 @@ import type { AdminUser } from '@/areas/club/socios';
 import { formatEuros, formatJornada } from '@/plataforma/lib/formato';
 import { downloadCierresCsv } from '@/areas/gestion/informes/informes';
 import { dispositivo } from '@/plataforma/dispositivo';
+import { fetchDespuesDelCierre, type DespuesDelCierre } from '@/areas/gestion/informes/porRevisar';
 
 /** Panel → Ventas → Cierres: los cierres de jornada guardados (con sus versiones), para revisar e imprimir. */
 export function CierresView({ users }: { users: AdminUser[] }) {
@@ -26,6 +27,8 @@ export function CierresView({ users }: { users: AdminUser[] }) {
   // Caja C1: la apertura de la jornada actual se puede hacer también desde aquí, antes de vender.
   const [caja, setCaja] = useState<EstadoCaja | null>(null);
   const [abriendo, setAbriendo] = useState<null | 'abrir' | 'corregir'>(null);
+  // F5 (SIN-CONEXION.md): cobros sin conexión que llegaron después del último cierre de su jornada.
+  const [tarde, setTarde] = useState<Map<string, DespuesDelCierre>>(new Map());
 
   const nombre = useMemo(() => {
     const map = new Map(users.map((u) => [u.id, u.nombre || u.email]));
@@ -35,6 +38,7 @@ export function CierresView({ users }: { users: AdminUser[] }) {
   const load = useCallback(async () => {
     setLoading(true);
     fetchEstadoCaja().then(({ data }) => setCaja(data));
+    fetchDespuesDelCierre().then(({ data }) => setTarde(new Map((data ?? []).map((d) => [d.jornada, d]))));
     const { cierres: rows, error: err } = await fetchCierres();
     setCierres(rows);
     setError(err);
@@ -111,6 +115,7 @@ export function CierresView({ users }: { users: AdminUser[] }) {
             const open = abierto === c.id;
             const antigua = c.version < (ultimaVersion.get(c.jornada) ?? c.version);
             const descuadre = textoDescuadre(c.descuadre_centimos);
+            const llegoTarde = antigua ? undefined : tarde.get(c.jornada);
             return (
               <li key={c.id} className={antigua ? 'opacity-60' : ''}>
                 <button
@@ -125,6 +130,12 @@ export function CierresView({ users }: { users: AdminUser[] }) {
                       {c.version > 1 || antigua ? `Versión ${c.version}${antigua ? ' (sustituida)' : ''} · ` : ''}
                       {new Date(c.cerrado_at).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} · {nombre(c.cerrado_por)} · {c.ventas} ventas
                     </span>
+                    {llegoTarde && (
+                      <span className="mt-0.5 block text-xs font-semibold text-[#7a4e00]">
+                        +{formatEuros(llegoTarde.total_centimos)} llegaron después del cierre ({llegoTarde.ventas === 1 ? '1 venta' : `${llegoTarde.ventas} ventas`} sin
+                        conexión). Vuelve a cerrar la jornada para actualizarlo.
+                      </span>
+                    )}
                   </span>
                   <span className="text-right font-semibold tabular-nums">{formatEuros(c.neto_centimos)}</span>
                   <span className={`col-span-2 text-xs font-semibold sm:col-span-1 sm:text-right ${descuadre?.className ?? 'text-carbon/45'}`}>

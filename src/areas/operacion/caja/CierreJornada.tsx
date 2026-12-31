@@ -9,13 +9,15 @@ import {
   efectivoEsperado,
   fetchEstadoJornada,
   fetchJornadasSinCerrar,
+  fetchPendientesTpv,
   textoDescuadre,
   type Cierre,
   type EstadoJornada,
   type JornadaSinCerrar,
+  type PendientesTpv,
   type ResumenCaja,
 } from '@/areas/operacion/caja/cierre';
-import { dispositivo } from '@/plataforma/dispositivo';
+import { dispositivo, useEstadoCola } from '@/plataforma/dispositivo';
 import { fetchMovimientos, type MovimientoCaja } from '@/areas/operacion/caja/movimientos';
 
 function hora(iso: string) {
@@ -177,6 +179,13 @@ export function CierreJornadaModal({ onClose, onClosed }: { onClose: () => void;
   const [fondo, setFondo] = useState('');
   const [saving, setSaving] = useState(false);
   const [hecho, setHecho] = useState<Cierre | null>(null);
+  // F5 (SIN-CONEXION.md): lo pendiente en este ordenador bloquea; lo de otro TPV solo avisa (SC-D6).
+  const cola = useEstadoCola();
+  const [tpvs, setTpvs] = useState<PendientesTpv[]>([]);
+
+  useEffect(() => {
+    fetchPendientesTpv().then(({ data }) => setTpvs(data ?? []));
+  }, []);
 
   useEffect(() => {
     fetchJornadasSinCerrar().then(({ data, error: err }) => {
@@ -213,7 +222,19 @@ export function CierreJornadaModal({ onClose, onClosed }: { onClose: () => void;
   const esperado = estado ? efectivoEsperado(estado.resumen, estado.apertura_centimos, estado.movimientos_centimos) : 0;
   const fondoCents = parseEurosToCents(fondo);
   const preview = typeof contado === 'number' ? textoDescuadre(contado - esperado) : null;
-  const bloqueada = (estado?.mesas_abiertas.length ?? 0) > 0;
+  const mesasAbiertas = (estado?.mesas_abiertas.length ?? 0) > 0;
+  const pendientesAqui = cola.pendientes;
+  const bloqueada = mesasAbiertas || pendientesAqui > 0;
+  // Otro TPV con algo por enviar, o que no habla con el servidor desde hace más de 10 min (en las últimas 24 h).
+  const ahora = Date.now();
+  const tpvConPendientes = pendientesAqui > 0 ? [] : tpvs.filter((t) => t.pendientes > 0);
+  const tpvCallado =
+    pendientesAqui > 0 || tpvConPendientes.length > 0
+      ? []
+      : tpvs.filter((t) => {
+          const hace = ahora - Date.parse(t.informado_at);
+          return hace > 10 * 60_000 && hace < 24 * 3600_000;
+        });
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -311,9 +332,27 @@ export function CierreJornadaModal({ onClose, onClosed }: { onClose: () => void;
             />
           </div>
 
-          {bloqueada && (
+          {mesasAbiertas && (
             <Notice kind="error">Antes de cerrar, cobra o cancela: {estado.mesas_abiertas.join(', ')}.</Notice>
           )}
+          {pendientesAqui > 0 && (
+            <Notice kind="error">
+              Hay {pendientesAqui === 1 ? '1 operación' : `${pendientesAqui} operaciones`} por enviar en este ordenador. Espera a que vuelva
+              Internet y se envíen (el indicador de arriba pasa a «En línea») y cierra después.
+            </Notice>
+          )}
+          {tpvConPendientes.map((t) => (
+            <Notice key={t.id} kind="info">
+              El TPV tenía {t.pendientes === 1 ? '1 operación' : `${t.pendientes} operaciones`} por enviar
+              {t.desde_jornada ? ` (desde la jornada ${formatJornada(t.desde_jornada)})` : ''} la última vez que se conectó, a las{' '}
+              {hora(t.informado_at)}. Si cierras ahora, lo que envíe llegará después del cierre y tendrás que volver a cerrar.
+            </Notice>
+          ))}
+          {tpvCallado.map((t) => (
+            <Notice key={t.id} kind="info">
+              El TPV no se conecta desde las {hora(t.informado_at)}. Si está trabajando sin conexión, lo que haga llegará después del cierre.
+            </Notice>
+          ))}
           {ultimo && !cambios && (
             <Notice kind="info">
               Esta jornada ya se cerró a las {hora(ultimo.cerrado_at)}

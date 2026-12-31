@@ -4,6 +4,7 @@ import { Modal } from '@/plataforma/ui/Modal';
 import { Notice, focusRing } from '@/plataforma/ui/FormControls';
 import { formatEuros } from '@/plataforma/lib/formato';
 import { dispositivo, useEnLinea, useEstadoCola, type Operacion } from '@/plataforma/dispositivo';
+import { AVISOS } from '@/areas/operacion/tpv/avisosSinConexion';
 import { translateTicketCode } from '@/plataforma/lib/ticketErrors';
 
 // Indicador de conexión y lista de pendientes del TPV (docs/operacion/SIN-CONEXION.md §10, F3).
@@ -19,17 +20,6 @@ const TIPOS: Record<Operacion['tipo'], string> = {
   cobrar: 'Cobrar cuenta',
 };
 
-const AVISOS: Record<string, string> = {
-  precio_distinto: 'El precio era distinto en la carta',
-  producto_no_disponible: 'Producto agotado o inactivo al llegar',
-  hora_sospechosa: 'Hora del ordenador sospechosa',
-  despues_del_cierre: 'Llegó después del cierre de la jornada',
-  sin_caja: 'Esa jornada no tenía caja iniciada',
-  caja_ya_iniciada: 'La caja ya estaba iniciada',
-  mesa_ya_abierta: 'La mesa ya estaba abierta',
-  quedan_lineas_sin_cobrar: 'Quedan líneas sin cobrar en la cuenta',
-  lineas_no_cobradas: 'Alguna línea no se pudo cobrar',
-};
 
 const hora = (iso: string) =>
   new Date(iso).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });

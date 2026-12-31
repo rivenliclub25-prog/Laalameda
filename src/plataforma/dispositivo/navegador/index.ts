@@ -8,11 +8,15 @@ import { crearImpresora } from '@/plataforma/dispositivo/navegador/impresora';
 
 export function crearDispositivoNavegador(servidor: Servidor): Dispositivo {
   const conexion = crearConexion();
+  const aplicacion = crearAplicacion();
+  const cola = crearCola(servidor, (r) => conexion.servidor(r));
+  // F5: con operaciones por enviar, «Actualizar» espera (como con una venta a medias).
+  cola.suscribir(() => aplicacion.marcarOcupada('cola-pendiente', cola.estado().pendientes > 0));
   return {
-    aplicacion: crearAplicacion(),
+    aplicacion,
     impresora: crearImpresora(),
     conexion,
-    cola: crearCola(servidor, (r) => conexion.servidor(r)),
+    cola,
     copias: crearCopias(),
   };
 }

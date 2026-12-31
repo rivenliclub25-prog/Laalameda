@@ -50,6 +50,7 @@ delete from public.caja_movimientos;
 delete from public.cierres_jornada;
 delete from public.caja_aperturas;
 delete from public.pos_operaciones;     -- TPV sin conexión (SIN-CONEXION.md, F2)
+delete from public.pos_dispositivos;    -- TPV sin conexión (SIN-CONEXION.md, F5)
 delete from public.pos_cuentas_alias;
 delete from public.pos_events;
 delete from public.sale_refunds;

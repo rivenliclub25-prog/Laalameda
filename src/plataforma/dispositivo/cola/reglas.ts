@@ -111,3 +111,28 @@ export function resumen(ops: Operacion[]): Pick<EstadoCola, 'pendientes' | 'porR
   }
   return { pendientes, porRevisar };
 }
+
+/** Lo que el TPV cuenta al servidor de su cola (F5): para el aviso al cerrar desde otro dispositivo. */
+export interface Informe {
+  pendientes: number;
+  porRevisar: number;
+  /** Hora (hecha_at) de la operación pendiente más antigua, o null si no hay. */
+  masAntiguaAt: string | null;
+}
+
+/** Cada cuánto se informa aunque nada cambie (así el admin ve el último contacto). */
+export const INFORMAR_CADA_MS = 2 * 60_000;
+
+export function informeDe(ops: Operacion[]): Informe {
+  const { pendientes, porRevisar } = resumen(ops);
+  const primera = pendientesEnOrden(ops)[0];
+  return { pendientes, porRevisar, masAntiguaAt: primera ? primera.hecha_at : null };
+}
+
+/** Se informa si cambió algo o si hace rato del último informe que llegó. */
+export function debeInformar(ultimo: { informe: Informe; ms: number } | null, actual: Informe, ahora: number): boolean {
+  if (!ultimo) return true;
+  const a = ultimo.informe;
+  if (a.pendientes !== actual.pendientes || a.porRevisar !== actual.porRevisar || a.masAntiguaAt !== actual.masAntiguaAt) return true;
+  return ahora - ultimo.ms >= INFORMAR_CADA_MS;
+}

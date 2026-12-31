@@ -165,6 +165,11 @@ export interface Servidor {
   enviar(op: Operacion): Promise<ResultadoEnvio>;
   /** Una comprobación corta de que el servidor responde. */
   responde(): Promise<boolean>;
+  /**
+   * Cuenta al servidor lo que este ordenador tiene por enviar (F5, aviso al cerrar la jornada desde
+   * otro dispositivo). true si llegó.
+   */
+  informar(dispositivo: string, informe: { pendientes: number; porRevisar: number; masAntiguaAt: string | null }): Promise<boolean>;
 }
 
 export interface Dispositivo {
